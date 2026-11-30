@@ -738,6 +738,9 @@ TRACK_SOURCES = {
     "youtube": "youtube", "threads": "threads", "x": "x", "twitter": "x", "reddit": "reddit",
     "fb": "facebook", "facebook": "facebook", "linkedin": "linkedin", "li": "linkedin", "qr": "qr", "email": "email",
     "share": "share",   # links on pictures and messages people share from inside the app
+    "parent": "parent",   # "Ask your real one" questions a teen sends to a parent
+    "ph": "producthunt", "producthunt": "producthunt", "press": "press", "dir": "directory",
+    "pin": "pinterest", "community": "community",
 }
 INTEREST_TOPICS = {
     "math", "science", "coding", "lang:pa", "lang:tl", "lang:zh", "lang:ta", "lang:ur", "lang:ar", "lang:mr",
@@ -776,7 +779,8 @@ async def go(src: str, request: Request):
     name = TRACK_SOURCES.get(src.lower())
     if name:
         await _count("visit", name, request)
-    return RedirectResponse("/", status_code=302)
+    # a parent opening a link their teen sent lands on the page written for parents
+    return RedirectResponse("/parents" if name == "parent" else "/", status_code=302)
 
 
 @app.get("/learn/{src}")
@@ -812,7 +816,7 @@ EVENTS = {
     "safe_open", "safe_win", "safe_fail", "safe_share",
     "hands_win", "hands_again", "hands_retry", "hands_next",
     "hands_daily", "hands_share", "blitz_done", "rival_beat", "rival_lose",
-    "radio_stall", "radio_lag",
+    "radio_stall", "radio_lag", "parent_share",
 }
 
 
