@@ -919,6 +919,8 @@ main{flex:1; overflow-y:auto; scroll-behavior:smooth}
 .extra .mini{margin-top:8px; border:1px solid var(--line); background:transparent; border-radius:999px; padding:4px 11px; font-weight:800; font-size:.85rem; cursor:pointer}
 .extra .mini:hover:not(:disabled){background:var(--sky)}
 .extra .mini:disabled{cursor:default; opacity:.7}
+.extra .extra-acts{display:flex; flex-wrap:wrap; gap:6px}
+.extra .extra-acts .mini{margin-top:8px}
 .plate-nudge{border:1px dashed var(--line); background:transparent; border-radius:999px; padding:4px 12px; font-weight:800; font-size:.85rem; cursor:pointer; color:var(--ink); display:inline-flex; gap:6px; align-items:center}
 .plate-nudge .nb{width:20px; height:20px; display:block; flex:none} .plate-nudge .nb svg{width:100%; height:100%; display:block}
 .plate-nudge:hover{background:var(--surface)}
@@ -4229,6 +4231,7 @@ const PLAYERS = {
 
   // Shared pictures and messages point here; /go/share counts the visit (anonymously) and opens the app.
   const SHARE_LINK = "https://robodad.app/go/share";
+  const PARENT_LINK = "https://robodad.app/go/parent";
   // share a badge as an image (phone share sheet, or download on desktop)
   async function shareBadge(id){
     const b = BADGES[id], r = RARITY[b.rar];
@@ -4930,6 +4933,15 @@ const PLAYERS = {
   }
 
   // ---------- Dad's Mixtape + Ask your real one ----------
+  // "Send it to them": the teen chooses to pass Dad's suggested question to a parent.
+  // Only the suggested question goes out (never the chat), with a link the parent can open.
+  async function sendToParent(q){
+    const full = `Got a question for you: "${q}"\n\nRoboDad (my AI dad app) said to ask my real one. ${PARENT_LINK}`;
+    ping("parent_share");
+    try { if (navigator.share) { await navigator.share({ text: full }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(full); toast("Copied. Paste it to your parent."); } catch { toast("Couldn't copy that one. Just ask them out loud!"); }
+  }
+
   const MIXTAPE = {
     stress: [["Don't Stop Believin'", "Journey"], ["Under Pressure", "Queen & David Bowie"], ["Here Comes the Sun", "The Beatles"], ["The Final Countdown", "Europe"]],
     lonely: [["Lean on Me", "Bill Withers"], ["Stand by Me", "Ben E. King"], ["Let It Be", "The Beatles"], ["Hold On", "Wilson Phillips"]],
@@ -5005,8 +5017,10 @@ const PLAYERS = {
     } else {
       card.innerHTML = `<svg aria-hidden="true"><use href="#i-chat"/></svg><div><b>Ask your real one</b>
         <p>Try asking a parent or trusted adult: <q>${esc(x.text)}</q></p>
-        <button class="mini" type="button">We talked! Unlock Real Talk</button></div>`;
-      const btn = card.querySelector(".mini");
+        <div class="extra-acts"><button class="mini send" type="button">Send it to them</button>
+        <button class="mini talked" type="button">We talked! Unlock Real Talk</button></div></div>`;
+      card.querySelector(".send").addEventListener("click", () => sendToParent(x.text));
+      const btn = card.querySelector(".talked");
       const done = () => { btn.disabled = true; btn.textContent = "Real Talk unlocked"; };
       if (belt.has("talk")) done();
       btn.addEventListener("click", () => { earn("talk"); done(); });
