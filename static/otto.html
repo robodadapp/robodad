@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O.T.T.O: Otto's Puzzle Hunt</title>
+<meta name="description" content="O.T.T.O: Otto's Puzzle Hunt. Find the lost cartridge, play the Mall Arcade, and unlock DAD QUEST. From the makers of RoboDad. For teens 13+, no ads.">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="icon" href="/static/otto-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/otto.webmanifest">
+<style>
+:root{
+  --sky:#0B0B0F; --surface:#17171F; --surface2:#1F1F2A; --ink:#F3F6FA; --muted:#A3ACBA; --line:#2C2C3A;
+  --eye:#8FD8FF; --eye-ink:#04131C; --denim:#8FD8FF; --denim-ink:#04131C; --mustard:#F5C518; --mustard-ink:#1A1400; --ok:#5FBF93; --alert:#E07A66;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--sky)}
+body{margin:0; min-height:100vh; color:var(--ink); background:var(--sky); font:16px/1.5 "Nunito", ui-rounded, system-ui, sans-serif; -webkit-font-smoothing:antialiased}
+a{color:var(--eye)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+main{max-width:720px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:18px}
+
+/* header: Otto and the wordmark */
+.hero{display:flex; align-items:center; gap:16px; padding-top:6px}
+.hero svg{flex:0 0 auto; width:92px; height:92px}
+.hero h1{margin:0; font:900 clamp(2.1rem, 9vw, 3rem)/1 ui-monospace, "Courier New", monospace; letter-spacing:.14em}
+.hero .sub{margin:2px 0 0; font:900 .86rem/1.2 ui-monospace, "Courier New", monospace; letter-spacing:.34em; color:var(--eye)}
+.hero .makers{margin:6px 0 0; font-size:.82rem; color:var(--muted)}
+.promise{margin:0; font-size:1.08rem; font-weight:800}
+.eyes .eye{animation:blink 6s infinite} .eyes .eye + .eye{animation-delay:.05s}
+@keyframes blink{0%,96%,100%{transform:scaleY(1)} 98%{transform:scaleY(.1)}}
+.eyes .eye{transform-origin:center; transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){ .eyes .eye{animation:none} }
+body.hunt-glitch .hero h1{animation:hglitch 6s infinite steps(1)}
+@keyframes hglitch{0%,93%,100%{transform:none; text-shadow:none} 94%{transform:translateX(2px); text-shadow:-2px 0 #FF4D6D, 2px 0 var(--eye)} 96%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){ body.hunt-glitch .hero h1{animation:none} }
+
+/* sections */
+section.block{display:flex; flex-direction:column; gap:10px}
+.block > h2{margin:0; font:900 .78rem/1 ui-monospace, "Courier New", monospace; letter-spacing:.24em; color:var(--muted); text-transform:uppercase}
+.panel{background:var(--surface); border:1.5px solid var(--line); border-radius:20px; padding:16px}
+.panel h3{margin:0; font-size:1.3rem; line-height:1.2}
+.panel p{margin:6px 0 0; color:var(--muted)}
+.season{position:relative; overflow:hidden; border-color:#3A3420; background:radial-gradient(120% 120% at 100% 0, #2A2405, var(--surface) 60%)}
+.season .tag{margin:0; font:900 .72rem/1 ui-monospace, monospace; letter-spacing:.2em; color:var(--mustard)}
+.meter{height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:12px} .meter i{display:block; height:100%; width:0; background:var(--mustard); transition:width .5s}
+.next{border-style:dashed}
+.next .tag{color:var(--eye)}
+.marcus{margin:0; padding:10px 14px; border-left:4px solid var(--mustard); border-radius:10px; background:var(--surface2); font-weight:700}
+
+/* buttons */
+button{font:inherit}
+.primary,.ghost,.chipbtn{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 18px; border-radius:14px; font-weight:900; text-decoration:none; cursor:pointer}
+.primary{border:0; background:var(--eye); color:var(--eye-ink)}
+.primary:hover{filter:brightness(1.08)} .primary[disabled]{opacity:.5; cursor:default}
+.ghost{border:1.5px solid var(--line); background:transparent; color:var(--ink)}
+.ghost:hover{border-color:var(--eye)}
+.chipbtn{min-height:40px; border:1.5px solid var(--eye); background:transparent; color:var(--eye)}
+.row{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+:focus-visible{outline:3px solid var(--eye); outline-offset:2px}
+
+/* arcade cabinets */
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px}
+.tile{position:relative; display:flex; flex-direction:column; gap:4px; min-height:118px; padding:14px; border-radius:18px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); text-decoration:none; text-align:left; cursor:pointer}
+.tile:hover{border-color:var(--eye)}
+.tile .ic{font-size:1.9rem; line-height:1}
+.tile b{font-size:1.02rem; line-height:1.2} .tile small{color:var(--muted); font-size:.84rem; line-height:1.3}
+.tile[hidden]{display:none}
+.tile.locked{border-style:dashed} .tile.locked .ic{filter:grayscale(1) opacity(.45)}
+.arc-2x{align-self:flex-start; margin-top:2px; padding:1px 8px; border-radius:999px; background:var(--mustard); color:var(--mustard-ink); font-size:11px; font-weight:900}
+#arcadeFloor{display:flex; flex-direction:column; gap:10px}
+
+/* dialogs */
+.overlay{position:fixed; inset:0; z-index:40; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.72); overflow:auto}
+.overlay[hidden]{display:none}
+.card{width:100%; max-width:560px; max-height:calc(100vh - 32px); overflow:auto; background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:22px; padding:20px 20px 18px}
+.card h2{margin:4px 0 8px; font-size:1.35rem; line-height:1.2}
+.card p{margin:8px 0}
+.card input,.card select{width:100%; min-height:46px; padding:0 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--sky); color:var(--ink); font:inherit; font-size:1rem}
+.card label{display:block; font-weight:800; margin:10px 0 4px}
+.notice{margin:8px 0 0; padding:8px 12px; border-radius:10px; background:var(--surface2); font-weight:700}
+.sheet-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.sheet-head h2{margin:0}
+.vault-kick{margin:0; font:900 .74rem/1.2 ui-monospace, monospace; letter-spacing:.16em; color:var(--mustard)}
+.vault-meter{height:8px; border-radius:999px; background:var(--line); overflow:hidden; margin:8px 0} .vault-meter i{display:block; height:100%; width:0; background:linear-gradient(90deg,#F5C518,#E9A84C); transition:width .5s}
+ul.vault-list{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:8px}
+.vault-list li{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; border:1.5px dashed var(--line)}
+.vault-list li.on{border-style:solid; border-color:#F5C518; background:color-mix(in srgb, #F5C518 9%, transparent)}
+.vault-list .vs-ic{flex:0 0 40px; font-size:1.6rem; text-align:center} .vault-list li.off .vs-ic{filter:grayscale(1) opacity(.4)}
+.vault-list .vs-tx{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+.vault-list .vs-tx small{color:var(--muted); font-size:.85rem; line-height:1.35}
+.vault-list .vs-go{min-height:38px; padding:0 12px; font-size:.85rem} .vs-done{color:var(--ok); font-weight:900}
+.reveal{text-align:center}
+.reveal .art{margin:6px auto 4px; width:96px; height:96px; display:grid; place-items:center}
+.reveal .art svg{width:96px; height:96px}
+.reveal .row{justify-content:center}
+.reveal small{display:block; margin-top:6px; color:var(--muted)}
+.nb-list{display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:10px}
+.nb-list button{min-height:44px; border-radius:10px; border:1.5px solid var(--line); background:var(--sky); color:var(--ink); font-weight:900; cursor:pointer}
+.nb-list button.done{border-color:var(--ok); color:var(--ok)}
+.nb-list button[aria-pressed="true"]{border-color:var(--eye); box-shadow:0 0 0 2px var(--eye) inset}
+.nb-q{font-size:1.1rem; font-weight:800}
+.gate ul{padding-left:1.2em; color:var(--muted)} .gate li{margin-bottom:4px}
+.gate .dob{display:flex; gap:8px} .gate .dob select{flex:1}
+footer{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.85rem; color:var(--muted)}
+footer a{color:var(--muted)}
+
+/* The Lost Cartridge chapter cards (same look as they had in RoboDad) */
+.hunt-card{max-width:560px}
+.hunt-card .kicker{margin:0; font-weight:900; letter-spacing:.14em; font-size:.75rem; text-transform:uppercase; color:var(--eye)}
+.hunt-card .who{margin:2px 0 0; color:var(--muted); font-size:.85rem}
+.hunt-card .story{font-style:italic}
+.hunt-card .restored{margin:0; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--ok) 14%, transparent); font-weight:800}
+.hunt-meter{height:6px; border-radius:3px; background:var(--line); overflow:hidden} .hunt-meter i{display:block; height:100%; background:var(--mustard)}
+.hunt-board{position:relative; background:#22382E; color:#F3F1E7; border-radius:14px; padding:12px 16px; border-bottom:8px solid #8B5A2B; font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive; box-shadow:inset 0 0 0 4px #5E3C1C, inset 0 0 40px rgba(0,0,0,.35); letter-spacing:.02em}
+.hunt-board p{color:#F3F1E7!important; margin:0} .hunt-board ol{margin:6px 0 0; padding-left:1.4em; font-size:1.1rem; line-height:1.7}
+.hunt-tray{display:flex; align-items:flex-end; gap:8px; height:12px; margin:-2px 8px 8px; padding:0 10px; background:#8B5A2B; border-radius:0 0 8px 8px; box-shadow:0 3px 0 #5E3C1C}
+.hunt-tray i{display:block; width:22px; height:7px; margin-top:-7px; border-radius:2px 2px 0 0; background:#F3F1E7} .hunt-tray i.chalk{width:14px; background:#F28CB1} .hunt-tray i.eraser{width:34px; height:10px; margin-top:-10px; margin-left:auto; background:#3A3F52; border-bottom:3px solid #C9D1D9}
+.hunt-decoder{background:var(--sky); border:1.5px dashed var(--line); border-radius:12px; padding:6px 12px; margin-top:8px} .hunt-decoder summary{cursor:pointer; font-weight:800}
+.hunt-dec{display:grid; grid-template-columns:repeat(9, 1fr); gap:4px; margin-top:6px}
+.hunt-dec button{padding:6px 0; border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:900; cursor:pointer} .hunt-dec button.flip{background:#F5C518; border-color:#C9A00E; color:#2A1B14}
+.hunt-letter{position:relative; color:#2A1B14; font-family:"Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive; background:repeating-linear-gradient(#FFFBF2 0 27px, #E9DFC8 27px 28px)!important; padding:34px 14px 12px!important; border-radius:10px; box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.hunt-letter p{color:#2A1B14}
+.hunt-letter::before{content:""; position:absolute; left:0; right:0; top:0; height:22px; background:linear-gradient(135deg, #C9A86B 50%, transparent 50%) left/50% 100% no-repeat, linear-gradient(225deg, #C9A86B 50%, transparent 50%) right/50% 100% no-repeat; border-radius:10px 10px 0 0}
+.hunt-letter::after{content:"PAR AVION"; position:absolute; right:10px; top:2px; padding:1px 8px; border:2px solid #8C2F39; border-radius:4px; color:#8C2F39; font:900 .62rem/1.4 system-ui,sans-serif; letter-spacing:.12em; transform:rotate(4deg); background:#FFFBF2}
+.hunt-note{background:#FFFBF2; color:#2A1B14; border-left:6px solid #8C2F39; border-radius:10px; padding:10px 14px}
+.hunt-note p{color:#2A1B14; margin:0} .hunt-note summary{cursor:pointer; font-weight:800; margin-top:6px}
+.hunt-keys .keys{display:flex; gap:4px; margin:10px 0 4px}
+.hunt-keys .key{flex:1; height:84px; border:2px solid #1B2A3A; border-radius:0 0 8px 8px; background:#fff; color:#1B2A3A; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; transition:background .1s}
+.hunt-keys .key.on{background:#F5C518; box-shadow:0 0 14px #F5C518}
+.hunt-keys .small,.hunt-card .small{font-size:.85rem; color:var(--muted); margin:4px 0 0}
+.hunt-post{margin:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--sky)}
+.hunt-post .hp-img{aspect-ratio:4/3; display:grid; place-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #3A2E05, #0B0B0F 75%); color:#F5C518}
+.hunt-post .hp-img span{font:400 2rem "Bungee", sans-serif; letter-spacing:.04em} .hunt-post .hp-img small{color:#C9B98A}
+.hunt-post figcaption{padding:10px 12px; font-size:.95rem} .hunt-post .tags{color:var(--eye); font-weight:800}
+.hunt-hint{margin:0; padding:8px 12px; border-left:4px solid var(--mustard); background:color-mix(in srgb, var(--mustard) 10%, transparent); border-radius:8px}
+.hunt-ans{display:flex; gap:8px; margin-top:10px} .hunt-ans input{flex:1; min-width:0}
+</style>
+</head>
+<body>
+<main id="home" hidden>
+  <header class="hero">
+    <svg viewBox="0 0 96 96" aria-hidden="true">
+      <rect x="10" y="22" width="76" height="64" rx="16" fill="#1F1F2A" stroke="#8FD8FF" stroke-width="3"/>
+      <rect x="26" y="14" width="18" height="10" rx="3" fill="#0B0B0F" stroke="#8FD8FF" stroke-width="3"/>
+      <rect x="52" y="14" width="18" height="10" rx="3" fill="#0B0B0F" stroke="#8FD8FF" stroke-width="3"/>
+      <rect x="84" y="40" width="8" height="18" rx="3" fill="#2C2C3A" stroke="#8FD8FF" stroke-width="2.5"/>
+      <rect x="20" y="34" width="56" height="30" rx="9" fill="#0B0B0F"/>
+      <g class="eyes"><ellipse class="eye" cx="37" cy="49" rx="6" ry="7" fill="#8FD8FF"/><ellipse class="eye" cx="59" cy="49" rx="6" ry="7" fill="#8FD8FF"/></g>
+      <rect x="33" y="70" width="30" height="9" rx="2" fill="#F5C518"/>
+      <text x="48" y="77" text-anchor="middle" font-family="ui-monospace, monospace" font-size="6.5" font-weight="900" fill="#1A1400">1 OF 1</text>
+    </svg>
+    <div>
+      <h1 aria-label="O.T.T.O">O.T.T.O</h1>
+      <p class="sub">PUZZLE HUNT</p>
+      <p class="makers">From the makers of <a href="https://robodad.app" id="rdLink">RoboDad</a></p>
+    </div>
+  </header>
+  <p class="promise">Solve the hunt. Win the arcade. Unlock DAD QUEST.</p>
+
+  <section class="block" aria-labelledby="huntHead">
+    <h2 id="huntHead">The hunt</h2>
+    <div class="panel season">
+      <p class="tag">SEASON 1</p>
+      <h3>The Lost Cartridge</h3>
+      <p id="huntState">Dad hid his favourite cartridge and scrambled the password. Five chapters. One cartridge. Help him find it.</p>
+      <div class="meter" aria-hidden="true"><i id="huntMeterHome"></i></div>
+      <div class="row"><button class="primary" id="huntGoBtn" type="button">Start the hunt</button><button class="ghost" id="codeBtn" type="button">Enter a code</button></div>
+    </div>
+    <div class="panel next">
+      <p class="tag vault-kick" style="color:var(--eye)">SEASON 2 · NEW YEAR</p>
+      <h3>The Time Capsule</h3>
+      <p id="s2Line">An old time capsule in the garage, with a lock on it. It opens in the new year.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="arcHead">
+    <h2 id="arcHead">The Mall Arcade</h2>
+    <p class="marcus" id="marcusLine" hidden></p>
+    <div id="arcadeFloor"></div>
+    <div class="tiles" id="cabinets">
+      <a class="tile" href="/quest" id="questTile"><span class="ic" aria-hidden="true">🕹️</span><b>DAD QUEST</b><small id="questSub">The 8-bit prize at the end of the hunt</small></a>
+      <a class="tile" href="/stack"><span class="ic" aria-hidden="true">📦</span><b>Garage Stack</b><small>Stack Dad's shelves</small></a>
+      <a class="tile" href="/remote"><span class="ic" aria-hidden="true">📺</span><b>Remote Hunt</b><small>Dad lost the remote again</small></a>
+      <a class="tile" href="/attic" id="atticTile" hidden><span class="ic" aria-hidden="true">🔦</span><b>Dad's Attic</b><small>Boxes, receipts, clues</small></a>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="bookHead">
+    <h2 id="bookHead">The book</h2>
+    <div class="panel">
+      <h3>Otto's bookshelf</h3>
+      <p id="ottoSub">Otto's story is on its way as a book. Every Otto's Log in it hides a code that opens something here, starting with Otto mode.</p>
+      <p class="today-k vault-kick" id="thuK" hidden style="margin-top:10px">THURSDAY RULES</p>
+      <p id="thuNudge" hidden></p>
+      <div class="row"><button class="primary" id="shelfOpen" type="button">Open the bookshelf</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://robodad.app" id="rdLink2">Talk to RoboDad</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+    <span>Progress stays on this device.</span>
+  </footer>
+</main>
+
+<!-- age check: same rule and same saved answer as RoboDad (13+, only the result is kept) -->
+<div class="overlay gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+  <div class="card" id="gateCard">
+    <h2 id="gateTitle">Before we start</h2>
+    <ul>
+      <li>O.T.T.O is a <strong>puzzle game for ages 13 and up</strong>, from the makers of RoboDad.</li>
+      <li>Puzzle answers are checked on our server and never saved. Your progress stays on this device.</li>
+      <li>No ads, no chat with strangers, nothing to buy.</li>
+    </ul>
+    <p style="font-weight:800" id="birthQ">When were you born?</p>
+    <div class="dob" role="group" aria-labelledby="birthQ">
+      <label for="birthMonth" class="sr">Month</label><select id="birthMonth"><option value="">Month</option></select>
+      <label for="birthYear" class="sr">Year</label><select id="birthYear"><option value="">Year</option></select>
+    </div>
+    <div class="row"><button class="primary" id="gateGo" type="button" disabled>Continue</button></div>
+    <p><a href="/privacy">How we use your information</a></p>
+  </div>
+  <div class="card" id="gateNo" hidden>
+    <h2>O.T.T.O is for teens 13 and up</h2>
+    <p>It isn't available for you yet. Ask a parent, guardian or teacher about games made for your age.</p>
+  </div>
+</div>
+
+<div class="overlay" id="huntDlg" role="dialog" aria-modal="true" aria-labelledby="huntTitle" hidden>
+  <div class="card hunt-card">
+    <div class="hunt-meter" aria-hidden="true"><i id="huntMeter"></i></div>
+    <p class="restored" id="huntRestored" hidden></p>
+    <div><p class="kicker" id="huntKicker"></p><h2 id="huntTitle"></h2><p class="who" id="huntWho"></p></div>
+    <p class="story" id="huntStory"></p>
+    <div id="huntPuzzle"></div>
+    <p class="hunt-hint" id="huntHint" hidden></p>
+    <form class="hunt-ans" id="huntForm"><label class="sr" for="huntInput">Your answer</label>
+      <input id="huntInput" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your answer">
+      <button class="primary" type="submit" id="huntGo">Unlock</button></form>
+    <p class="notice" id="huntMsg" role="status" hidden></p>
+    <div class="row">
+      <button class="ghost" id="huntHintBtn" type="button">Need a hint?</button>
+      <button class="ghost" id="huntPause" type="button">Pause the hunt</button>
+      <button class="ghost" id="huntClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ottoDlg" role="dialog" aria-modal="true" aria-labelledby="ottoTitle" hidden>
+  <div class="card">
+    <p class="vault-kick">OTTO MODE · PLAYER TWO</p>
+    <h2 id="ottoTitle">Otto's bookshelf</h2>
+    <div class="vault-meter" aria-hidden="true"><i id="ottoMeter"></i></div>
+    <p id="ottoLine"></p>
+    <ul class="vault-list" id="ottoList"></ul>
+    <div class="row"><button class="primary" id="ottoCode" type="button">Enter an Otto's Log code</button><button class="chipbtn" id="logBtn" type="button" hidden>Otto's Log</button><button class="ghost" id="ottoClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="nbDlg" role="dialog" aria-modal="true" aria-labelledby="nbTitle" hidden>
+  <div class="card">
+    <p class="vault-kick">DEV'S NOTEBOOK</p>
+    <h2 id="nbTitle">Dev's Notebook</h2>
+    <p id="nbCount" style="color:var(--muted)"></p>
+    <div class="nb-list" id="nbList" role="group" aria-label="Notebook pages"></div>
+    <div id="nbPage" hidden>
+      <p class="nb-q" id="nbQ"></p>
+      <p class="hunt-hint" id="nbHint" hidden></p>
+      <form class="hunt-ans" id="nbForm"><label class="sr" for="nbInput">Your answer</label>
+        <input id="nbInput" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your answer">
+        <button class="primary" type="submit">Check</button></form>
+      <p class="notice" id="nbMsg" role="status" hidden></p>
+    </div>
+    <div class="row"><button class="ghost" id="nbHintBtn" type="button" hidden>Need a hint?</button><button class="ghost" id="nbClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="punDlg" role="dialog" aria-modal="true" aria-labelledby="punTitle" hidden>
+  <div class="card">
+    <p class="vault-kick">MOM'S PUN CARDS</p>
+    <h2 id="punTitle">Card 1 of 12</h2>
+    <p id="punText" style="font-size:1.25rem;font-weight:800;line-height:1.35;margin:6px 0"></p>
+    <div class="row"><button class="primary" id="punNext" type="button">Next card</button><button class="chipbtn" id="punShare" type="button">Share it</button><button class="ghost" id="punClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="kitDlg" role="dialog" aria-modal="true" aria-labelledby="kitTitle" hidden>
+  <div class="card">
+    <p class="vault-kick">KAI'S KITCHEN TABLE</p>
+    <h2 id="kitTitle">Card 1 of 10</h2>
+    <p id="kitText" style="font-size:1.2rem;font-weight:800;line-height:1.35;margin:6px 0"></p>
+    <p style="font-size:.9rem;color:var(--muted)">Ask it in any language your family speaks. Then ask them how to say the answer.</p>
+    <div class="row"><button class="primary" id="kitNext" type="button">Next card</button><button class="chipbtn" id="kitLang" type="button">Family lessons in RoboDad</button><button class="ghost" id="kitClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="logDlg" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
+  <div class="card">
+    <p class="vault-kick">OTTO'S LOG · BONUS SCENES</p>
+    <h2 id="logTitle">Otto's Log</h2>
+    <div id="logBody" style="font-size:1rem;line-height:1.5;max-height:50vh;overflow:auto"></div>
+    <p id="logCount" style="font-size:.85rem;opacity:.8"></p>
+    <div class="row"><button class="ghost" id="logPrev" type="button">Back</button><button class="primary" id="logNext" type="button">Next entry</button><button class="ghost" id="logClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="codeDlg" role="dialog" aria-modal="true" aria-labelledby="codeTitle" hidden>
+  <form class="card" id="codeForm">
+    <h2 id="codeTitle">Enter a code</h2>
+    <p style="color:var(--muted)">Hunt answers and Otto's Log codes from the book. Codes are checked on the server and never saved.</p>
+    <label for="codeInput">Code</label>
+    <input id="codeInput" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="notice" id="codeMsg" role="status" hidden></p>
+    <div class="row"><button class="primary" id="codeGo" type="submit">Unlock</button><button class="ghost" id="codeCancel" type="button">Cancel</button></div>
+  </form>
+</div>
+
+<div class="overlay" id="reveal" role="dialog" aria-modal="true" aria-labelledby="revTitle" hidden>
+  <div class="card reveal">
+    <p class="vault-kick" id="revKick"></p>
+    <div class="art" id="revArt"></div>
+    <h2 id="revTitle"></h2>
+    <p id="revLine"></p>
+    <div class="row" id="revActs"></div>
+  </div>
+</div>
+
+<script src="/static/hunt.js?v=3"></script>
+<script src="/static/brainteasers.js?v=7"></script>
+<script src="/static/sfx.js?v=3"></script>
+<script src="/static/arcade.js?v=7"></script>
+<script src="/static/otto.js?v=1"></script>
+</body>
+</html>

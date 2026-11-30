@@ -1016,7 +1016,8 @@
     if (f > 164) { const w = Math.round(clamp((f - 164) / 30, 0, 1) * W); R(0, 0, w, H, "#0B0B14"); R(w, 0, 2, H, "#F5C518"); }   // curtain wipes across before the results panel
   }
   // The READY door: opens once READY is entered in Otto mode (rung 8) and the other two play goals are done
-  const homeGoals = () => [["BEAT ARCADE DAD AT CHESS", store.get("robodad.otto.goal.chess") === "1"], ["SOLVE 10 NOTEBOOK PAGES", store.get("robodad.otto.goal.nb") === "1"], ["PLAY LEVEL 1 TO THE DOOR", true]];
+  const stackFrag = () => { try { return (JSON.parse(store.get("robodad.arcade") || "{}").frags || []).includes("stack1"); } catch { return false; } };
+  const homeGoals = () => [["STACK 10 IN GARAGE STACK", stackFrag()], ["SOLVE 10 NOTEBOOK PAGES", store.get("robodad.otto.goal.nb") === "1"], ["PLAY LEVEL 1 TO THE DOOR", true]];
   const doorReady = () => (parseInt(store.get("robodad.otto") || "0", 10) || 0) >= 8 && homeGoals().every(g => g[1]);
   function homeDone(){
     endRun(); store.set("robodad.dadquest.home", "1"); sfx.power();
@@ -1115,7 +1116,7 @@
       text("Can you beat me?", 135, 236, 14, "#FF4D6D");
       x.save(); x.translate(105, 300); x.scale(4, 4); drawDad(0, 7, 0, false, false); x.restore();
       [["key", 22, 380], ["remote", 56, 366], ["sock", 190, 380], ["specs", 222, 366]].forEach(([k, px, py]) => { x.save(); x.translate(px, py); x.scale(3, 3); ITEMS[k].draw(0, 0); x.restore(); });
-      text("robodad.app", 135, 440, 14, "#0B0B14");
+      text("robodad.app/otto", 135, 440, 14, "#0B0B14");
       x = keep;
       const big = document.createElement("canvas"); big.width = 1080; big.height = 1920;
       const bx = big.getContext("2d"); bx.imageSmoothingEnabled = false; bx.drawImage(c, 0, 0, 1080, 1920);
@@ -1125,7 +1126,7 @@
   async function share(){
     if (!shareBlob) { showToast("ONE SEC, DRAWING YOUR CARD…", "#FFF6D6"); return; }
     const file = new File([shareBlob], "dad-quest-score.png", { type: "image/png" });
-    const msg = `I scored ${Math.floor(score)} in DAD QUEST on RoboDad${mode === "daily" ? " (today's Daily Run)" : ""}. Can you beat me? https://robodad.app`;
+    const msg = `I scored ${Math.floor(score)} in DAD QUEST on O.T.T.O${mode === "daily" ? " (today's Daily Run)" : ""}. Can you beat me? https://robodad.app/otto`;
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: msg }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
@@ -1320,8 +1321,8 @@
     if (state === "locked") {
       panel(96);
       text("DAD QUEST", W / 2, 50, 18, "#F5C518");
-      wrapText("This cartridge is still lost. Find it in RoboDad's secret hunt, The Lost Cartridge, to play.", W / 2, 76, 230, 8, "#FFF6D6", 9);
-      text("HINT: TRY THE SECRET CODE BOX IN THE MENU.", W / 2, 112, 7, "#9A93B8");
+      wrapText("This cartridge is still lost. Solve The Lost Cartridge in O.T.T.O to play.", W / 2, 76, 230, 8, "#FFF6D6", 9);
+      text("HINT: START THE HUNT ON THE O.T.T.O HOME SCREEN.", W / 2, 112, 7, "#9A93B8");
     } else if (state === "title" && homeOnly) {
       panel(110);
       text("DAD QUEST", W / 2, 38, 18, "#F5C518");
