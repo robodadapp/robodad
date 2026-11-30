@@ -8,9 +8,12 @@ Character limits are Play's own. Counts below are checked.
 Alternates: `RoboDad: Ask Dad Anything` (25) · `RoboDad: Advice, Games, Learn` (29)
 
 ## Short description (max 80)
-**An AI dad for teens 13+: real advice, learning, chess and word games.** (69)
+**A dad to talk to, learn with and play against. AI dad for teens 13+.** (68)
+
+The one promise (v1.80, after the O.T.T.O split): a dad to talk to, learn with and play against. Use it on the first screenshot too.
 
 Alternates:
+- `An AI dad for teens 13+: real advice, learning, chess and word games.` (69)
 - `AI dad for teens: life advice, study help, languages, maths & chess. 13+` (72)
 - `Ask an AI dad about life, school and money. Learn, play, chill. 13+` (67)
 - `Real-life advice from an AI dad, plus languages, maths and games.` (65)
@@ -37,7 +40,7 @@ RoboDad is for teens 13 and older. He's an AI, not a real parent, and he says so
 • Chess against nine dads, each with his own style, from beginner to boss
 • Tile Talk, a word game with a board for every dad
 • Brain teasers where Dad gives hints, not answers
-• Dad jokes on demand, and a few secrets to hunt for
+• Dad jokes on demand, and a couple of secrets to find
 
 ★ CHILL
 • Sleep sounds: rain, waves, brown noise and more, with a sleep timer

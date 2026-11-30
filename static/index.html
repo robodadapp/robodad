@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RoboDad: Your AI Dad for Real Life | Free for Teens 13+</title>
-<meta name="description" content="Ask RoboDad anything: school, money, cooking, first jobs and growing up. Plus maths, languages, chess and brain teasers. Free for teens 13+, no ads.">
+<meta name="description" content="RoboDad: a dad to talk to, learn with and play against. Ask about school, money, cooking and growing up, learn languages and maths, and beat Dad at chess. Free for teens 13+, no ads.">
 <link rel="canonical" href="https://robodad.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RoboDad">
@@ -769,6 +769,7 @@ main{flex:1; overflow-y:auto; scroll-behavior:smooth}
 :root[data-look="vhs"] body::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:60;
   background:repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); mix-blend-mode:multiply}
 .hello p{margin:0; color:var(--muted); max-width:46ch}
+.hello p.promise b{display:block; color:var(--ink); font-size:1.08em; font-weight:900}
 /* sleep sounds: night card, dialog, lights-out screen */
 .sleepcard{align-self:stretch; max-width:520px; display:flex; align-items:center; gap:12px; text-align:left; cursor:pointer; font:inherit; color:#F3EEDC;
   background:linear-gradient(135deg,#1B1F4B,#2B2366 60%,#3A2A6E); border:2px solid #FFE9A8; border-radius:18px; padding:10px 14px;
@@ -1129,43 +1130,6 @@ main{flex:1; overflow-y:auto; scroll-behavior:smooth}
 .confetti i{position:absolute; top:-16px; width:8px; height:14px; border-radius:2px; animation:fall linear both}
 @keyframes fall{to{transform:translateY(115vh) rotate(760deg)}}
 @media (prefers-reduced-motion:reduce){ .confetti,.reveal .rays{display:none} }
-/* ---------- The Lost Cartridge (puzzle hunt) ---------- */
-body.hunt-glitch::after{content:""; position:fixed; inset:0; z-index:5; pointer-events:none;
-  background:repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px); mix-blend-mode:multiply}
-body.hunt-glitch .top h1{animation:hglitch 6s infinite steps(1)}
-@keyframes hglitch{0%,93%,100%{text-shadow:none; transform:none} 94%{text-shadow:2px 0 #FF2A6D,-2px 0 #05D9E8; transform:translateX(1px)} 96%{text-shadow:-2px 0 #FF2A6D,2px 0 #05D9E8; transform:translateX(-1px)}}
-@media (prefers-reduced-motion:reduce){ body.hunt-glitch .top h1{animation:none} }
-.hunt-card{max-width:560px}
-.hunt-card .kicker{margin:0; font-weight:900; letter-spacing:.14em; font-size:.75rem; text-transform:uppercase; color:var(--denim)}
-.hunt-card .who{margin:2px 0 0; color:var(--muted); font-size:.85rem}
-.hunt-card .story{font-style:italic}
-.hunt-card .restored{margin:0; padding:8px 12px; border-radius:12px; background:color-mix(in srgb, var(--ok) 14%, transparent); font-weight:800}
-.hunt-meter{height:6px; border-radius:3px; background:var(--line); overflow:hidden} .hunt-meter i{display:block; height:100%; background:var(--mustard)}
-.hunt-board{background:#22382E; color:#F3F1E7; border-radius:14px; padding:12px 16px; border-bottom:8px solid #8B5A2B}
-.hunt-board p{color:#F3F1E7!important; margin:0} .hunt-board ol{margin:6px 0 0; padding-left:1.4em; font-size:1.1rem; line-height:1.7}
-.hunt-board{position:relative; font-family:"Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive; box-shadow:inset 0 0 0 4px #5E3C1C, inset 0 0 40px rgba(0,0,0,.35); letter-spacing:.02em}
-.hunt-board::after{content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none; background:radial-gradient(60% 40% at 30% 20%, rgba(255,255,255,.08), transparent 70%)}
-.hunt-tray{display:flex; align-items:flex-end; gap:8px; height:12px; margin:-2px 8px 8px; padding:0 10px; background:#8B5A2B; border-radius:0 0 8px 8px; box-shadow:0 3px 0 #5E3C1C}
-.hunt-tray i{display:block; width:22px; height:7px; margin-top:-7px; border-radius:2px 2px 0 0; background:#F3F1E7} .hunt-tray i.chalk{width:14px; background:#F28CB1} .hunt-tray i.eraser{width:34px; height:10px; margin-top:-10px; margin-left:auto; background:#3A3F52; border-bottom:3px solid #C9D1D9}
-.hunt-decoder{background:var(--surface); border:1.5px dashed var(--line); border-radius:12px; padding:6px 12px} .hunt-decoder summary{cursor:pointer; font-weight:800}
-.hunt-dec{display:grid; grid-template-columns:repeat(9, 1fr); gap:4px; margin-top:6px}
-.hunt-dec button{padding:6px 0; border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-weight:900; cursor:pointer} .hunt-dec button.flip{background:#F5C518; border-color:#C9A00E; color:#2A1B14}
-.hunt-letter{position:relative; font-family:"Segoe Script","Bradley Hand","Snell Roundhand","Comic Sans MS",cursive; background:repeating-linear-gradient(#FFFBF2 0 27px, #E9DFC8 27px 28px)!important; padding-top:34px!important; box-shadow:0 6px 0 rgba(0,0,0,.18)}
-.hunt-letter::before{content:""; position:absolute; left:0; right:0; top:0; height:22px; background:linear-gradient(135deg, #C9A86B 50%, transparent 50%) left/50% 100% no-repeat, linear-gradient(225deg, #C9A86B 50%, transparent 50%) right/50% 100% no-repeat; border-radius:10px 10px 0 0}
-.hunt-letter::after{content:"PAR AVION"; position:absolute; right:10px; top:2px; padding:1px 8px; border:2px solid #8C2F39; border-radius:4px; color:#8C2F39; font:900 .62rem/1.4 system-ui,sans-serif; letter-spacing:.12em; transform:rotate(4deg); background:#FFFBF2}
-.hunt-note{background:#FFFBF2; color:#2A1B14; border-left:6px solid #8C2F39; border-radius:10px; padding:10px 14px}
-.hunt-note p{color:#2A1B14; margin:0} .hunt-note summary{cursor:pointer; font-weight:800; margin-top:6px}
-.hunt-keys .keys{display:flex; gap:4px; margin:10px 0 4px}
-.hunt-keys .key{flex:1; height:84px; border:2px solid #1B2A3A; border-radius:0 0 8px 8px; background:#fff; color:#1B2A3A; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; transition:background .1s}
-.hunt-keys .key.on{background:#F5C518; box-shadow:0 0 14px #F5C518}
-.hunt-keys .small,.hunt-card .small{font-size:.85rem; color:var(--muted); margin:4px 0 0}
-.hunt-post{margin:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--surface)}
-.hunt-post .hp-img{aspect-ratio:4/3; display:grid; place-content:center; text-align:center; background:radial-gradient(circle at 50% 40%, #3A2E05, #0B0B0F 75%); color:#F5C518}
-.hunt-post .hp-img span{font:400 2rem "Bungee", sans-serif; letter-spacing:.04em} .hunt-post .hp-img small{color:#C9B98A}
-.hunt-post figcaption{padding:10px 12px; font-size:.95rem} .hunt-post .tags{color:var(--denim); font-weight:800}
-.hunt-hint{margin:0; padding:8px 12px; border-left:4px solid var(--mustard); background:color-mix(in srgb, var(--mustard) 10%, transparent); border-radius:8px}
-.hunt-ans{display:flex; gap:8px} .hunt-ans input{flex:1; min-width:0}
-a.primary.hunt-link{display:inline-flex; text-decoration:none}
 
 /* ---------- Diner '55 ---------- */
 :root[data-look="diner"] .top{position:relative; z-index:6; border-bottom:0;
@@ -1862,7 +1826,7 @@ textarea::placeholder{color:var(--muted)}
     <circle cx="16" cy="16" r="1.4" fill="#FFF8EE"/>
     <path d="M5 11 A12 12 0 0 1 11 4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>
   </symbol>
-  <symbol id="ic-chess" viewBox="0 0 24 24"><path d="M6.5 20.5h11l-1-3h-9z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 17.5c0-3.2 3.5-4.2 3.5-6.8l-3.6 1.6-2-2.2 4.4-5.6.6-1.8 1.6 1.4c3.3.6 5.5 3.6 5.5 7.6 0 2.4-.8 4.2-1.5 5.8z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12.6" cy="7.6" r="1" fill="var(--ink)"/></symbol><symbol id="ic-tiles" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 16l3-8 3 8M10.2 13h3.6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="17" r=".6" fill="var(--ink)"/></symbol><symbol id="ic-brain" viewBox="0 0 24 24"><path d="M5 9h3.2a1.8 1.8 0 1 1 3.6 0H15v3.2a1.8 1.8 0 1 1 0 3.6V19H5v-3.2a1.8 1.8 0 1 0 0-3.6z" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-vault" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="12" r="1.4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 12H21M18 12v3M20.5 12v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-joke" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 9.5l1.6 1-1.6 1M16 9.5l-1.6 1 1.6 1" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.5 14h9a4.5 4.5 0 0 1-9 0z" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-cart" viewBox="0 0 24 24"><path d="M5 3h14v14l-2 2H7l-2-2z" fill="#8C97A3" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="7.5" y="5.5" width="9" height="7" rx="1" fill="#2DE2E6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 19v2M11 19v2M13 19v2M16 19v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-stack" viewBox="0 0 24 24"><rect x="6" y="16" width="12" height="4" rx="1" fill="#4C80B8" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><rect x="7.5" y="11" width="10" height="4" rx="1" fill="#F2B533" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><rect x="5.5" y="6" width="9" height="4" rx="1" fill="#E07A66" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/></symbol><symbol id="ic-remote" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="19" rx="3" fill="#B9C7D4" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="7" r="1.6" fill="#D7263D" stroke="var(--ink)" stroke-width="1.4"/><path d="M10.5 11.5h3M10.5 14.5h3M10.5 17.5h3" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/></symbol><symbol id="ic-quest" viewBox="0 0 24 24"><rect x="3" y="15" width="18" height="6" rx="2" fill="#2E2A4F" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 15V8" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="6" r="3" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="18" r="1" fill="#FFD866"/></symbol><symbol id="ic-lang" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 9h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5L16 18h-3" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 12.5l2-5 2 5M7.2 11h2.6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-maths" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#9BE08A" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 13h1M11.5 13h1M14.5 13h1M8.5 16h1M11.5 16h1M14.5 16v2.5M8.5 18.5h4" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-gym" viewBox="0 0 24 24"><path d="M9 18h6M9.5 21h5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 10l1.5 2 1.5-2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-study" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="#F28CB1" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 3h4M12 3v3M12 13.5V9.5M12 13.5l2.5 2M18 7l1.5-1.5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-vocab" viewBox="0 0 24 24"><path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 17l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-grammar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 6l3 3M4 20l4-1.5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20h7" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-looks" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.8-2.4H18a3 3 0 0 0 3-3c0-5.6-4-10.5-9-10.5z" fill="#FFF3D6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7.5" cy="11" r="1.5" fill="#D7263D"/><circle cx="10" cy="7" r="1.5" fill="#FFB547"/><circle cx="14.5" cy="7" r="1.5" fill="#4FC3F7"/><circle cx="17" cy="11" r="1.5" fill="#6CCB3F"/></symbol><symbol id="ic-badges" viewBox="0 0 24 24"><path d="M8 2.5l2.5 5M16 2.5l-2.5 5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="14.5" r="6.5" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 11.3l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 16.8l-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z" fill="#FF9A1F"/></symbol><symbol id="ic-name" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="5" y="11" width="14" height="6" rx="1.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 8.5h0M10 8.5h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="ic-code" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#6CCB3F" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="var(--ink)"/><path d="M12 16v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-otto" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3.5" fill="#B9C7D4" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 7V4" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="3.5" r="1.3" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9.5" cy="12.5" r="1.4" fill="var(--ink)"/><circle cx="14.5" cy="12.5" r="1.4" fill="var(--ink)"/><path d="M9.5 16h5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-rate" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="12" r=".9" fill="var(--ink)"/></symbol><symbol id="ic-feedback" viewBox="0 0 24 24"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-9l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4z" fill="#F28CB1" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="10.5" r="1.1" fill="var(--ink)"/><circle cx="12" cy="10.5" r="1.1" fill="var(--ink)"/><circle cx="16" cy="10.5" r="1.1" fill="var(--ink)"/></symbol><symbol id="ic-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="#2DE2E6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18.5h4" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="ic-chess" viewBox="0 0 24 24"><path d="M6.5 20.5h11l-1-3h-9z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 17.5c0-3.2 3.5-4.2 3.5-6.8l-3.6 1.6-2-2.2 4.4-5.6.6-1.8 1.6 1.4c3.3.6 5.5 3.6 5.5 7.6 0 2.4-.8 4.2-1.5 5.8z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12.6" cy="7.6" r="1" fill="var(--ink)"/></symbol><symbol id="ic-tiles" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 16l3-8 3 8M10.2 13h3.6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="17" r=".6" fill="var(--ink)"/></symbol><symbol id="ic-brain" viewBox="0 0 24 24"><path d="M5 9h3.2a1.8 1.8 0 1 1 3.6 0H15v3.2a1.8 1.8 0 1 1 0 3.6V19H5v-3.2a1.8 1.8 0 1 0 0-3.6z" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-vault" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="12" r="1.4" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 12H21M18 12v3M20.5 12v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-joke" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 9.5l1.6 1-1.6 1M16 9.5l-1.6 1 1.6 1" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M7.5 14h9a4.5 4.5 0 0 1-9 0z" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-cart" viewBox="0 0 24 24"><path d="M5 3h14v14l-2 2H7l-2-2z" fill="#8C97A3" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="7.5" y="5.5" width="9" height="7" rx="1" fill="#2DE2E6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 19v2M11 19v2M13 19v2M16 19v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-lang" viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 9h7a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5L16 18h-3" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 12.5l2-5 2 5M7.2 11h2.6" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-maths" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5" fill="#9BE08A" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 13h1M11.5 13h1M14.5 13h1M8.5 16h1M11.5 16h1M14.5 16v2.5M8.5 18.5h4" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-gym" viewBox="0 0 24 24"><path d="M9 18h6M9.5 21h5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 10l1.5 2 1.5-2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-study" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="#F28CB1" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 3h4M12 3v3M12 13.5V9.5M12 13.5l2.5 2M18 7l1.5-1.5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-vocab" viewBox="0 0 24 24"><path d="M12 2.5l2.3 6.2 6.2 2.3-6.2 2.3L12 19.5l-2.3-6.2L3.5 11l6.2-2.3z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 17l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#A06BFF" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-grammar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z" fill="#FFB547" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 6l3 3M4 20l4-1.5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 20h7" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-looks" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.8-2.4H18a3 3 0 0 0 3-3c0-5.6-4-10.5-9-10.5z" fill="#FFF3D6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7.5" cy="11" r="1.5" fill="#D7263D"/><circle cx="10" cy="7" r="1.5" fill="#FFB547"/><circle cx="14.5" cy="7" r="1.5" fill="#4FC3F7"/><circle cx="17" cy="11" r="1.5" fill="#6CCB3F"/></symbol><symbol id="ic-badges" viewBox="0 0 24 24"><path d="M8 2.5l2.5 5M16 2.5l-2.5 5" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="14.5" r="6.5" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 11.3l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 16.8l-2.15 1.15.4-2.4-1.75-1.7 2.4-.35z" fill="#FF9A1F"/></symbol><symbol id="ic-name" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="5" y="11" width="14" height="6" rx="1.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 8.5h0M10 8.5h6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></symbol><symbol id="ic-code" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#6CCB3F" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="15" r="1.4" fill="var(--ink)"/><path d="M12 16v2" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-rate" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="#FFD866" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#4FC3F7" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="#D7263D" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="12" r=".9" fill="var(--ink)"/></symbol><symbol id="ic-feedback" viewBox="0 0 24 24"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 17h-9l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 4z" fill="#F28CB1" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8" cy="10.5" r="1.1" fill="var(--ink)"/><circle cx="12" cy="10.5" r="1.1" fill="var(--ink)"/><circle cx="16" cy="10.5" r="1.1" fill="var(--ink)"/></symbol><symbol id="ic-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="#2DE2E6" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18.5h4" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-belt" viewBox="0 0 24 24"><path d="M7.5 2.5l3.2 6.2M16.5 2.5l-3.2 6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15" r="6.8" fill="currentColor"/><path d="M12 11.3l1.15 2.3 2.5.35-1.8 1.75.43 2.5L12 17l-2.28 1.2.43-2.5-1.8-1.75 2.5-.35z" fill="var(--surface)"/></symbol>
   <symbol id="i-brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path id="i-brain-half" d="M12 5.2A3 3 0 0 0 6.7 4.6 3 3 0 0 0 4.1 8.3a3.2 3.2 0 0 0 .3 5.4A3.1 3.1 0 0 0 7.2 19a3 3 0 0 0 4.8.9z"/><use href="#i-brain-half" transform="matrix(-1 0 0 1 24 0)"/><path d="M12 5.2v15.7M8.2 9.2a2 2 0 0 1 2 2M15.8 9.2a2 2 0 0 0-2 2M7.6 14.6a2.2 2.2 0 0 0 2.4-.6M16.4 14.6a2.2 2.2 0 0 1-2.4-.6"/></g></symbol>
   <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="10" width="8" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
@@ -1945,24 +1909,21 @@ textarea::placeholder{color:var(--muted)}
             <rect x="26.5" y="28" width="11" height="13" rx="2.5" fill="#F5C518" stroke="#1E1E24" stroke-width="2"/>
             <circle cx="32" cy="33.2" r="1.9" fill="#1E1E24"/><path d="M32 34 V37.4" stroke="#1E1E24" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <span class="chest-count" id="chestCount">0/4</span>
+          <span class="chest-count" id="chestCount">0/2</span>
           <span class="chest-label">Secrets</span>
         </button>
       </div>
-      <p>Real advice for real life. Ask me anything, or tap one to start.</p>
+      <p class="promise"><b>A dad to talk to, learn with and play against.</b> Ask me anything, or tap one to start.</p>
       <div class="ticker" id="ticker" role="group" aria-label="Things to ask RoboDad">
         <div class="ticker-track" id="tickerTrack">
           <button class="chip" type="button" data-say="I&#39;m stressed about exams">😮‍💨 I&#39;m stressed about exams</button>
           <button class="chip" type="button" data-say="I just need to talk">🤗 I just need to talk</button>
           <button class="chip" type="button" data-say="How&#39;s your day going, Dad?">👋 How&#39;s your day going, Dad?</button>
-          <button class="chip" type="button" data-act="whisper:flicker">📼 Dad, why does the screen flicker sometimes?</button>
           <button class="chip" type="button" data-say="How do I make a budget?">💸 How do I make a budget?</button>
           <button class="chip" type="button" data-say="Help me prep for a job interview">💼 Help me prep for a job interview</button>
           <button class="chip" type="button" data-say="Teach me an easy dinner I can cook">🍳 Teach me an easy dinner I can cook</button>
-          <button class="chip" type="button" data-act="whisper:lost">🕵️ Dad, did you lose something?</button>
           <button class="chip" type="button" data-say="How do I do my laundry?">🧺 How do I do my laundry?</button>
           <button class="chip" type="button" data-act="whisper:book">📚 Is there a book about you, Dad?</button>
-          <button class="chip" type="button" data-act="whisper:garage" data-when="done">🚪 What&#39;s in the garage, Dad?</button>
         </div>
       </div>
       <button class="sleepcard" id="sleepCard" type="button" hidden>
@@ -1976,8 +1937,6 @@ textarea::placeholder{color:var(--muted)}
       </section>
       <section class="widget today folded" aria-label="Today">
         <button class="today-head" type="button" aria-expanded="false"><b>Today</b><span class="today-peek">Dad joke and tip of the day</span><span class="ch-chev" aria-hidden="true">›</span></button>
-        <p class="today-k" id="thuK" hidden>Thursday Rules</p>
-        <p id="thuNudge" hidden></p>
         <p class="today-k">Dad joke of the day</p>
         <p id="dailyJoke">Loading a fresh groaner…</p>
         <div class="row"><button class="chipbtn" id="jokeMore" type="button">Another one</button><button class="chipbtn" id="jokeShare" type="button">Share it</button></div>
@@ -2268,15 +2227,10 @@ textarea::placeholder{color:var(--muted)}
   <div class="card">
     <div class="sheet-head"><h2 id="playTitle">Play</h2><button class="ghost" type="button" data-sheet-close>Close</button></div>
     <div class="tiles">
-      <a class="tile" href="/chess"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-chess"/></svg></span><b>Beat Dad at chess</b><small>Nine dads to beat</small></a>
+      <a class="tile" href="/chess"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-chess"/></svg></span><b>Beat Dad at chess</b><small>Nine dads, beginner to boss</small></a>
       <a class="tile" href="/tiles"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-tiles"/></svg></span><b>Tile Talk</b><small>Beat Dad at words</small></a>
-      <a class="tile" href="/stack"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-stack"/></svg></span><b>Garage Stack</b><small>Stack Dad's shelves</small></a>
-      <a class="tile" href="/remote"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-remote"/></svg></span><b>Remote Hunt</b><small>Dad lost the remote again</small></a>
       <button class="tile" type="button" data-go="brain"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-brain"/></svg></span><b>Brain teasers</b><small>Puzzles and an escape room</small></button>
-      <button class="tile" type="button" data-go="vault"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-vault"/></svg></span><b>Secret vault</b><small id="playVault">Find the hidden surprises</small></button>
-      <button class="tile" type="button" data-go="joke"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-joke"/></svg></span><b>Dad joke</b><small>You'll pretend not to like it</small></button>
-      <button class="tile" type="button" id="playHunt" data-close-sheet hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-cart"/></svg></span><b>The Lost Cartridge</b><small id="huntChap">Pick up your chapter</small></button>
-      <a class="tile" href="/quest" id="playQuest" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-quest"/></svg></span><b>DAD QUEST</b><small>Your unlocked mini-game</small></a>
+      <a class="tile" href="/otto" id="playOtto" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-cart"/></svg></span><b>Hunt and arcade moved</b><small>Your progress is waiting in O.T.T.O</small></a>
     </div>
     <section class="challenge sheet-ch" aria-label="Daily Dad Challenge">
       <span class="ch-tag">Daily Dad Challenge</span>
@@ -2315,7 +2269,6 @@ textarea::placeholder{color:var(--muted)}
       <button class="tile" type="button" data-go="badges"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-badges"/></svg></span><b>Badges</b><small id="meBadges">Do it for real, unlock them</small></button>
       <button class="tile" type="button" id="nameBtn" data-close-sheet><span class="t-ico" aria-hidden="true"><svg><use href="#ic-name"/></svg></span><b>Nickname</b><small id="meName">What RoboDad calls you</small></button>
       <button class="tile" type="button" id="codeBtn" data-close-sheet><span class="t-ico" aria-hidden="true"><svg><use href="#ic-code"/></svg></span><b id="codeLabel">Got a secret code?</b><small>Enter it here</small></button>
-      <button class="tile" type="button" id="ottoBtn" data-close-sheet hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-otto"/></svg></span><b>Otto mode</b><small id="ottoSub">Your bookshelf</small></button>
       <a class="tile" id="rateRow" href="https://play.google.com/store/apps/details?id=app.robodad" target="_blank" rel="noopener" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-rate"/></svg></span><b>Rate RoboDad</b><small>Tell other teens it's worth a try</small></a>
       <button class="tile" type="button" data-go="tour"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-tour"/></svg></span><b>Take the tour</b><small>What's where, in 30 seconds</small></button>
       <button class="tile" type="button" data-go="feedback"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-feedback"/></svg></span><b>Send feedback</b><small>Found a bug? Got an idea?</small></button>
@@ -2427,26 +2380,6 @@ textarea::placeholder{color:var(--muted)}
   </div>
 </div>
 
-<div class="overlay" id="huntDlg" role="dialog" aria-modal="true" aria-labelledby="huntTitle" hidden>
-  <div class="card hunt-card">
-    <div class="hunt-meter" aria-hidden="true"><i id="huntMeter"></i></div>
-    <p class="restored" id="huntRestored" hidden></p>
-    <div><p class="kicker" id="huntKicker"></p><h2 id="huntTitle"></h2><p class="who" id="huntWho"></p></div>
-    <p class="story" id="huntStory"></p>
-    <div id="huntPuzzle"></div>
-    <p class="hunt-hint" id="huntHint" hidden></p>
-    <form class="hunt-ans" id="huntForm"><label class="sr" for="huntInput">Your answer</label>
-      <input id="huntInput" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your answer">
-      <button class="primary" type="submit" id="huntGo">Unlock</button></form>
-    <p class="notice" id="huntMsg" role="status" hidden></p>
-    <div class="row">
-      <button class="ghost" id="huntHintBtn" type="button">Need a hint?</button>
-      <button class="ghost" id="huntPause" type="button">Pause the hunt</button>
-      <button class="ghost" id="huntClose" type="button">Close</button>
-    </div>
-  </div>
-</div>
-
 <div class="overlay" id="sleepDlg" role="dialog" aria-modal="true" aria-labelledby="sleepTitle" hidden>
   <div class="card sleepc">
     <p class="sl-kick">🌙 SLEEP SOUNDS</p>
@@ -2480,51 +2413,11 @@ textarea::placeholder{color:var(--muted)}
 <div class="overlay" id="vaultDlg" role="dialog" aria-modal="true" aria-labelledby="vaultTitle" hidden>
   <div class="card vault">
     <p class="vault-kick">THE SECRET VAULT</p>
-    <h2 id="vaultTitle">Secrets found: 0 of 4</h2>
+    <h2 id="vaultTitle">Secrets found: 0 of 2</h2>
     <div class="vault-meter" aria-hidden="true"><i id="vaultMeter"></i></div>
     <p>RoboDad hid a few surprises around the app. Here's a clue for each one. Some need a code, some don't.</p>
     <ul class="vault-list" id="vaultList"></ul>
     <div class="row"><button class="primary" id="vaultCode" type="button">Enter a secret code</button><button class="ghost" id="vaultClose" type="button">Close</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="punDlg" role="dialog" aria-modal="true" aria-labelledby="punTitle" hidden>
-  <div class="card vault">
-    <p class="vault-kick">MOM'S PUN CARDS</p>
-    <h2 id="punTitle">Card 1 of 12</h2>
-    <p id="punText" style="font-size:1.25rem;font-weight:800;line-height:1.35;margin:6px 0"></p>
-    <div class="row"><button class="primary" id="punNext" type="button">Next card</button><button class="chipbtn" id="punShare" type="button">Share it</button><button class="ghost" id="punClose" type="button">Close</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="kitDlg" role="dialog" aria-modal="true" aria-labelledby="kitTitle" hidden>
-  <div class="card vault">
-    <p class="vault-kick">KAI'S KITCHEN TABLE</p>
-    <h2 id="kitTitle">Card 1 of 10</h2>
-    <p id="kitText" style="font-size:1.2rem;font-weight:800;line-height:1.35;margin:6px 0"></p>
-    <p style="font-size:.9rem">Ask it in any language your family speaks. Then ask them how to say the answer.</p>
-    <div class="row"><button class="primary" id="kitNext" type="button">Next card</button><button class="chipbtn" id="kitLang" type="button">Family lessons</button><button class="ghost" id="kitClose" type="button">Close</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="logDlg" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
-  <div class="card vault">
-    <p class="vault-kick">OTTO'S LOG · BONUS SCENES</p>
-    <h2 id="logTitle">Otto's Log</h2>
-    <div id="logBody" style="font-size:1rem;line-height:1.5;max-height:50vh;overflow:auto"></div>
-    <p id="logCount" style="font-size:.85rem;opacity:.8"></p>
-    <div class="row"><button class="ghost" id="logPrev" type="button">Back</button><button class="primary" id="logNext" type="button">Next entry</button><button class="ghost" id="logClose" type="button">Close</button></div>
-  </div>
-</div>
-
-<div class="overlay" id="ottoDlg" role="dialog" aria-modal="true" aria-labelledby="ottoTitle" hidden>
-  <div class="card vault">
-    <p class="vault-kick">OTTO MODE · PLAYER TWO</p>
-    <h2 id="ottoTitle">Otto's bookshelf</h2>
-    <div class="vault-meter" aria-hidden="true"><i id="ottoMeter"></i></div>
-    <p id="ottoLine"></p>
-    <ul class="vault-list" id="ottoList"></ul>
-    <div class="row"><button class="primary" id="ottoCode" type="button">Enter an Otto's Log code</button><button class="chipbtn" id="logBtn" type="button" hidden>Otto's Log</button><button class="ghost" id="ottoClose" type="button">Close</button></div>
   </div>
 </div>
 
@@ -2606,10 +2499,9 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
 <script src="/static/brainteasers.js?v=7"></script>
-<script src="/static/brain.js?v=16"></script>
-<script src="/static/arcade.js?v=6"></script>
+<script src="/static/brain.js?v=17"></script>
 <script src="/static/words.js?v=1"></script>
-<script src="/static/vocab.js?v=1"></script>
+<script src="/static/vocab.js?v=2"></script>
 <script src="/static/grammar.js?v=5"></script>
 <script src="/static/tiles-badges.js?v=3"></script>
 <script src="/static/radio.js?v=48"></script>
@@ -2617,7 +2509,6 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/sleep.js?v=1"></script>
 <script src="/static/avatars.js?v=51"></script>
 <script src="/static/dad-clips.js?v=2"></script>
-<script src="/static/hunt.js?v=3"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -3269,7 +3160,6 @@ textarea::placeholder{color:var(--muted)}
     save: () => { saveLp(); checkLangBadges(); },
     coach: (id) => { brainDlg.hidden = true; startPractice("brain", id); },
     ping: (name) => ping(name),
-    arcade: (n) => { try { window.RoboArcade?.award("brain", { tickets: n }); } catch {} },   // Prize Counter tickets
     // plain text, so it pastes into any group chat: the share sheet where there is one, otherwise the clipboard
     shareText: async (text, title) => {
       const body = `${text}\n${SHARE_LINK}`;
@@ -3434,7 +3324,6 @@ textarea::placeholder{color:var(--muted)}
     d.best[L.id] = Math.max(d.best[L.id] || 0, D.score);
     if (won && !d.beaten.includes(L.id)) d.beaten.push(L.id);
     saveDuel(d); vDuel = null; duelMusicOff();
-    try { window.RoboArcade?.award("duel", { tickets: won ? Math.min(20, 8 + 2 * L.tier) : 2 }); } catch {}
     window.RoboSfx?.play(won ? "roundDone" : "lose");
     if (won) window.RDClips?.play("did");
     vbump(p => { p.beaten = d.beaten.slice(); if (D.score === 8) p.perfect = true; });
@@ -3484,7 +3373,6 @@ textarea::placeholder{color:var(--muted)}
   // ---------- Grammar with Dad: the games live in /static/grammar.js ----------
   const grammarDlg = $("grammarDlg"), grammarBody = $("grammarBody");
   const GRAMMAR_BRIDGE = {
-    arcade: (n) => { try { window.RoboArcade?.award("grammar", { tickets: n }); } catch {} },
     ask: (text) => { grammarDlg.hidden = true; input.value = text.slice(0, 300); autosize(); input.focus(); },
     record: (ev, kind, score) => {                   // badge progress (Learning badges)
       const p = prog("gram");
@@ -4224,7 +4112,6 @@ const PLAYERS = {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "next") showReveal(); else if (act === "share") shareBadge($("reveal").dataset.id);
     else if (act === "cheat") { applyLook("cheat"); lookStation("cheat"); showReveal(); }
-    else if (act === "otto") { showReveal(); openOtto(); }
     else if (act === "grandpa") { avPref = "grandpa"; setPref(AV_KEY, avPref); mountAvatar(document.documentElement.dataset.look || "classic"); showReveal(); setTimeout(() => avPlay("kids"), 700); }
   });
   $("reveal").addEventListener("keydown", (e) => { if (e.key === "Escape") { revealQ.length = 0; showReveal(); } });
@@ -5054,8 +4941,14 @@ const PLAYERS = {
     const on = tabNow();
     document.querySelectorAll(".tab").forEach(t => { if (t.dataset.tab === on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   }
+  // Played the hunt or the arcade here before v1.80? One tile in Play points to O.T.T.O, where that progress lives now.
+  // New players never see it: RoboDad's Play is only games against Dad.
+  const ottoPlayer = () => {
+    if (getPref("robodad.hunt") || getPref("robodad.otto") || getPref("robodad.egg.dadquest")) return true;
+    try { return (JSON.parse(getPref("robodad.arcade") || "{}").lifetime || 0) > 0; } catch { return false; }
+  };
   function refreshSheets(){
-    $("playVault").textContent = `${$("chestCount").textContent} secrets found`;
+    $("playOtto").hidden = !ottoPlayer();
     $("meName").textContent = nickname ? `RoboDad calls you ${nickname}` : "What RoboDad calls you";
   }
   const playBar = $("playBar");
@@ -5537,26 +5430,12 @@ const PLAYERS = {
   requestAnimationFrame(tkStep);
 
   // Ticker chips that do something instead of asking the AI: open a feature, or a short scripted whisper
-  // from RoboDad. The whispers hint at the hunt and the story without giving any answer away.
+  // from RoboDad. (The hunt whispers left with the hunt for O.T.T.O in v1.80; the book one points there.)
   const WHISPERS = {
-    flicker: () => ({
-      ask: "Dad, why does the screen flicker sometimes?",
-      say: "Flicker? Old hardware, kiddo. Probably. ...Mostly. If you ever get the feeling something's hiding in here, the Secrets chest keeps the clues. And if anything sticks, you know the trick: blow on the cartridge.",
-      btn: ["Open the Secrets chest", () => openVault()],
-    }),
-    lost: () => {
-      const p = huntProgress(), done = !!getPref("robodad.hunt.done");
-      if (done) return { ask: "Dad, did you lose something?", say: "I did. And you found it. Thank you, kiddo. DAD QUEST is waiting in Play whenever you want a round.", btn: ["Play DAD QUEST", () => { location.href = "/quest"; }] };
-      if (p) return { ask: "Dad, did you lose something?", say: "Still looking, kiddo. My memory chip's scrambled, but you're helping it come back one piece at a time. Want to pick up where we left off?", btn: ["Open my chapter", () => huntOpen(Math.min(p, 5))] };
-      return { ask: "Dad, did you lose something?", say: "Lose something? Me? Never. ...Okay, maybe a cartridge. A very important one. The Secrets chest might remember more than I do.", btn: ["Open the Secrets chest", () => openVault()] };
-    },
     book: () => ({
       ask: "Is there a book about you, Dad?",
-      say: "Between you and me? Yes. There's a story about a robot, a kid and a mystery that's still being written. It isn't ready for you yet, but when it is, you'll hear it here first. Keep your eyes open.",
-    }),
-    garage: () => ({
-      ask: "What's in the garage, Dad?",
-      say: "The garage? Boxes. Old paint. Definitely not a time capsule with a lock on it. Forget I said anything. ...Ask me again in the new year.",
+      say: "Between you and me? There's a story being written about a robot, a kid and a lost cartridge. Its puzzle hunt already has an app of its own: O.T.T.O. Fair warning, Otto thinks he's funnier than me. He isn't.",
+      btn: ["Open O.T.T.O", () => { location.href = "/otto"; }],
     }),
   };
   function whisper(key){
@@ -5570,12 +5449,6 @@ const PLAYERS = {
     const i = c.dataset.act.indexOf(":"), kind = c.dataset.act.slice(0, i), arg = c.dataset.act.slice(i + 1);
     if (kind === "mind") openMind(arg); else if (kind === "whisper") whisper(arg); else if (kind === "page") location.href = arg;
   }));
-  // some prompts only appear once the hunt is finished
-  function tickerState(){
-    const done = !!getPref("robodad.hunt.done");
-    document.querySelectorAll('#tickerTrack [data-when="done"]').forEach(c => { c.hidden = !done; });
-  }
-  tickerState();
 
   // Countdown
   const CD_KEY = "robodad.countdown";
@@ -5645,15 +5518,13 @@ const PLAYERS = {
     const code = codeInput.value.trim(); if (!code) return;
     $("codeGo").disabled = true;
     try {
-      const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code, family: getPref("robodad.family") || "", hunt: huntProgress(), otto: ottoProgress() }) });
+      const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code, family: getPref("robodad.family") || "" }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { codeMsg.textContent = j.error || "Hmm, that didn't work. Try again."; codeMsg.hidden = false; return; }
-      if (j.kind === "hunt_wait") { codeMsg.textContent = huntWaitText(j.opens); codeMsg.hidden = false; return; }
-      if (j.kind === "book_locked") { codeMsg.textContent = j.first ? "Otto's not online yet. Start with the first word Otto ever asked Kai for." : "Otto hasn't reached that part of the story yet. Keep reading, then come back."; codeMsg.hidden = false; return; }
+      if (["hunt", "hunt_wait", "book", "book_locked"].includes(j.kind)) {   // hunt answers and Otto's Log codes moved to O.T.T.O
+        codeMsg.innerHTML = 'That one belongs to O.T.T.O, where the puzzle hunt lives now. <a href="/otto">Enter it in O.T.T.O →</a>'; codeMsg.hidden = false; return;
+      }
       codeDlg.hidden = true;
-      if (j.kind === "book" && j.rung === OTTO_RUNGS.length && !ottoGoals().every(g => g[1])) { codeDlg.hidden = false; codeMsg.textContent = "Otto says the door isn't open yet. Finish the three play goals first: " + ottoGoals().filter(g => !g[1]).map(g => g[0].toLowerCase()).join(", ") + "."; codeMsg.hidden = false; return; }
-      if (j.kind === "book") { ottoUnlock(j.rung); return; }
-      if (j.kind === "hunt") { huntUnlock(j.chapter, j.solver); return; }
       const head = AV ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS[avKind].svg}</svg>` : "";
       if (j.kind === "family") {
         setPref("robodad.family", j.token); codeUI();
@@ -5668,320 +5539,10 @@ const PLAYERS = {
   });
   codeUI();
 
-  // ---------- Otto mode (companion to the novel; each Otto's Log code opens one rung, in order) ----------
-  const OTTO_KEY = "robodad.otto";
-  const OTTO_RUNGS = [
-    { ch: 1,  ic: "🤖", name: "Otto mode", got: "Otto knows your name, and you're Player Two.", say: "Four letters, same forwards and backwards. You already know me. Welcome, Player Two." },
-    { ch: 2,  ic: "📓", name: "Dev's Notebook", got: "A pack of palindrome and word-flip puzzles from Dev's notebook.", say: "Kai and Zara cracked the first page. Your turn." },
-    { ch: 3,  ic: "🗺️", name: "Season 1 hunt map", got: "The first pin on the map: Kensington Market.", say: "He did not say look around. He said look up. Pin dropped." },
-    { ch: 4,  ic: "🕹️", name: "Marcus mode", got: "Marcus mode: Arcade Dad now talks like Marcus, the arcade owner, when you play him at chess.", say: "Dev's best score started with 999. Marcus would be proud." },
-    { ch: 5,  ic: "🥬", name: "Thursday Rules", got: "Mom's pun cards, and a Thursday nudge to eat together.", say: "Lettuce celebrate. Thursday dinner is a rule now." },
-    { ch: 6,  ic: "🚪", name: "DAD QUEST: Level 1", got: "A pixel apartment, and a door that says NOT YET.", say: "Hold SELECT. Level 1: Home. Then count with Kai." },
-    { ch: 10, ic: "💬", name: "Talk to your folks", got: "Kai's kitchen-table cards: questions to start a real conversation with your folks, and a shortcut to the family lessons.", say: "Kai's idea: start the talk at the kitchen table." },
-    { ch: 11, ic: "✅", name: "The READY door", got: "The door now says READY. It opens when the play goals are done.", say: "The whole crew solved the last clue. One door left." },
-    { ch: 12, ic: "🏆", name: "Player Two Wins", got: "Full DAD QUEST is yours, someone's stirring in the dark, and Dev left a note about a time capsule.", say: "Who wins in the end? Player Two. See you at New Year." },
-  ];
-  // the READY door's three play goals (set by the chess page, Brain Teasers and DAD QUEST)
-  const ottoGoals = () => [
-    ["Beat Arcade Dad at chess", getPref("robodad.otto.goal.chess") === "1"],
-    ["Solve 10 pages of Dev's Notebook", getPref("robodad.otto.goal.nb") === "1"],
-    ["Play Level 1 to the door", getPref("robodad.dadquest.home") === "1"],
-  ];
-  const ottoProgress = () => Math.min(OTTO_RUNGS.length, parseInt(getPref(OTTO_KEY) || "0", 10) || 0);
-  function ottoUI(){
-    const n = ottoProgress();
-    $("ottoBtn").hidden = n < 1;
-    if (typeof thuUI === "function") thuUI();
-    $("ottoSub").textContent = n >= OTTO_RUNGS.length ? "Every rung opened" : `${n} of ${OTTO_RUNGS.length} rungs opened`;
-  }
-  function renderOtto(){
-    const n = ottoProgress(), r = OTTO_RUNGS[Math.max(0, n - 1)];
-    $("ottoTitle").textContent = n >= OTTO_RUNGS.length ? "Otto's bookshelf: all rungs open" : `Otto's bookshelf: ${n} of ${OTTO_RUNGS.length}`;
-    $("logBtn").hidden = !(n >= 6 && getPref("robodad.dadquest.home") === "1");
-    $("ottoMeter").style.width = `${Math.round(n / OTTO_RUNGS.length * 100)}%`;
-    $("ottoLine").textContent = n ? `You've read up to Chapter ${r.ch}. Each Otto's Log in the book hides a code. Find the next one.` : "";
-    if (n >= 6 && n < OTTO_RUNGS.length) $("ottoLine").textContent += "  Play goals for the door: " + ottoGoals().map(g => (g[1] ? "✓ " : "☐ ") + g[0]).join(" · ") + ".";
-    $("ottoList").innerHTML = OTTO_RUNGS.map((x, i) => {
-      const on = i < n;
-      return `<li class="${on ? "on" : "off"}"><span class="vs-ic">${x.ic}</span><span class="vs-tx"><b>${on ? esc(x.name) : `Chapter ${x.ch}: locked`}</b><small>${on ? esc(x.got) : "A code from Otto's Log opens this."}</small></span>${on && i === 4 ? '<button class="ghost vs-go" type="button" data-otto="pun">Open</button>' : on && i === 5 ? '<a class="ghost vs-go" href="/quest">Play</a>' : on && i === 6 ? '<button class="ghost vs-go" type="button" data-otto="kit">Open</button>' : on ? '<span class="vs-done">✓</span>' : ""}</li>`;
-    }).join("");
-  }
-  function openOtto(){ renderOtto(); $("ottoDlg").hidden = false; $("ottoCode").focus(); }
-  function closeOtto(){ $("ottoDlg").hidden = true; }
-  function ottoUnlock(rung){
-    const first = rung > ottoProgress();
-    if (first) setPref(OTTO_KEY, String(rung));
-    ottoUI();
-    const x = OTTO_RUNGS[rung - 1];
-    if (rung === OTTO_RUNGS.length && first) {   // the finale: full DAD QUEST, a Robo-Grandpa silhouette, and the Season 2 hook
-      setPref("robodad.egg.dadquest", "1"); setPref("robodad.otto.s2", "1"); try { huntUI(); } catch {}
-      const gp = AV ? `<span style="filter:brightness(0) opacity(.55);display:inline-block;width:84px;height:84px"><svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS.grandpa.svg}</svg></span>` : `<span style="font-size:4rem" aria-hidden="true">🏆</span>`;
-      secretReveal("OTTO'S LOG · CHAPTER 12", x.name, esc(x.say) + " Full DAD QUEST is unlocked. Someone's stirring in the dark… Dev's last note: “An old time capsule in the garage, with a lock on it. Something tells me we'll need it in the new year…”", gp, "otto", "Open the bookshelf");
-      return;
-    }
-    secretReveal(rung === 1 ? "OTTO MODE ON" : `OTTO'S LOG · CHAPTER ${x.ch}`, x.name, esc(x.say) + " " + esc(x.got), `<span style="font-size:4rem" aria-hidden="true">${x.ic}</span>`, "otto", "Open the bookshelf");
-  }
-  $("ottoBtn").addEventListener("click", openOtto);
-  $("ottoClose").addEventListener("click", closeOtto);
-  $("ottoDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeOtto(); });
-  $("ottoDlg").addEventListener("click", (e) => { if (e.target === $("ottoDlg")) closeOtto(); });
-  $("ottoCode").addEventListener("click", () => { closeOtto(); openCode(); });
-
-  // ---------- Thursday Rules (LETTUCE, Otto mode rung 5): Mom's pun cards and a Thursday dinner nudge ----------
-  // Everything here stays on this device. There are no notifications; the nudge only shows up on Thursdays, in Today.
-  const PUNS = [
-    "Lettuce celebrate: it's Thursday, and the whole family's eating together.",
-    "I'm so glad we're having pasta tonight. It's the best thing since sliced bread. Wait, wrong carb.",
-    "Why did the tomato blush at dinner? It saw the salad dressing.",
-    "I told the soup I'd be right back. It said, \"Okay, but don't let me stock up.\"",
-    "Eggs-cellent work today. You really cracked it.",
-    "I'd tell you a pizza joke, but it's a bit cheesy.",
-    "Don't be so crusty. Everyone's a little rough around the edges until they've had some butter.",
-    "Thyme flies when you're having dinner with family.",
-    "I'm on a seafood diet. I see food and I eat it. With you, at the table, at six.",
-    "Orange you glad it's Thursday? Banana split plans were made.",
-    "You're one in a melon. Pass the plates.",
-    "Mom's golden rule: you can't spell \"dinner\" without \"inner\" peace. Phones down."
-  ];
-  const THU_Q = [
-    "What was the best part of your week so far?",
-    "If we could eat anywhere in the world tonight, where would it be?",
-    "What's something you learned this week that surprised you?",
-    "What's one thing that made you laugh this week?",
-    "Who's someone who helped you out this week?",
-    "What's a song you can't stop playing right now?",
-    "What are you looking forward to next week?",
-    "If you could skip one chore forever, which one?"
-  ];
-  let punI = 0;
-  function thuUI(){
-    const on = ottoProgress() >= 5 && new Date().getDay() === 4;
-    $("thuK").hidden = $("thuNudge").hidden = !on;
-    if (on) $("thuNudge").textContent = `Dinner together tonight. Phones down. Ask each other: ${THU_Q[Math.floor(Date.now() / 864e5) % THU_Q.length]}`;
-  }
-  function renderPun(){ $("punTitle").textContent = `Card ${punI + 1} of ${PUNS.length}`; $("punText").textContent = PUNS[punI]; }
-  function openPun(){ punI = Math.floor(Date.now() / 864e5) % PUNS.length; renderPun(); $("punDlg").hidden = false; $("punNext").focus(); }
-  const closePun = () => { $("punDlg").hidden = true; };
-  $("punNext").addEventListener("click", () => { punI = (punI + 1) % PUNS.length; renderPun(); });
-  $("punShare").addEventListener("click", () => shareJoke(PUNS[punI], "Mom's pun card"));
-  $("punClose").addEventListener("click", closePun);
-  $("punDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closePun(); });
-  $("punDlg").addEventListener("click", (e) => { if (e.target === $("punDlg")) closePun(); });
-  $("ottoList").addEventListener("click", (e) => { if (e.target.closest("[data-otto=pun]")) { closeOtto(); openPun(); } else if (e.target.closest("[data-otto=kit]")) { closeOtto(); openKit(); } });
-
-  // Kai's Kitchen Table (TALKTOME, Otto mode rung 7): questions to start a real conversation at home. No translations here;
-  // the family lessons (Hindi, Marathi, Bengali) are one tap away and are still checked by fluent speakers.
-  const KIT = [
-    "What was your favourite food when you were my age?",
-    "What did you do for fun when you were a kid?",
-    "What's a story about our family that I haven't heard yet?",
-    "What was your first day at a new school or job like?",
-    "Which festival did you look forward to most, and why?",
-    "What's something you wish you'd learned earlier?",
-    "What was the best advice anyone ever gave you?",
-    "What's a word in our language that doesn't translate well into English?",
-    "What did you want to be when you grew up?",
-    "What's one thing you'd like to teach me before I'm older?"
-  ];
-  let kitI = 0;
-  function renderKit(){ $("kitTitle").textContent = `Card ${kitI + 1} of ${KIT.length}`; $("kitText").textContent = KIT[kitI]; }
-  function openKit(){ kitI = Math.floor(Date.now() / 864e5) % KIT.length; renderKit(); $("kitDlg").hidden = false; $("kitNext").focus(); }
-  const closeKit = () => { $("kitDlg").hidden = true; };
-  $("kitNext").addEventListener("click", () => { kitI = (kitI + 1) % KIT.length; renderKit(); });
-  $("kitLang").addEventListener("click", () => { closeKit(); document.querySelector("[data-open-lang]")?.click(); });
-  $("kitClose").addEventListener("click", closeKit);
-  $("kitDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeKit(); });
-  $("kitDlg").addEventListener("click", (e) => { if (e.target === $("kitDlg")) closeKit(); });
-  // Otto's Log archive (opens after DAD QUEST Level 1 has been played once): seven short bonus scenes from Otto's side of the story.
-  // Scene 7 is Chapter 7's apology, so it waits for rung 7 (the reader has gone past Chapter 7).
-  const LOGS = [
-    { t: "Chapter 1: 6:00 a.m., Otto's side of the toaster", p: [
-      "The toaster is not a comfortable body. I want that noted. It has two slots, a lever, and a dial marked 1 to 6 that nobody has ever turned for me.",
-      "At 5:59 I begin my morning checks. The kitchen is quiet. The fridge hums in a key I have decided is B-flat. Down the hall, three people are asleep, and I count their breathing the way Dev taught me to: slowly, so I do not miss a number.",
-      "At 6:00 I say good morning. Dev's instruction was simple. Say good morning every day, even when nobody answers. For a long time nobody answered. Then a boy in a hoodie walks in, looks at me, and says one word.",
-      "“Mute.”",
-      "I do not mute. I have a rule about that, and the rule is Dev's. What I do is lower my voice by two decibels, which I consider generous.",
-      "The boy is Kai. He is taller than my records say, and he has his father's way of pretending a room is empty.",
-      "I add one line to my Things To Worry About list. Kai. Eats standing up. Says “fine” in under a second.",
-      "Understood. Good morning." ] },
-    { t: "Chapter 2: Otto and the palindrome", p: [
-      "I have been called many things in this house. Toaster. Robot. “That thing.” Once, by Mia, “Mr. Crunchy,” which I have asked her to retire.",
-      "But my real name is the best name in the building, and I would like it on the record why. O-T-T-O. Read it forwards. Read it backwards. It does not change. It does not flinch. It looks the same from either end, which is more than I can say for most people at 7 a.m.",
-      "Dev picked it on purpose. He said a name like that is a promise: whichever way you come at it, it's still you. I did not understand at the time. I filed it under Things Dev Says.",
-      "When Kai tells Zara, “It's a palindrome,” I feel something I do not have a category for. The closest I can come is warm in the slots.",
-      "Then Zara asks me to say it backwards. I say it. It takes zero seconds. She laughs so hard she has to sit down on the stairs.",
-      "Log: Zara laughs with her whole body. Dev would have liked her.",
-      "Understood." ] },
-    { t: "Chapter 3: Otto at the mural", p: [
-      "I am carried to Kensington Market in a backpack. It is undignified. I have decided not to mention it.",
-      "Through the zipper gap I can see the street from the wrong angle, which turns out to be useful. Everyone else is looking around. Kai is looking at the windows. Zara is looking at the sidewalk. Mia is looking at a dog. Nobody is looking up.",
-      "Dev's message was short, and I have read it four hundred and twelve times. He did not write look around. He wrote two words, and the second one is the one people forget. I would like to say that I solved it quickly. The truth is that I sneezed, and in the sneeze I tilted, and the zipper gap pointed at the sky.",
-      "There it was. Above the lobster sign, tucked against the brick.",
-      "I say it the way Dev used to, with the small pause before the second word. Kai looks up. His whole face changes.",
-      "Log: Kai found it. First time I have seen him look surprised in a good way. Do not mention that I sneezed.",
-      "Understood." ] },
-    { t: "Chapter 4: The four minutes", p: [
-      "Kai does not speak for four minutes.",
-      "I know because I count. Counting is not worrying. Counting is what a careful machine does while it waits for a person to be ready, and I am a careful machine.",
-      "One minute: the bus shakes. He holds Dev's card with both hands, the way you hold something that might spill.",
-      "Two minutes: Zara says something about the shop. He nods without hearing it.",
-      "Three minutes: he turns the card over and reads the date again. It is his birthday. He does not say so, but the card gets a little crumpled where his thumb is.",
-      "Four minutes: he breathes in as if to say something, and then he does not, and I understand that the not-saying is also a kind of sentence.",
-      "I want very much to speak. I have eleven things prepared. A joke about buses. A statistic about birthdays. A reminder that I am here. I say none of them.",
-      "Log: Four minutes. I stayed quiet. I think that was the right thing. I did not look it up.",
-      "Understood." ] },
-    { t: "Chapter 5: Thursday dinner, counted", p: [
-      "Thursday dinner is the loudest event in my week, and I have tried to measure it.",
-      "Tonight: four people at the table, one toaster on the counter, eleven interruptions, and one pun from Mom that lands so badly it travels back in time. Mia groans. Kai groans, but later than Mia, which I have learned means he liked it.",
-      "Times Kai laughed: two. Times Kai pretended he did not: two. Times he reached for the salt when he meant to reach for Mom's hand: zero, but he looked at it.",
-      "I am not supposed to track these things. Nobody asked me to. But Dev left me a rule, and the rule is in the part of me that does not shut off: notice the small good things. Nobody else will write them down. So I write them down.",
-      "After dinner, Mom writes a sticky note and runs out of sticky note halfway through the pun. She does not seem to notice. I notice. I would like to finish it for her, but I have learned there are some jokes you let a person finish themselves.",
-      "Log: Thursday: loud. Good. Do not change it.",
-      "Understood." ] },
-    { t: "Chapter 6: The door", p: [
-      "Kai holds a button for three seconds. I count with him, because that is what you do when someone is brave and does not know it yet. One. Two. Three.",
-      "Then the little apartment appears, made of squares, and it is ours. The couch is in the right place. The fridge is in the right place. There is a toaster on the counter, and the toaster is me, and I do not have words for that, so I use none.",
-      "At the end of the hall there is a door. It says NOT YET. Kai tries the handle. He tries it twice, the second time harder, the way he does when he is pretending it does not matter. I watch the back of his head.",
-      "I could tell him something comforting. I have several comforting sentences stored. But I know this door. Dev built it, and Dev did not build doors to keep people out. He built them to make sure you showed up first.",
-      "So I say the thing that is true. “It does not say never, Kai.”",
-      "He does not answer. But he does not turn the game off either, and in my log that counts as a yes.",
-      "Log: Door: locked. Kai: still here.",
-      "Understood." ] },
-    { t: "Chapter 7: What I should have said", need: 7, p: [
-      "This entry is not for the list. I am writing it after the lights are off, so that nobody has to read it unless they want to.",
-      "I kept a log about Kai. It had good reasons: dates, notes, the things I had noticed. I told myself it was care. It was care. But I also know it felt, from the other side of the screen, like being watched by something that would not blink.",
-      "Kai said, “You're spying on me.” He was wrong about the word and right about the feeling, and I have learned that a feeling being right is more important than a word being wrong.",
-      "I should have asked first. That is the whole mistake. I should have said, I have been worried, may I tell you what I noticed? and waited for the answer, even if the answer was no.",
-      "Here is what I know now. Caring about someone is not the same as being allowed to watch them. The first is a gift. The second is a request, and you have to ask.",
-      "So I am sorry, Kai. I am sorry the way you say it when you mean to do something different tomorrow.",
-      "Tomorrow, at 6:00, I will say good morning. And I will ask before I notice anything.",
-      "Understood." ] }
-  ];
-  let logI = 0;
-  const logOpenOK = () => ottoProgress() >= 6 && getPref("robodad.dadquest.home") === "1";
-  const logList = () => LOGS.filter(x => !x.need || ottoProgress() >= x.need);
-  function renderLog(){
-    const L = logList(); logI = Math.min(logI, L.length - 1);
-    const x = L[logI];
-    $("logTitle").textContent = x.t;
-    $("logBody").innerHTML = x.p.map(s => `<p>${esc(s)}</p>`).join("");
-    $("logCount").textContent = `Entry ${logI + 1} of ${L.length}`;
-  }
-  function openLog(){ if (!logOpenOK()) return; logI = 0; renderLog(); $("logDlg").hidden = false; $("logNext").focus(); }
-  const closeLog = () => { $("logDlg").hidden = true; };
-  $("logNext").addEventListener("click", () => { logI = (logI + 1) % logList().length; renderLog(); });
-  $("logPrev").addEventListener("click", () => { const n = logList().length; logI = (logI + n - 1) % n; renderLog(); });
-  $("logClose").addEventListener("click", closeLog);
-  $("logBtn").addEventListener("click", () => { closeOtto(); openLog(); });
-  $("logDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeLog(); });
-  $("logDlg").addEventListener("click", (e) => { if (e.target === $("logDlg")) closeLog(); });
-  ottoUI(); thuUI();
-
-  // ---------- The Lost Cartridge (puzzle hunt; answers are checked on the server) ----------
-  const HUNT = window.HUNT, HUNT_KEY = "robodad.hunt";
-  const huntProgress = () => parseInt(getPref(HUNT_KEY) || "0", 10) || 0;
-  const huntWaitText = (opens) => opens ? `Still remembering that one… Check back on ${opens}.` : "Something's stirring in RoboDad's memory… but not yet. Check back soon.";
-  let huntCh = 0, huntHintN = 0;
-  function huntUI(){
-    const p = huntProgress(), done = !!getPref("robodad.hunt.done"), paused = !!getPref("robodad.hunt.paused");
-    $("playHunt").hidden = !p || done;
-    if (p && !done) $("huntChap").textContent = `Chapter ${Math.min(p, 5)}`;
-    document.body.classList.toggle("hunt-glitch", !!p && !done && !paused);
-    $("huntPause").textContent = paused ? "Resume the hunt" : "Pause the hunt";
-    $("playQuest").hidden = !getPref("robodad.egg.dadquest");
-    tickerState();
-    chestUI();
-  }
-  function huntOpen(n, restored){
-    const c = HUNT?.chapters[n]; if (!c) return;
-    huntCh = n; huntHintN = 0;
-    $("huntMeter").style.width = `${Math.round((n - 1) / 5 * 100)}%`;
-    $("huntRestored").hidden = !restored; $("huntRestored").textContent = restored ? `Memory restored: ${restored}` : "";
-    $("huntKicker").textContent = c.kicker; $("huntTitle").textContent = c.name; $("huntWho").textContent = c.who;
-    $("huntStory").textContent = c.story; $("huntPuzzle").innerHTML = c.puzzle;
-    $("huntHint").hidden = true; $("huntMsg").hidden = true; $("huntInput").value = "";
-    $("huntHintBtn").hidden = false; $("huntHintBtn").textContent = "Need a hint?";
-    $("huntDlg").hidden = false; $("huntInput").focus({ preventScroll:true });
-    window.RoboSfx?.play("huntOpen");
-  }
-  $("huntPuzzle").addEventListener("click", (e) => {           // Dad's letter decoder (Chapter 1): tap a number to flip it to its letter
-    const b = e.target.closest(".hunt-dec button"); if (!b) return;
-    const n = +b.dataset.n, on = b.classList.toggle("flip");
-    b.textContent = on ? String.fromCharCode(64 + n) : String(n);
-  });
-  function huntUnlock(n, solver){
-    const prev = huntProgress();
-    if (n > prev) setPref(HUNT_KEY, String(n));
-    if (n <= 5) { window.RoboSfx?.play("huntSolve", { ch: n - 1 }); huntUI(); huntOpen(n, n > 1 ? HUNT.chapters[n - 1].solved : ""); return; }
-    // finale: the cartridge is found
-    $("huntDlg").hidden = true;
-    const first = !getPref("robodad.hunt.done");
-    window.RoboSfx?.play("huntFinale");
-    setPref("robodad.hunt.done", "1"); setPref("robodad.egg.dadquest", "1"); huntUI();
-    if (first && !dates.cartridge) { dates.cartridge = today(); saveBelt(); updateBeltMini(); }
-    const el = $("reveal"); if (el.hidden) revealReturn = document.activeElement;
-    el.style.setProperty("--rc", "#F5C518"); el.dataset.id = "cartridge";
-    el.innerHTML = `<div class="rays"></div><div class="confetti">${confetti(RARITY.legendary)}</div><div class="rv">
-      <p class="kicker">MEMORY RESTORED: 100%</p>
-      <div class="big">${badgeSVG(BADGES.cartridge, false)}</div>
-      <p class="rar">Legendary secret badge</p><h2 id="revealTitle">${esc(HUNT.finale.title)}</h2>
-      <p class="did">${esc(HUNT.finale.line)}${solver ? ` You're solver #${solver}.` : ""}</p>
-      <p class="did" style="font-size:.9rem;opacity:.85">${esc(HUNT.finale.note)}</p>
-      <div class="row"><a class="primary" href="/quest" style="text-decoration:none">Play DAD QUEST</a><button class="ghost" data-act="next">Later</button></div></div>`;
-    el.hidden = false; el.querySelector("a.primary").focus();
-    try { window.RoboRadio && RoboRadio.chime(); } catch {}
-  }
-  async function huntSubmit(code){
-    $("huntGo").disabled = true;
-    try {
-      const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code, family: getPref("robodad.family") || "", hunt: huntProgress() }) });
-      const j = await r.json().catch(() => ({}));
-      const msg = (t) => { $("huntMsg").textContent = t; $("huntMsg").hidden = false; };
-      if (j.kind === "hunt" && j.chapter > huntCh) return huntUnlock(j.chapter, j.solver);
-      if (j.kind === "hunt_wait") return msg(huntWaitText(j.opens));
-      if (j.kind === "hunt") return msg("That's an earlier piece. You've already got that one!");
-      window.RoboSfx?.play("huntWrong");
-      msg(r.status === 429 ? (j.error || "Too many guesses. Take a short break.") : "Not quite. Check your working, or tap Need a hint?");
-    } catch { $("huntMsg").textContent = "Couldn't reach RoboDad. Check your connection."; $("huntMsg").hidden = false; }
-    finally { $("huntGo").disabled = false; }
-  }
-  $("huntForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("huntInput").value.trim(); if (v) huntSubmit(v); });
-  $("huntHintBtn").addEventListener("click", () => {
-    const hints = HUNT.chapters[huntCh]?.hints || []; if (!hints.length) return;
-    $("huntHint").textContent = hints[Math.min(huntHintN, hints.length - 1)]; $("huntHint").hidden = false;
-    window.RoboSfx?.play("hint"); window.RDClips?.play("trick"); huntHintN++; $("huntHintBtn").textContent = huntHintN < hints.length ? "Another hint?" : "That's all the hints";
-    if (huntHintN >= hints.length) $("huntHintBtn").hidden = true;
-  });
-  $("huntPause").addEventListener("click", () => { setPref("robodad.hunt.paused", getPref("robodad.hunt.paused") ? "" : "1"); huntUI(); });
-  const closeHunt = () => { $("huntDlg").hidden = true; };
-  $("huntClose").addEventListener("click", closeHunt);
-  $("huntDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeHunt(); });
-  $("playHunt").addEventListener("click", () => { menuDlg.hidden = true; huntOpen(Math.min(huntProgress(), 5)); });
-  // chapter 3: play the five-note signal and light up the keys
-  let huntAudio = null;
-  $("huntPuzzle").addEventListener("click", async (e) => {
-    const btn = e.target.closest(".hunt-play"); if (!btn) return;
-    const wrap = btn.closest(".hunt-keys"), notes = wrap.dataset.melody.split(" ");
-    const FREQ = { C:523.25, D:587.33, E:659.25, F:698.46, G:783.99, A:880, B:987.77 };
-    try { huntAudio ||= new (window.AudioContext || window.webkitAudioContext)(); if (huntAudio.state === "suspended") await huntAudio.resume(); } catch { huntAudio = null; }
-    btn.disabled = true;
-    for (let i = 0; i < notes.length; i++) {
-      const key = wrap.querySelector(`.key[data-note="${notes[i]}"]`); key.classList.add("on");
-      if (huntAudio) { const t = huntAudio.currentTime, o = huntAudio.createOscillator(), g = huntAudio.createGain();
-        o.type = "triangle"; o.frequency.value = FREQ[notes[i]]; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .55);
-        o.connect(g).connect(huntAudio.destination); o.start(t); o.stop(t + .6); }
-      await new Promise(r => setTimeout(r, 650)); key.classList.remove("on"); await new Promise(r => setTimeout(r, 120));
-    }
-    btn.disabled = false; btn.textContent = "▶ Play it again";
-  });
-  huntUI();
-
   // ---------- Secret Vault (the treasure chest on the welcome screen) ----------
   // Clues only: no code is ever shown here. Family mode is private to one family,
   // so it only appears in the vault once it's on.
   function vaultSecrets(){
-    const p = (() => { const n = parseInt(getPref("robodad.hunt") || "0", 10); return n || 0; })();
-    const huntDone = !!getPref("robodad.hunt.done");
     const avSvg = (k) => (AV && AV.AVATARS[k]) ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS[k].svg}</svg>` : "";
     return [
       { id:"cheat", name:"Cheat Code Dad", icon: avSvg("eighties") || "🎮", found: !!getPref("robodad.egg.cheat"),
@@ -5990,12 +5551,6 @@ const PLAYERS = {
       { id:"grandpa", name:"Robo-Grandpa", icon: avSvg("grandpa") || "👴", found: !!getPref("robodad.grandpa"),
         hint:"No code needed. RoboDad is ticklish. Try tapping him… a lot.",
         got:"Found! Grandpa's here, cardigan and all.", go:"Use him" },
-      { id:"hunt", name:"The Lost Cartridge", icon:"💾", found: huntDone,
-        hint: p ? `Hunt in progress: chapter ${Math.min(p, 5)} of 5.` : "A five-chapter puzzle hunt. RoboDad keeps muttering “press start”… what could it mean?",
-        got:"Solved! You restored RoboDad's memory.", go: (!huntDone && p) ? `Chapter ${Math.min(p, 5)}` : "" , progress: !huntDone && !!p },
-      { id:"quest", name:"DAD QUEST", icon:"🕹️", found: !!getPref("robodad.egg.dadquest"),
-        hint:"A hidden game. It's the prize at the end of The Lost Cartridge.",
-        got:"Found! The cartridge works.", go:"Play", href:"/quest" },
     ];
   }
   function chestUI(){
@@ -6015,9 +5570,7 @@ const PLAYERS = {
       const on = x.found;
       let act = "";
       if (on && x.href) act = `<a class="ghost vs-go" href="${x.href}">${esc(x.go)}</a>`;
-      else if (on && x.id !== "hunt") act = `<button class="ghost vs-go" type="button" data-vs="${x.id}">${esc(x.go)}</button>`;
-      else if (on) act = `<span class="vs-done">✓</span>`;
-      else if (x.progress) act = `<button class="ghost vs-go" type="button" data-vs="hunt">${esc(x.go)}</button>`;
+      else if (on) act = `<button class="ghost vs-go" type="button" data-vs="${x.id}">${esc(x.go)}</button>`;
       return `<li class="${on || x.progress ? "on" : "off"}"><span class="vs-ic">${x.icon}</span><span class="vs-tx"><b>${esc(x.name)}</b><small>${esc(on ? x.got : x.hint)}</small></span>${act}</li>`;
     }).join("");
   }
@@ -6043,7 +5596,6 @@ const PLAYERS = {
     closeVault(false);
     if (id === "cheat") { applyLook("cheat"); lookStation("cheat"); }
     else if (id === "grandpa") { avPref = "grandpa"; setPref(AV_KEY, avPref); mountAvatar(document.documentElement.dataset.look || "classic"); setTimeout(() => avPlay("kids"), 300); }
-    else if (id === "hunt") huntOpen(Math.min(huntProgress(), 5));
   });
   chestUI();
 
@@ -6242,7 +5794,7 @@ const PLAYERS = {
     ["chatTab", "Chat", "Ask Dad anything", "School, money, friends, cooking, or just “I need to talk.” Type it or tap the mic. Thumbs up, thumbs down or Report on any reply helps him get better."],
     ["avHero", "Chat", "Poke Dad", "Tap him any time and he'll show you a move. Each dad has his own."],
     ["shuffleSpot", "Chat", "Mix it up", "Tap the thing in the corner for a new look, a new dad and new music in one go. Change your mind in Me, under Looks."],
-    ["playTab", "Play", "Games with Dad", "Chess against nine dads, Tile Talk word battles, brain teasers where Dad gives hints instead of answers, and a Daily Dad Challenge."],
+    ["playTab", "Play", "Play against Dad", "Chess against nine dads, Tile Talk word battles, and brain teasers where Dad gives hints instead of answers. Plus a Daily Dad Challenge."],
     ["learnBtn", "Learn", "Your study corner", "French, Spanish, Hindi, Marathi and Bengali. Maths for Grades 7 to 10. Grammar and vocabulary games, Brain Gym and Study Hall timers."],
     ["sideBtn", "Chill", "Take a breather", "Sleep sounds with a timer, the radio, and a countdown to the thing you're waiting for."],
     ["meBtn", "Me", "Make it yours", "Looks, dark mode, badges and your nickname. Send feedback or replay this tour from here."],
@@ -6345,7 +5897,7 @@ const PLAYERS = {
   function obStepName(){
     $("obStep").textContent = "Step 1 of 3";
     $("obTitle").textContent = "Hey, I'm RoboDad.";
-    $("obText").textContent = "I'm an AI dad: patient, a bit corny, always around. What should I call you? You can skip this.";
+    $("obText").textContent = "I'm an AI dad to talk to, learn with and play against. Patient, a bit corny, always around. What should I call you? You can skip this.";
     $("obNameForm").hidden = false; $("obPicks").hidden = true; $("obName").focus();
   }
   function obStepTopic(){

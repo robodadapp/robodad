@@ -1,8 +1,10 @@
-/* RoboDad Mall Arcade, step 1: tickets and the Prize Counter.
-   Every game page loads this file and calls RoboArcade.award(...) when a game ends.
+/* The Mall Arcade in O.T.T.O: tickets and the Prize Counter.
+   Since v1.80 the arcade lives in O.T.T.O only (RoboDad's chess, Tile Talk and learning
+   games no longer pay tickets). Each O.T.T.O cabinet (DAD QUEST, Garage Stack, Remote Hunt)
+   loads this file and calls RoboArcade.award(...) when a game ends.
    Tickets, prizes and daily caps live in one localStorage key (robodad.arcade),
-   so nothing leaves the phone. On the main page it also draws the arcade bar at
-   the top of the Play sheet and builds the Prize Counter dialog.
+   so nothing leaves the phone. On the O.T.T.O home page it also draws the arcade bar
+   (into #arcadeFloor) and builds the Prize Counter dialog.
    No gambling mechanics: every ticket is earned by playing, every prize has a fixed price. */
 (function(){
   "use strict";
@@ -12,15 +14,9 @@
 
   // ---------- the cabinets that pay tickets (more join in later steps) ----------
   const GAMES = {
-    chess: { name: "Beat Dad at chess", href: "/chess" },
-    tiles: { name: "Tile Talk", href: "/tiles" },
     quest: { name: "DAD QUEST", href: "/quest" },
     stack: { name: "Garage Stack", href: "/stack" },
     remote: { name: "Remote Hunt", href: "/remote" },
-    // the learning cabinets: they pay a fixed number of tickets per finished game (passed in as o.tickets) and never take part in Cabinet of the Week
-    brain: { name: "Brain Teasers", href: "" },
-    duel: { name: "Vocab Duel", href: "" },
-    grammar: { name: "Grammar with Dad", href: "" },
   };
   const BASE_CAP = 60, WEEK_CAP = 100;          // tickets per game per day
   const QUEST_POINTS_PER_TICKET = 150, STACK_LAYERS_PER_TICKET = 2;
@@ -56,17 +52,18 @@
   const BYID = Object.fromEntries(PRIZES.map((p) => [p.id, p]));
 
   // ---------- Lost Cartridge fragments: two milestones per cabinet ----------
+  // (stack1 is also the first play goal for the READY door in Otto mode)
   const FRAG_BONUS = 20;
+  const STACK_FRAGS = [10, 25], REMOTE_FRAGS = [15, 25];
   const FRAGS = [
-    { id: "chess1", game: "chess", name: "Win a game of chess" },
-    { id: "chess2", game: "chess", name: "Beat one of the top dads at chess" },
-    { id: "tiles1", game: "tiles", name: "Win a game of Tile Talk" },
-    { id: "tiles2", game: "tiles", name: "Beat one of the top dads at Tile Talk" },
+    { id: "stack1", game: "stack", name: "Stack " + STACK_FRAGS[0] + " layers in one Garage Stack run" },
+    { id: "stack2", game: "stack", name: "Stack " + STACK_FRAGS[1] + " layers in one Garage Stack run" },
+    { id: "remote1", game: "remote", name: "Score " + REMOTE_FRAGS[0] + " in one Remote Hunt game" },
+    { id: "remote2", game: "remote", name: "Score a perfect " + REMOTE_FRAGS[1] + " in Remote Hunt" },
     { id: "quest1", game: "quest", name: "Score 1,500 in one DAD QUEST run" },
     { id: "quest2", game: "quest", name: "Clear every room in DAD QUEST" },
   ];
   const FBYID = Object.fromEntries(FRAGS.map((f) => [f.id, f]));
-  const TOP_TIER = 4;
 
   // ---------- DAD QUEST high-score ladder: beat each dad's score once for a bonus ----------
   const GHOSTS = [
@@ -105,7 +102,7 @@
 
   // ---------- Cabinet of the Week: one cabinet pays double, rotating every Monday ----------
   function weekGame() {
-    const list = ["chess", "tiles", "stack", "remote"].concat(questOpen() ? ["quest"] : []);
+    const list = ["stack", "remote"].concat(questOpen() ? ["quest"] : []);
     const week = Math.floor((Date.now() / 864e5 + 3) / 7);         // weeks start on Monday
     return list[((week % list.length) + list.length) % list.length];
   }
@@ -127,10 +124,6 @@
       s.carry.stack = pts - t * STACK_LAYERS_PER_TICKET;
     } else if (game === "remote") {
       t = Math.max(0, Math.min(14, Math.floor((+o.points || 0) / 2)));   // a perfect game is 25 points, 12 tickets
-    } else if (game === "brain" || game === "duel" || game === "grammar") {
-      t = Math.max(0, Math.min(20, Math.floor(+o.tickets || 0)));
-    } else {
-      t = o.result === "win" ? 12 + Math.max(0, Math.floor(+o.bonus || 0)) : o.result === "draw" ? 4 : 0;
     }
     const wk = game === weekGame();
     if (wk) t *= 2;
@@ -142,10 +135,8 @@
     if (got > 0) window.RoboSfx?.play("ticket");
     if (got > 0) toast("+" + got + " ticket" + (got === 1 ? "" : "s") + (wk ? " (2x week bonus)" : ""));
     else if (t > 0) toast("Ticket limit reached for this game today");
-    if ((game === "chess" || game === "tiles") && o.result === "win") {
-      fragment(game + "1");
-      if ((+o.tier || 0) >= TOP_TIER) fragment(game + "2");
-    }
+    if (game === "stack") { const n = Math.floor(+o.points || 0); if (n >= STACK_FRAGS[0]) fragment("stack1"); if (n >= STACK_FRAGS[1]) fragment("stack2"); }
+    if (game === "remote") { const n = Math.floor(+o.points || 0); if (n >= REMOTE_FRAGS[0]) fragment("remote1"); if (n >= REMOTE_FRAGS[1]) fragment("remote2"); }
     if (game === "quest" && (+o.runScore || 0) >= 1500) fragment("quest1");
     if (game === "quest") beatGhosts(+o.runScore || 0, false);
     return got;
@@ -209,9 +200,10 @@
   };
   window.RoboArcade = api;
 
-  // ---------- the main page: arcade bar + Prize Counter ----------
-  const playDlg = document.getElementById("playDlg");
-  if (!playDlg) return;
+  // ---------- the O.T.T.O home page: arcade bar + Prize Counter ----------
+  const floor = document.getElementById("arcadeFloor");
+  if (!floor) return;
+  const cabinets = document.getElementById("cabinets") || document;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -267,8 +259,7 @@
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const bar = document.createElement("section");
   bar.className = "arc-bar"; bar.setAttribute("aria-label", "Arcade");
-  const tilesEl = playDlg.querySelector(".tiles");
-  if (tilesEl) tilesEl.parentNode.insertBefore(bar, tilesEl);
+  floor.appendChild(bar);
 
   function fragHtml(s) {
     const q = questOpen();
@@ -298,15 +289,15 @@
   function renderBar() {
     const s = load(), wk = weekGame(), g = GAMES[wk];
     const afford = PRIZES.filter((p) => !p.secret && !s.prizes.includes(p.id) && p.cost <= s.tickets).length;
-    const sub = s.lifetime === 0 ? "Win a game to earn your first tickets" : afford ? afford + (afford === 1 ? " prize" : " prizes") + " you can afford" : "Keep playing to afford the next prize";
+    const sub = s.lifetime === 0 ? "Play a cabinet to earn your first tickets" : afford ? afford + (afford === 1 ? " prize" : " prizes") + " you can afford" : "Keep playing to afford the next prize";
     const openIdx = Array.from(bar.querySelectorAll("details")).map((d) => d.open);
     bar.innerHTML =
       '<div class="arc-row"><span class="arc-pill" role="img" aria-label="' + s.tickets + ' tickets">' + ICON_TICKET + s.tickets + '</span>' +
       '<button class="arc-open" id="arcOpen" type="button" aria-haspopup="dialog"><span>Prize Counter<small>' + esc(sub) + '</small></span><span aria-hidden="true" style="color:var(--mustard)">Open</span></button></div>' +
       fragHtml(s) + ladderHtml(s) +
       '<div class="arc-week"><div><span class="arc-tag">CABINET OF THE WEEK</span><b>' + esc(g.name) + '</b><small>Double tickets until Sunday</small></div><a href="' + g.href + '" aria-label="Play ' + esc(g.name) + '">Play</a></div>';
-    playDlg.querySelectorAll(".arc-2x").forEach((n) => n.remove());
-    const tile = playDlg.querySelector('.tile[href="' + g.href + '"]');
+    cabinets.querySelectorAll(".arc-2x").forEach((n) => n.remove());
+    const tile = cabinets.querySelector('.tile[href="' + g.href + '"]');
     if (tile && !tile.hidden) { const m = document.createElement("span"); m.className = "arc-2x"; m.textContent = "2x tickets this week"; tile.appendChild(m); }
     bar.querySelector("#arcOpen").addEventListener("click", openPrizes);
     bar.querySelectorAll("details").forEach((d, i) => { if (openIdx[i]) d.open = true; });
@@ -358,7 +349,7 @@
 
   if (questOpen()) beatGhosts(questBest(), true);       // credit a high score from before the arcade opened
   renderBar();
-  new MutationObserver(() => { if (!playDlg.hidden) renderBar(); }).observe(playDlg, { attributes: true, attributeFilter: ["hidden"] });
-  window.addEventListener("robodad-arcade", () => { if (!playDlg.hidden) renderBar(); });
-  window.addEventListener("storage", (e) => { if (e.key === KEY && !playDlg.hidden) renderBar(); });
+  window.addEventListener("robodad-arcade", renderBar);
+  window.addEventListener("pageshow", renderBar);                 // back from a cabinet: show the new ticket count
+  window.addEventListener("storage", (e) => { if (e.key === KEY) renderBar(); });
 })();
