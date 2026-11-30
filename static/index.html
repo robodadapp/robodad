@@ -678,7 +678,8 @@ body.thinking .bot:not(.talking) .eye{transform:translate(1px, -1px)}
 #avHead .rig-coach,#avHero .rig-coach{transform:scale(1.012)}
 #avHead .rig-coach .idle-hd,#avHero .rig-coach .idle-hd{animation:hd-coach 4s ease-in-out infinite}
 @keyframes hd-coach{0%,70%,82%,94%,100%{transform:none} 76%,88%{transform:translateY(.8px)}}
-#avHead[class*="do-"] .rig,#avHero[class*="do-"] .rig,#avHead[class*="do-"] .idle-hd,#avHero[class*="do-"] .idle-hd{animation-play-state:paused}
+#avHead[class*="do-"] .rig,#avHero[class*="do-"] .rig,#avHead[class*="do-"] .idle-hd,#avHero[class*="do-"] .idle-hd-play-state:paused},
+#avHead[class*="pf-"] .rig,#avHero[class*="pf-"] .rig,#avHead[class*="pf-"] .idle-hd,#avHero[class*="pf-"] .idle-hd{animation-play-state:paused}
 
 .avatar > .bot.hop,#avHero.hop{animation:rd-hop .55s cubic-bezier(.34,1.56,.64,1)}
 #avHero.poke-me{animation:rd-poke 1.4s ease-in-out 3}
@@ -1760,6 +1761,65 @@ textarea::placeholder{color:var(--muted)}
 @keyframes av-glance{0%,100%{transform:none} 8%{transform:translate(1.3px,-.4px) scale(1.08)} 26%{transform:translate(1.3px,-.4px)} 40%{transform:translate(-1px,0)} 58%{transform:none}}
 @keyframes av-lag{0%,100%{transform:none} 15%{transform:translateY(.8px) rotate(-2deg)} 36%{transform:translateY(-3px) rotate(5deg)} 55%{transform:translateY(.7px) rotate(-3deg)} 74%{transform:translateY(-.5px) rotate(1.2deg)}}
 @keyframes av-win{0%,100%{transform:none} 15%{transform:scale(1.08,.88)} 42%{transform:translateY(-6px) scale(.94,1.08) rotate(-4deg)} 68%{transform:translateY(0) scale(1.06,.93) rotate(3deg)} 84%{transform:translateY(-1px)}}
+/* Rig performances: the four Modern Dad clip moments (hello, try again, you did it, here's the trick), re-timed from the clips
+   so every dad, skin tone, hair and look gets them. Same 4-second shape as the clips: notice (0-15%), face (15-40%),
+   hand (40-78%), settle back to his resting pose (78-100%). The hand is drawn in by dad-clips.js and rises from the bottom edge. */
+@media (prefers-reduced-motion: no-preference){
+  :is(#avHead,#avHero)[class*="pf-"] :is(.hd,.eye,.brow,.mouth,.rig,.pf-hand){animation-duration:var(--pf-t, 4s); animation-timing-function:ease-in-out; animation-fill-mode:both}
+  :is(#avHead,#avHero).pf-hello .hd{animation-name:pf-hello-hd}
+  :is(#avHead,#avHero).pf-hello .eye{animation-name:pf-hello-eye}
+  :is(#avHead,#avHero).pf-hello .brow{animation-name:pf-hello-brow}
+  :is(#avHead,#avHero).pf-hello .mouth{animation-name:pf-hello-mouth}
+  :is(#avHead,#avHero).pf-hello .pf-hand{animation-name:pf-hello-hand}
+  :is(#avHead,#avHero).pf-try .hd{animation-name:pf-try-hd}
+  :is(#avHead,#avHero).pf-try .eye{animation-name:pf-try-eye}
+  :is(#avHead,#avHero).pf-try .brow-l{animation-name:pf-try-browl}
+  :is(#avHead,#avHero).pf-try .brow-r{animation-name:pf-try-browr}
+  :is(#avHead,#avHero).pf-try .mouth{animation-name:pf-try-mouth}
+  :is(#avHead,#avHero).pf-try .pf-hand{animation-name:pf-try-hand}
+  :is(#avHead,#avHero).pf-did .rig{animation-name:pf-did-rig}
+  :is(#avHead,#avHero).pf-did .hd{animation-name:pf-did-hd}
+  :is(#avHead,#avHero).pf-did .eye{animation-name:pf-did-eye}
+  :is(#avHead,#avHero).pf-did .brow{animation-name:pf-did-brow}
+  :is(#avHead,#avHero).pf-did .mouth{animation-name:pf-did-mouth}
+  :is(#avHead,#avHero).pf-did .pf-hand{animation-name:pf-did-hand}
+  :is(#avHead,#avHero).pf-trick .rig{animation-name:pf-trick-rig}
+  :is(#avHead,#avHero).pf-trick .hd{animation-name:pf-trick-hd}
+  :is(#avHead,#avHero).pf-trick .eye{animation-name:pf-trick-eye}
+  :is(#avHead,#avHero).pf-trick .eye-l{animation-name:pf-trick-eyel}
+  :is(#avHead,#avHero).pf-trick .brow{animation-name:pf-trick-brow}
+  :is(#avHead,#avHero).pf-trick .mouth{animation-name:pf-trick-mouth}
+  :is(#avHead,#avHero).pf-trick .pf-hand{animation-name:pf-trick-hand}
+}
+:is(#avHead,#avHero) .pf-hand{transform-box:fill-box; transform-origin:50% 100%; transform:translateY(27px)}
+/* Hello: notices you, brows lift, a happy blink, then two relaxed waves and back to rest */
+@keyframes pf-hello-hd{0%,100%{transform:none} 10%{transform:translateY(-.6px)} 24%{transform:translateY(.3px) rotate(-1deg)} 40%,74%{transform:rotate(3.5deg)} 86%{transform:rotate(-.6deg)}}
+@keyframes pf-hello-eye{0%,6%,88%,100%{transform:none} 12%{transform:translate(.4px,-.5px) scale(1.12)} 22%,28%{transform:scaleY(.12)} 36%,76%{transform:scaleY(.6)}}
+@keyframes pf-hello-brow{0%,6%,88%,100%{transform:none} 12%,22%{transform:translateY(-2.2px)} 36%,76%{transform:translateY(-1.2px)}}
+@keyframes pf-hello-mouth{0%,24%,88%,100%{transform:none} 34%,78%{transform:scale(1.22)}}
+@keyframes pf-hello-hand{0%,36%{transform:translateY(27px)} 44%{transform:translateY(-1.5px)} 48%{transform:none} 54%{transform:rotate(-15deg)} 60%{transform:rotate(9deg)} 66%{transform:rotate(-15deg)} 72%{transform:rotate(7deg)} 76%{transform:none} 84%,100%{transform:translateY(27px)}}
+/* Try again: a tiny sympathetic wince, a warm smile, "one more" finger, one encouraging nod. Never sad. */
+@keyframes pf-try-hd{0%,100%{transform:none} 18%{transform:translateY(.8px) rotate(-3deg)} 32%{transform:rotate(4deg)} 48%{transform:translateY(-.5px) scale(1.02)} 60%{transform:translateY(1.6px) rotate(1deg) scale(1.02)} 70%{transform:translateY(-.3px) scale(1.01)} 84%{transform:rotate(-.5deg)}}
+@keyframes pf-try-eye{0%,4%,84%,100%{transform:none} 9%{transform:scale(1.1)} 16%,23%{transform:scaleY(.12)} 30%,40%{transform:translateY(.4px) scaleY(.8)} 50%,74%{transform:scaleY(.65)}}
+@keyframes pf-try-browl{0%,10%,84%,100%{transform:none} 18%{transform:translateY(.8px)} 28%,40%{transform:translateY(-1px) rotate(10deg)} 50%,74%{transform:translateY(-1.2px)}}
+@keyframes pf-try-browr{0%,10%,84%,100%{transform:none} 18%{transform:translateY(.8px)} 28%,40%{transform:translateY(-1px) rotate(-10deg)} 50%,74%{transform:translateY(-1.2px)}}
+@keyframes pf-try-mouth{0%,10%,84%,100%{transform:none} 16%,23%{transform:translateY(.5px) scaleX(.78)} 34%,76%{transform:scale(1.16)}}
+@keyframes pf-try-hand{0%,38%{transform:translateY(27px)} 46%{transform:translateY(-1.5px)} 50%{transform:none} 56%{transform:rotate(-6deg)} 62%{transform:rotate(5deg)} 68%,72%{transform:none} 80%,100%{transform:translateY(27px)}}
+/* You did it: happy surprise, a short wind-up, one firm fist pump, a proud nod, settle. No jumping. */
+@keyframes pf-did-rig{0%,30%,78%,100%{transform:none} 36%,40%{transform:translateY(1px) scale(1.04,.94)} 46%{transform:translateY(-3px) scale(.96,1.05)} 54%{transform:none} 60%{transform:translateY(-1px)} 68%{transform:none}}
+@keyframes pf-did-hd{0%,100%{transform:none} 18%,30%{transform:translateY(-1px)} 46%,60%{transform:rotate(-3deg)} 68%{transform:translateY(1.6px) rotate(-1deg)} 76%{transform:translateY(-.3px)} 86%{transform:none}}
+@keyframes pf-did-eye{0%,10%,86%,100%{transform:none} 18%,30%{transform:scale(1.25)} 36%{transform:none} 46%,74%{transform:scaleY(.55)}}
+@keyframes pf-did-brow{0%,10%,86%,100%{transform:none} 18%,30%{transform:translateY(-2.4px)} 46%,74%{transform:translateY(-1.4px)}}
+@keyframes pf-did-mouth{0%,10%,86%,100%{transform:none} 18%,30%{transform:scale(1.3,1.5)} 38%{transform:scale(1.1)} 46%,76%{transform:scale(1.28,1.2)}}
+@keyframes pf-did-hand{0%,34%{transform:translateY(27px)} 42%{transform:translateY(-6px)} 47%{transform:translateY(-13px) rotate(-8deg)} 52%{transform:translateY(-10px) rotate(-4deg)} 58%{transform:translateY(-12px) rotate(-6deg)} 66%{transform:translateY(-11px) rotate(-4deg)} 80%,100%{transform:translateY(27px)}}
+/* Here's the trick: leans in like he's sharing a secret, finger up beside his face, a knowing half-smile */
+@keyframes pf-trick-rig{0%,8%,82%,100%{transform:none} 14%{transform:scale(1.02,.97)} 28%,72%{transform:translateY(1px) scale(1.13)}}
+@keyframes pf-trick-hd{0%,8%,88%,100%{transform:none} 22%,30%{transform:rotate(-5deg)} 44%,74%{transform:rotate(-3.5deg)} 82%{transform:rotate(.6deg)}}
+@keyframes pf-trick-eye{0%,8%,84%,100%{transform:none} 14%{transform:scale(1.1)} 26%,74%{transform:translateX(.7px)}}
+@keyframes pf-trick-eyel{0%,8%,84%,100%{transform:none} 14%{transform:scale(1.1)} 26%,44%{transform:translateX(.7px)} 52%,72%{transform:translateX(.7px) scaleY(.6)}}
+@keyframes pf-trick-brow{0%,8%,84%,100%{transform:none} 14%{transform:translateY(-1px)} 26%,74%{transform:translateY(-2px)}}
+@keyframes pf-trick-mouth{0%,20%,84%,100%{transform:none} 32%,76%{transform:translateX(1px) scaleX(1.12) rotate(-4deg)}}
+@keyframes pf-trick-hand{0%,34%{transform:translateY(27px)} 42%{transform:translateY(-9.5px)} 46%{transform:translateY(-8px)} 56%{transform:translateY(-9px)} 60%,72%{transform:translateY(-8px)} 80%,100%{transform:translateY(27px)}}
 </style>
 </head>
 <body>
@@ -2554,7 +2614,7 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/sleep.js?v=1"></script>
 <script src="/static/avatars.js?v=51"></script>
-<script src="/static/dad-clips.js?v=1"></script>
+<script src="/static/dad-clips.js?v=2"></script>
 <script src="/static/hunt.js?v=3"></script>
 <script>
 (() => {
@@ -3597,6 +3657,7 @@ const PLAYERS = {
   const AV_KEY = "robodad.avatar";
   const AV = window.RoboAvatars;
   window.RDDadKind = () => avKind;   // the performance clips only match one dad
+  window.RDDadTempo = () => DAD_TEMPO[avKind] || 1;   // rig performances keep each dad's own speed
   let avPref = getPref(AV_KEY) || "auto", avKind = "fifties", avLast = "";
   if (AV) AV.installSymbols(document.querySelector('svg[width="0"]'));
   const avKindFor = (look) => {
@@ -3626,6 +3687,7 @@ const PLAYERS = {
     avLast = move; bubbleSay(move);
     if (aloud && MOVE_SFX[move]) window.RoboSfx?.play(MOVE_SFX[move], { theme: "default" });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // still says his line, just doesn't move
+    if (window.RDClips?.busy()) return;   // a clip or rig performance is playing: he says the line but doesn't also do the move
     ["avHead", "avHero"].forEach(id => {
       const el = $(id); if (!el) return;
       [...el.classList].filter(c => c.startsWith("do-")).forEach(c => el.classList.remove(c));
