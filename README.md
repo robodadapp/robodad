@@ -413,6 +413,14 @@ The code is published so people can see how RoboDad works, not for reuse: see [L
 
 
 
+## Two apps, one repo: RoboDad and O.T.T.O (v1.83)
+
+RoboDad makes one promise: **a dad to talk to, learn with and play against**. Chat, Learn, Chill, chess, Tile Talk and brain teasers stay in RoboDad.
+The story and arcade side moved to **O.T.T.O: Otto's Puzzle Hunt** (`static/otto.html`, `static/otto.js`): The Lost Cartridge, DAD QUEST,
+the Mall Arcade (tickets and the Prize Counter, `static/arcade.js`), Garage Stack, Remote Hunt, Dad's Attic, Otto's bookshelf and Dev's Notebook.
+Both run on this one server and share `/api/code`. O.T.T.O keeps the same `robodad.*` localStorage keys, so progress from before the split
+carries over at robodad.app/otto (same site). Players with old progress see one "Hunt and arcade moved" tile in RoboDad's Play sheet.
+
 ## Domains and link counts
 
 One free Render service answers for all three addresses (see `route_domains` in `app/main.py`):
@@ -422,6 +430,7 @@ One free Render service answers for all three addresses (see `route_domains` in 
 | robodad.app | The app (main address). Render custom domain. |
 | robodad.ca | The parents page. Anything else on .ca goes to robodad.app. Render custom domain. |
 | robodad.online | Porkbun URL forwarding (with path) to robodad.app/learn, the Learn with Dad hub. |
+| otto.robodad.app | O.T.T.O: Otto's Puzzle Hunt (also at robodad.app/otto). Its root is the O.T.T.O home; its game pages (`/quest`, `/stack`, `/remote`, `/attic`) stay; anything else goes to robodad.app. Needs a Porkbun CNAME and a Render custom domain. Set `OTTO_HOSTS` to change the address. |
 
 Setting `CANONICAL_HOST=robodad.app` sends visitors on robodad.onrender.com to robodad.app (health checks and the API stay put).
 

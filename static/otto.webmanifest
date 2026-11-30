@@ -1,0 +1,13 @@
+{
+  "name": "O.T.T.O: Otto's Puzzle Hunt",
+  "short_name": "O.T.T.O",
+  "description": "Solve the hunt. Win the arcade. Unlock DAD QUEST. From the makers of RoboDad.",
+  "start_url": "/otto",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B0B0F",
+  "theme_color": "#0B0B0F",
+  "icons": [
+    { "src": "/static/otto-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

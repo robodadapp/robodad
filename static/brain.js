@@ -8,7 +8,7 @@
   const D = window.BRAINTEASERS || { puzzles:[], locks:[], hands:{}, escape:{ rooms:[] } };
   const P = D.puzzles, NB = D.notebook || [], BYID = Object.fromEntries([...P, ...NB].map(p => [p.id, p]));
   // Dev's Notebook opens with the LEVEL code from Otto's Log (the second rung of Otto mode)
-  const notebookOpen = () => { try { return (parseInt(localStorage.getItem("robodad.otto") || "0", 10) || 0) >= 2; } catch { return false; } };
+  const notebookOpen = () => false;   // Dev's Notebook moved to O.T.T.O in v1.80 (static/otto.js); pages solved here still count toward its READY-door goal
   const HKINDS = ["lights", "lock", "river", "tiles"];
 
   const LEVELS = [[0, "Curious Kid"], [100, "Clue Hunter"], [250, "Riddle Wrangler"], [500, "Logic Ninja"],
