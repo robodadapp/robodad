@@ -35,7 +35,7 @@ window.HUNT = {
       name: "Dad's Attic", kicker: "Chapter 4 of 5", who: "robodad.app/attic",
       story: "Last thing I remember: climbing up to the attic with a box. Go have a look around. Mind the dust.",
       puzzle: `<p><a class="primary hunt-link" href="/attic">Climb up to the attic →</a></p>
-        <p class="small">Found the password up there? Type it into the secret code box, just like the others.</p>`,
+        <p class="small">Found the password up there? Type it into the answer box below, just like the others.</p>`,
       hints: ["Word clue: “salary” may trace back to sal, the Latin for salt. Dad wants his first one, after deductions. Scrutinize the paystub.", "Take-home pay is gross pay minus every deduction.", "The three deductions add up to $88."],
       solved: "392. My first paycheque. I bought a cassette player and a bag of chips. No regrets.",
     },

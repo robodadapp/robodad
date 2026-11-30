@@ -37,6 +37,8 @@ jobs:
         run: node scripts/check_brain.js
       - name: Link previews, sitemap and the page-not-found screen
         run: python scripts/test_seo.py
+      - name: O.T.T.O (own home and address, redirects; RoboDad unchanged)
+        run: python scripts/test_otto.py
       # The gitleaks CLI is MIT-licensed and free for organisation repos. The
       # gitleaks-action wrapper is not: since v2 it needs a paid licence key for
       # org-owned repos, which is why this job failed after the move to the
