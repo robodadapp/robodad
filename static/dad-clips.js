@@ -91,7 +91,7 @@
     clearTimeout(timer);
     els.forEach((el) => {
       [...el.classList].filter((c) => c.startsWith("pf-")).forEach((c) => el.classList.remove(c));
-      el.querySelectorAll(".pf-hand").forEach((h) => h.remove());
+      el.querySelectorAll(".pf-clip, .pf-hand").forEach((h) => h.remove());
       el.style.removeProperty("--pf-t");
     });
   }
@@ -107,7 +107,13 @@
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.setAttribute("class", "pf-hand");
       g.innerHTML = `<rect x="51" y="49" width="8" height="30" rx="2" fill="${sleeve}" stroke="${INK}" stroke-width="1.6"/>` + HAND[RIG[name]];
-      el.querySelector(".rig").appendChild(g);
+      // The arm is drawn reaching up from below his frame; clip it to the frame so it rises from the bottom edge
+      // instead of hanging out under him (the home-screen dad draws outside his box for moves and entrances).
+      const clip = document.createElementNS("http://www.w3.org/2000/svg", "g"), cid = "pfclip-" + el.id;
+      clip.setAttribute("class", "pf-clip"); clip.setAttribute("clip-path", `url(#${cid})`);
+      clip.innerHTML = `<clipPath id="${cid}" clipPathUnits="userSpaceOnUse"><rect x="-20" y="-24" width="104" height="88"/></clipPath>`;
+      clip.appendChild(g);
+      el.querySelector(".rig").appendChild(clip);
       el.style.setProperty("--pf-t", length + "ms");
       void el.getBoundingClientRect();
       el.classList.add("pf-" + name);
@@ -157,6 +163,8 @@
     try { if (localStorage.getItem(KEY) === today) return; } catch { return; }
     const gate = $("gate"), home = $("hello");
     if ((gate && !gate.hidden) || !home || home.hidden || document.querySelector(".overlay:not([hidden])")) return;
+    const hero = $("avHero");   // let his entrance (and the wave after it) finish first
+    if (hero && (hero.classList.contains("enter") || [...hero.classList].some((c) => c.startsWith("do-")))) { setTimeout(hello, 700); return; }
     play("hello").then((shown) => { if (shown) try { localStorage.setItem(KEY, today); } catch {} });
   }
 
