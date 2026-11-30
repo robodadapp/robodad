@@ -33,7 +33,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Bungee&family=Creepster&family=Rozha+One&family=Sniglet:wght@800&family=Comfortaa:wght@500;700&family=Graduate&family=Lobster&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;800&family=Permanent+Marker&family=Righteous&family=Gochi+Hand&family=Fredoka:wght@500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-<script>try{var l=localStorage.getItem("robodad.look");if(l)document.documentElement.dataset.look=l;var t=localStorage.getItem("robodad.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>if(window.RoboDadNative)document.documentElement.classList.add("in-app");try{var l=localStorage.getItem("robodad.look");if(l)document.documentElement.dataset.look=l;var t=localStorage.getItem("robodad.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{
   --sky:#E8EFF5; --surface:#FFFFFF; --ink:#1B2A3A; --muted:#5A6B7E; --line:#D3DEE8;
@@ -1501,6 +1501,25 @@ body.rd-rest .top, body.rd-rest .hello{animation-play-state:paused !important}
 .today-head b{flex:none} .today-peek{flex:1; min-width:0; color:var(--muted); font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .today-head .ch-chev{transition:transform .2s} .today:not(.folded) .today-head .ch-chev{transform:rotate(90deg)}
 .today.folded > :not(.today-head){display:none}
+/* For parents: a folded safety summary on the welcome screen (website only; the Android app hides it) */
+.parents-card{width:100%; box-sizing:border-box}
+.parents-card summary{display:flex; align-items:center; gap:10px; cursor:pointer; list-style:none}
+.parents-card summary::-webkit-details-marker{display:none}
+.parents-card summary b{flex:none}
+.parents-card summary .ch-chev{transition:transform .2s} .parents-card[open] summary .ch-chev{transform:rotate(90deg)}
+.parents-card ul{margin:6px 0 0; padding-left:1.15em; display:flex; flex-direction:column; gap:6px; font-size:.93rem}
+.parents-card .pc-links{margin:4px 0 0; font-size:.88rem; font-weight:700}
+.parents-card a{color:var(--denim)}
+/* Get it on Google Play: header button on the website only */
+.play-pill{display:inline-flex; align-items:center; gap:7px; flex:none; padding:5px 13px 5px 10px; border-radius:10px; text-decoration:none;
+  background:#111; color:#fff; border:1px solid #444; line-height:1.05}
+.play-pill svg{width:18px; height:18px; flex:none; color:#3DDC84}
+.play-pill .pp-tx{display:flex; flex-direction:column}
+.play-pill small{font-size:.62rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; opacity:.85}
+.play-pill b{font-size:.9rem; font-weight:900}
+.play-pill:hover{background:#000}
+@media (max-width:330px){ .play-pill small{display:none} .play-pill{padding:7px 10px} }
+.in-app .play-pill,.in-app .parents-card{display:none !important}
 .lang-card{width:min(560px, 100%)}
 .lang-top{display:flex; justify-content:space-between; align-items:center; gap:8px}
 /* Close stays on screen while a long lesson, topic or game scrolls underneath it (sticky offsets count from inside the card's 24px padding, hence -24px) */
@@ -1906,6 +1925,10 @@ textarea::placeholder{color:var(--muted)}
     <h1>RoboDad</h1>
     <p class="status waking" id="status"><span class="dot"></span>Warming up…</p>
   </div>
+  <a class="play-pill" id="playStore" href="https://play.google.com/store/apps/details?id=app.robodad&amp;referrer=utm_source%3Drobodad.app%26utm_medium%3Dheader" target="_blank" rel="noopener" aria-label="Get RoboDad on Google Play">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z" fill="currentColor"/></svg>
+    <span class="pp-tx"><small>Get it on</small><b>Google Play</b></span>
+  </a>
   <button class="ghost belt-pill" id="beltBtn" type="button" title="Badges" aria-haspopup="dialog">
     <span class="streak-chip" id="streakChip" hidden aria-hidden="true">🔥<b id="streakN">0</b></span><svg aria-hidden="true"><use href="#i-belt"/></svg><span id="beltCount" aria-hidden="true">0</span><span class="sr">Badges</span>
   </button>
@@ -1985,6 +2008,17 @@ textarea::placeholder{color:var(--muted)}
         <p id="tipTopic" style="font-weight:800"></p>
         <p id="dailyTip">Loading…</p>
       </section>
+      <details class="widget parents-card" id="parentsCard">
+        <summary><b>For parents</b><span class="today-peek">How RoboDad keeps teens safe</span><span class="ch-chev" aria-hidden="true">›</span></summary>
+        <ul>
+          <li><b>Ages 13 and up.</b> A birth-year check on the first visit turns under-13s away.</li>
+          <li><b>No account, nothing kept.</b> No name, email or phone number. Chats aren't saved on our side; the history stays on your teen's device.</li>
+          <li><b>Real help when it's serious.</b> Messages about self-harm, abuse or danger skip the AI and show Kids Help Phone (1-800-668-6868, or text CONNECT to 686868), 988 and 911.</li>
+          <li><b>Sends them back to you.</b> "Ask your real one" cards give your teen a question to ask you, and they can send it to you straight from the chat.</li>
+          <li><b>Free, no ads.</b> Nothing to buy, and no data sold.</li>
+        </ul>
+        <p class="pc-links"><a href="/parents">The full parents' guide</a> · <a href="/privacy">Privacy policy</a> · <a href="mailto:dad@robodad.app">dad@robodad.app</a></p>
+      </details>
       <div class="diner-art" aria-hidden="true"><svg viewBox="0 0 330 80" role="presentation">
   <!-- tail-finned cruiser -->
   <g transform="translate(0,6)">
@@ -6183,6 +6217,7 @@ const PLAYERS = {
   // ---------- rate RoboDad (Android app only; polite, rare, never after a hard moment) ----------
   const RATE_KEY = "robodad.rate", RATE_URL = "https://play.google.com/store/apps/details?id=app.robodad";
   const inApp = !!window.RoboDadNative;
+  $("playStore")?.addEventListener("click", () => ping("play_store_tap"));
   const loadRate = () => { try { return JSON.parse(getPref(RATE_KEY) || "{}"); } catch { return {}; } };
   const saveRate = (r) => setPref(RATE_KEY, JSON.stringify(r));
   if (inApp) {
