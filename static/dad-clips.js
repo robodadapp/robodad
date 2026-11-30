@@ -2,12 +2,14 @@
 // They are flat pictures, so they only play when the dad on screen is exactly the one they show:
 // Modern Dad, Steel, hair as drawn, no beard, the Classic look in light mode. Everyone else keeps the rig.
 // Taps are never blocked, and a missing file simply means the rig carries on.
+// Every other dad gets the same four moments from the SVG rig instead: the clips' beats, re-timed in CSS
+// (see "Rig performances" in index.html), with a simple hand drawn in his own sleeve colour.
 (() => {
   const FILES = { hello: "hello_wave", try: "try_again", did: "you_did_it", trick: "heres_the_trick" };
   const BASE = "/static/clips/modern_", VERSION = "?v=1";
   const LENGTH = 4000, FADE = 120;
   const blobs = {};            // name -> Promise<Blob|null>
-  let live = null, misses = 0;
+  let live = null, misses = 0, rigLive = null;
 
   const $ = (id) => document.getElementById(id);
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -69,17 +71,65 @@
     return null;
   }
 
+  // ---------- Rig performances: the same moments for every dad ----------
+  const INK = "var(--ink)", SKIN = "var(--skin, var(--metal))";
+  const HAND = {
+    palm: `<rect x="50.5" y="40" width="9" height="10.5" rx="3.5" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/>
+      <path d="M52.6 40.5 v-3 M55 40.2 v-4 M57.4 40.5 v-3" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M52.6 40.5 v-3 M55 40.2 v-4 M57.4 40.5 v-3" stroke="${SKIN}" stroke-width="1.2" stroke-linecap="round"/>`,
+    point: `<rect x="53.2" y="33.5" width="3.6" height="10" rx="1.8" fill="${SKIN}" stroke="${INK}" stroke-width="1.6"/>
+      <rect x="50.5" y="42" width="9" height="8.5" rx="3.5" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/>`,
+    fist: `<rect x="50" y="41" width="10" height="9.5" rx="4" fill="${SKIN}" stroke="${INK}" stroke-width="1.8"/>
+      <path d="M52.6 43.4 v2.6 M55 43 v3 M57.4 43.4 v2.6 M51.2 47.6 h4.6" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`,
+  };
+  const RIG = { hello: "palm", try: "point", did: "fist", trick: "point" };
+  const RIG_LENGTH = 4000;
+
+  function rigStop(){
+    if (!rigLive) return;
+    const { els, timer } = rigLive; rigLive = null;
+    clearTimeout(timer);
+    els.forEach((el) => {
+      [...el.classList].filter((c) => c.startsWith("pf-")).forEach((c) => el.classList.remove(c));
+      el.querySelectorAll(".pf-hand").forEach((h) => h.remove());
+      el.style.removeProperty("--pf-t");
+    });
+  }
+
+  function rig(name){
+    const els = ["avHero", "avHead"].map($).filter((el) => el && el.querySelector(".rig"));
+    if (!els.length) return false;
+    rigStop();
+    const rate = window.RDDadTempo?.() || 1, length = RIG_LENGTH / rate;
+    els.forEach((el) => {
+      [...el.classList].filter((c) => c.startsWith("do-")).forEach((c) => el.classList.remove(c));   // this moment outranks an idle move
+      const sleeve = el.querySelector(".body path")?.getAttribute("fill") || "var(--metal)";
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "pf-hand");
+      g.innerHTML = `<rect x="51" y="49" width="8" height="30" rx="2" fill="${sleeve}" stroke="${INK}" stroke-width="1.6"/>` + HAND[RIG[name]];
+      el.querySelector(".rig").appendChild(g);
+      el.style.setProperty("--pf-t", length + "ms");
+      void el.getBoundingClientRect();
+      el.classList.add("pf-" + name);
+    });
+    rigLive = { els, timer: setTimeout(rigStop, length + 60) };
+    return true;
+  }
+
   function ready(){ return !live && !document.hidden && !calm() && eligible() && !serious(); }
 
   async function play(name){
-    if (!FILES[name] || !ready()) return false;
+    if (!FILES[name] || live || document.hidden || calm() || serious()) return false;
+    if (!eligible()) return rig(name);
     const asked = Date.now();
     const blob = await load(name);
+    if (!blob && Date.now() - asked <= 1500 && !live && !calm() && !serious()) return rig(name);   // no clip file: the rig does it
     // Too late to feel like a reaction, or things changed while it loaded.
     if (!blob || Date.now() - asked > 1500 || !ready()) return false;
     const img = new Image(), url = URL.createObjectURL(blob);   // a fresh URL restarts the animation
     img.alt = ""; img.setAttribute("aria-hidden", "true"); img.className = "dad-clip";
     img.src = url;
+    rigStop();
     const hero = place(img);
     live = { img, hero, url, timer: 0 };
     const mine = live;
@@ -110,11 +160,12 @@
     play("hello").then((shown) => { if (shown) try { localStorage.setItem(KEY, today); } catch {} });
   }
 
-  window.RDClips = { play, answer, stop };
+  window.RDClips = { play, answer, stop, busy: () => !!(live || rigLive) };
 
   // Fetch the clips quietly after the page has settled, unless the phone asks to save data.
   addEventListener("load", () => setTimeout(async () => {
-    if (!eligible() || calm()) return;
+    if (calm()) return;
+    if (!eligible()) { hello(); return; }   // every other dad says hello with the rig; nothing to download
     await load("hello");
     hello();
     if (!navigator.connection?.saveData) ["try", "did", "trick"].forEach(load);
