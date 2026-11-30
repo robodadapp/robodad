@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/static/age-gate.js?v=1"></script>
+<script src="/static/age-gate.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Garage Stack · RoboDad</title>
-<meta name="description" content="Garage Stack: RoboDad's one-tap shelf-stacking game. Drop each shelf on the one below and see how high Dad's garage can go.">
+<title>Garage Stack · O.T.T.O</title>
+<meta name="description" content="Garage Stack: an O.T.T.O arcade cabinet. A one-tap shelf-stacking game. Drop each shelf on the one below and see how high Dad's garage can go.">
 <meta name="theme-color" content="#101821">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/otto-icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#101821; --panel:#1A2632; --edge:#2B3A49; --ink:#E5EDF5; --muted:#9AAABB; --gold:#F2B533; --gold-ink:#2A1E00; --look:#F2B533}
 *{box-sizing:border-box}
@@ -29,7 +29,7 @@ canvas{display:block; width:100%; height:100%}
 </head>
 <body>
   <div class="top">
-    <a href="/" aria-label="Exit the game and go back to RoboDad">← Exit</a>
+    <a href="/otto" aria-label="Exit the game and go back to O.T.T.O">← Exit</a>
     <h1>Garage Stack</h1>
     <button id="muteBtn" type="button" aria-pressed="false">Sound: on</button>
   </div>
@@ -40,7 +40,7 @@ canvas{display:block; width:100%; height:100%}
   <button class="drop" id="dropBtn" type="button">Tap to drop the shelf</button>
   <p class="help">Tap the screen, press Space, or use the button. Line each shelf up with the one below. Nail it dead-centre three times in a row and the shelf grows back.</p>
   <script src="/static/game-look.js?v=1"></script>
-  <script src="/static/arcade.js?v=6"></script>
+  <script src="/static/arcade.js?v=7"></script>
   <script src="/static/stack.js?v=1"></script>
 </body>
 </html>

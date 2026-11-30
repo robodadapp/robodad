@@ -184,6 +184,11 @@ SECURITY_HEADERS = {
 APP_ORIGIN = os.getenv("APP_ORIGIN", "https://robodad.app").rstrip("/")
 PARENT_HOSTS = {"robodad.ca", "www.robodad.ca"}
 LEARN_HOSTS = {"robodad.online", "www.robodad.online"}
+# O.T.T.O (the puzzle hunt and arcade, split out of RoboDad in v1.80) runs on this same service.
+# It's always at robodad.app/otto; on its own address (OTTO_HOSTS) the root is the O.T.T.O home,
+# its game pages stay put, and RoboDad-only pages go back to robodad.app.
+OTTO_HOSTS = {h.strip().lower() for h in os.getenv("OTTO_HOSTS", "otto.robodad.app").split(",") if h.strip()}
+OTTO_PATHS = ("/otto", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
 # Set CANONICAL_HOST=robodad.app once that domain is live to send onrender.com visitors there.
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "").strip().lower()
 _KEEP_ON_ANY_HOST = ("/static/", "/health", "/api/", "/sw.js", "/manifest.webmanifest", "/.well-known/")
@@ -206,6 +211,13 @@ def _parents_page() -> HTMLResponse:
 @app.middleware("http")
 async def route_domains(request: Request, call_next):
     host, path = _host(request), request.url.path
+    if host in OTTO_HOSTS and request.method in ("GET", "HEAD"):
+        if path in ("/", ""):
+            return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
+        if not (path in OTTO_PATHS or path.startswith(_KEEP_ON_ANY_HOST)):
+            path = "/" + quote(path.lstrip("/"), safe="/-_.~@:")
+            query = f"?{request.url.query}" if request.url.query else ""
+            return RedirectResponse(f"{APP_ORIGIN}{path}{query}", status_code=302)
     redirecting_host = host in PARENT_HOSTS or host in LEARN_HOSTS or bool(CANONICAL_HOST and host.endswith(".onrender.com"))
     if request.method in ("GET", "HEAD") and redirecting_host:
         # redirects only ever point at our own site: collapse "//" and re-encode the path
@@ -570,7 +582,7 @@ async def index():
 
 # For search engines: what to index, and where the public pages are.
 # (/parents is left out of the sitemap because its home address is robodad.ca.)
-SITEMAP_PATHS = ("/", "/learn", "/changelog", "/privacy", "/terms")
+SITEMAP_PATHS = ("/", "/otto", "/learn", "/changelog", "/privacy", "/terms")
 
 
 @app.get("/robots.txt")
@@ -610,6 +622,16 @@ async def status():
         "intents": len(state["nlp"].intents),
         "examples": len(state["nlp"].rows),
     }
+
+
+@app.get("/otto")
+async def otto_page():
+    return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto.webmanifest")
+async def otto_manifest():
+    return FileResponse(os.path.join(STATIC_DIR, "otto.webmanifest"), media_type="application/manifest+json")
 
 
 @app.get("/quest")
