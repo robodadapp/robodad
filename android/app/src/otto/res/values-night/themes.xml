@@ -1,0 +1,11 @@
+<resources>
+    <!-- O.T.T.O is dark in both light and dark phone settings -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:colorPrimary">#8FD8FF</item>
+        <item name="android:colorAccent">#8FD8FF</item>
+        <item name="android:statusBarColor">@color/sky</item>
+        <item name="android:navigationBarColor">@color/sky</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

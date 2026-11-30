@@ -1,7 +1,8 @@
-# Builds the RoboDad Android app (android/) on GitHub's free servers, starts it
-# on a virtual phone to check it opens, and saves the results to the
-# "android-build" branch: robodad.aab (for Play Console), a test APK,
-# a screenshot and the phone's log.
+# Builds both Android apps from android/ on GitHub's free servers: RoboDad and
+# O.T.T.O: Otto's Puzzle Hunt (the "robodad" and "otto" flavors). It opens them
+# on a virtual phone to check they start, and saves the results to the
+# "android-build" branch: robodad.aab and otto.aab (for Play Console), test APKs,
+# screenshots and the phone's log. Both apps are signed with the same upload key.
 #
 # The upload to Google Play needs the app signed with RoboDad's upload key.
 # That key is kept in this repository's Actions secrets (Settings > Secrets and
@@ -70,13 +71,19 @@ jobs:
         run: |
           export ANDROID_VERSION_CODE=$((ANDROID_VERSION_CODE + 1))
           echo "versionCode $ANDROID_VERSION_CODE"
-          gradle -p android --no-daemon bundleRelease assembleDebug
+          gradle -p android --no-daemon bundleRobodadRelease bundleOttoRelease assembleRobodadDebug assembleOttoDebug
           mkdir -p out
-          cp android/app/build/outputs/bundle/release/app-release.aab out/robodad.aab
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/robodad-test.apk
+          B=android/app/build/outputs
+          cp $B/bundle/robodadRelease/app-robodad-release.aab out/robodad.aab
+          cp $B/bundle/ottoRelease/app-otto-release.aab out/otto.aab
+          cp $B/apk/robodad/debug/app-robodad-debug.apk out/robodad-test.apk
+          cp $B/apk/otto/debug/app-otto-debug.apk out/otto-test.apk
           if [ -n "$ANDROID_KEYSTORE_FILE" ]; then
-            jarsigner -verify out/robodad.aab > out/signing.txt 2>&1 || true
-            keytool -printcert -jarfile out/robodad.aab | grep -E "SHA256:|Owner:" >> out/signing.txt || true
+            for a in robodad otto; do
+              echo "== $a.aab" >> out/signing.txt
+              jarsigner -verify out/$a.aab >> out/signing.txt 2>&1 || true
+              keytool -printcert -jarfile out/$a.aab | grep -E "SHA256:|Owner:" >> out/signing.txt || true
+            done
           else
             echo "unsigned" > out/signing.txt
           fi
@@ -109,6 +116,12 @@ jobs:
             grep -E "chromium|AndroidRuntime|RoboDad|robodad|FATAL" out/logcat-full.txt | tail -400 > out/logcat.txt || true
             rm out/logcat-full.txt
             adb shell pidof app.robodad > out/still-running.txt || echo "NOT RUNNING" > out/still-running.txt
+            # O.T.T.O (shows its offline screen until otto.robodad.app points at the server)
+            adb install -r out/otto-test.apk
+            adb shell am start -n app.robodad.otto/app.robodad.MainActivity
+            sleep 30
+            adb exec-out screencap -p > out/otto-screen-1.png
+            adb shell pidof app.robodad.otto > out/otto-still-running.txt || echo "NOT RUNNING" > out/otto-still-running.txt
 
       # Android 16 (API 36) changed how Back works for apps that target it: onBackPressed is
       # no longer called. Open a second page, press Back, and check the app is still open.

@@ -61,13 +61,11 @@ import java.util.Set;
  */
 public class MainActivity extends Activity {
 
-    private static final String START_URL = "https://robodad.app/?source=android";
-    private static final Set<String> OUR_HOSTS = new HashSet<>(Arrays.asList(
-            "robodad.app", "www.robodad.app", "robodad.onrender.com",
-            "robodad.ca", "www.robodad.ca", "robodad.online", "www.robodad.online"));
-    private static final Set<String> OUR_ORIGINS = new HashSet<>(Arrays.asList(
-            "https://robodad.app", "https://www.robodad.app", "https://robodad.onrender.com",
-            "https://robodad.ca", "https://www.robodad.ca", "https://robodad.online", "https://www.robodad.online"));
+    // Set per app in build.gradle (RoboDad or O.T.T.O).
+    private static final String START_URL = BuildConfig.START_URL;
+    private static final Set<String> OUR_HOSTS = new HashSet<>(Arrays.asList(BuildConfig.OUR_HOSTS.split(",")));
+    private static final Set<String> OUR_ORIGINS = new HashSet<>();
+    static { for (String h : OUR_HOSTS) OUR_ORIGINS.add("https://" + h); }
     private static final int REQ_MIC = 7;
 
     private WebView web;
@@ -503,7 +501,7 @@ public class MainActivity extends Activity {
                 try (FileOutputStream fo = new FileOutputStream(out)) {
                     fo.write(Base64.decode(f.optString("data", ""), Base64.DEFAULT));
                 }
-                Uri uri = FileProvider.getUriForFile(this, "app.robodad.files", out);
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", out);
                 send.setType(f.optString("type", "image/png"));
                 send.putExtra(Intent.EXTRA_STREAM, uri);
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
