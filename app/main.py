@@ -811,7 +811,7 @@ EVENTS = {
     "ob_shown", "ob_name", "ob_skip", "ob_first_q", "ob_first_answer",
     "return_d1", "return_d2_3", "return_d4_7", "return_d8plus",
     "streak_3", "streak_7", "streak_14", "streak_30",
-    "tab_play", "tab_learn", "tab_chill", "tab_me", "rate_shown", "rate_tap",
+    "tab_play", "tab_learn", "tab_chill", "tab_me", "rate_shown", "rate_tap", "play_store_tap",
     "tour_start", "tour_done", "tour_skip", "fb_sent",
     "safe_open", "safe_win", "safe_fail", "safe_share",
     "hands_win", "hands_again", "hands_retry", "hands_next",
