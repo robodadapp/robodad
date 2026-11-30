@@ -89,6 +89,11 @@ jobs:
           fi
           echo "$ANDROID_VERSION_CODE" > out/version-code.txt
           rm -f "$RUNNER_TEMP/upload.keystore"
+          # Building both apps leaves Gradle/Kotlin helper processes holding memory; stop them so
+          # the virtual phone has room (it was being killed mid-test).
+          gradle --stop || true
+          pkill -f KotlinCompileDaemon || true
+          free -m
 
       - name: Allow the virtual phone to use hardware acceleration
         run: |
