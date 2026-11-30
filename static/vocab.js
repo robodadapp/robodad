@@ -178,7 +178,7 @@
           { plain: "wise", ctx: "Grandpa gave a ___ bit of advice.", ok: "sagacious", no: ["audacious", "spacious", "sarcastic"], why: "Sagacious means wise. Audacious means bold." }] },
   ];
   // Robo-Grandpa's reward: a nudge toward The Lost Cartridge (it never gives away an answer).
-  const GRANDPA_SECRET = "Back in my day, puzzles came on paper. Here's a secret: every chapter of The Lost Cartridge has a Word clue tucked into its hints. And the word for a message hidden in first letters? You just learned it. Words are keys, kiddo.";
+  const GRANDPA_SECRET = "Back in my day, puzzles came on paper. Here's a secret: every chapter of The Lost Cartridge, the puzzle hunt over in O.T.T.O, has a Word clue tucked into its hints. And the word for a message hidden in first letters? You just learned it. Words are keys, kiddo.";
 
   window.VOCAB = { GLOWUPS, GLOW_CONTEXTS, COMEBACK_RULES, COMEBACKS, ORIGINS, DUEL, GRANDPA_SECRET };
 
