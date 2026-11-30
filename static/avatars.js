@@ -501,6 +501,7 @@
 
   // ---------- Rig ----------
   // Each dad is wrapped in layers so his idle life and his moves stack instead of fighting:
+  //   perf (whole-body bounce for moves, wins and performances)  >
   //   rig (posture, sway)  >  breath-body > body        (moves animate .body inside the breath)
   //                        >  look-hd (tilt while you type) > breath-hd (follows the chest) > idle-hd (his own head habit) > hd (moves)
   // Moves only ever touch .body, .hd and the props, so they play on top of whatever the layers are doing.
@@ -518,8 +519,8 @@
     if (bs < 0 || hs < bs) return svg;
     const be = gEnd(svg, bs), he = gEnd(svg, hs);
     if (be < 0 || he < 0 || be > hs) return svg;
-    return `<g class="rig rig-${key}">` + svg.slice(0, bs) + `<g class="breath-body">` + svg.slice(bs, be) + `</g>` + svg.slice(be, hs)
-      + `<g class="look-hd"><g class="breath-hd"><g class="idle-hd">` + svg.slice(hs, he) + `</g></g></g>` + svg.slice(he) + `</g>`;
+    return `<g class="perf"><g class="rig rig-${key}">` + svg.slice(0, bs) + `<g class="breath-body">` + svg.slice(bs, be) + `</g>` + svg.slice(be, hs)
+      + `<g class="look-hd"><g class="breath-hd"><g class="idle-hd">` + svg.slice(hs, he) + `</g></g></g>` + svg.slice(he) + `</g></g>`;
   }
   // ---------- Hair and beard ----------
   // His own hair is tagged av-hair; Bald, Grey temples and Curls hide or overlay it, and Beard adds one in his hair colour.
