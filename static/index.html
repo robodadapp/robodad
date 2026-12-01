@@ -3976,13 +3976,19 @@ const PLAYERS = {
     const st = LOOK_STATION[look]; if (!st || !window.RoboRadio || radioPrefs.st === st) return;
     radioPrefs.st = st; saveRadio(); if (RoboRadio.playing) RoboRadio.play(st); radioUI();
   }
-  menuDlg.querySelectorAll(".look").forEach(b => b.addEventListener("click", () => { applyLook(b.dataset.look); lookStation(b.dataset.look); }));
+  // Every look tile shows its own dad (Winter shows Santa), so picking a look brings that dad too: the avatar goes back to
+  // "Match my look". Without this, a dad picked earlier (or by the shuffle) stayed on and the tile's dad never showed up.
+  function pickLook(look){
+    if (AV && avPref !== "auto") { avPref = "auto"; setPref(AV_KEY, avPref); }
+    applyLook(look); lookStation(look);
+  }
+  menuDlg.querySelectorAll(".look").forEach(b => b.addEventListener("click", () => pickLook(b.dataset.look)));
   menuDlg.querySelector(".looks").addEventListener("keydown", (e) => {
     if (!["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].includes(e.key)) return;
     const tiles = [...menuDlg.querySelectorAll(".look")]; const i = tiles.indexOf(document.activeElement);
     if (i < 0) return; e.preventDefault();
     const next = tiles[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : tiles.length - 1)) % tiles.length];
-    next.focus(); applyLook(next.dataset.look); lookStation(next.dataset.look);
+    next.focus(); pickLook(next.dataset.look);
   });
   function openMenu(firstRun){
     $("menuHint").textContent = firstRun ? "Pick a look. You can change it any time from the Me tab." : "Change how RoboDad looks and works.";
@@ -4026,7 +4032,9 @@ const PLAYERS = {
       const flag = `robodad.season.${name}.${run}`, legacy = `robodad.season.${name}.${String(run).slice(0, 4)}`;
       const tile = menuDlg.querySelector(`.look[data-look="${name}"]`); if (tile) tile.hidden = !on;
       if (on && !switched && !getPref(flag) && !getPref(legacy) && look !== name) {
-        switched = true; setPref(flag, look); applyLook(name);
+        switched = true; setPref(flag, look);
+        if (AV && avPref !== "auto") { avPref = "auto"; setPref(AV_KEY, avPref); }   // the holiday look arrives with its holiday dad
+        applyLook(name);
         setTimeout(() => lookStation(name), 0);
         setTimeout(() => showCap("", se.hello), 2600);
       } else if (!on && look === name) {               // holiday's over: put their old look back
