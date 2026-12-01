@@ -224,8 +224,9 @@
         (() => { const no = safeNo(), d = s.safeDay && s.safeDay.no === no ? s.safeDay : null, done = d && (d.won || d.lost);
           return mk(done ? (d.won ? "🔓" : "🔒") : "🔐", `Dad's Safe #${no}`,
             done ? (d.won ? `Cracked in ${d.tries.length + 1}. A new safe at midnight.` : "Stayed shut today. A new safe at midnight.")
-              : d && d.tries.length ? `${d.tries.length} of 6 tries used. Pick up where you left off.` : "Today's safe. Same code for everyone, six tries.",
+              : d && d.tries.length ? `${d.tries.length} of ${d.max || 6} tries used. Pick up where you left off.` : dailySpec(no).len === 4 ? "Sunday safe: four digits, seven tries." : `${dailySpec(no).day}'s safe. Same code for everyone, six tries.`,
             () => startHands("lock", { mode:"daily" })); })(),
+        (() => { const v = vaultState(); return mk(v.won ? "🏆" : "🏦", "Master Vault", vaultSub(), () => startHands("lock", { mode:"vault" })); })(),
         mk(dailyDone ? "✅" : "📅", "Today's puzzle", dailyDone ? "Done! A new one tomorrow." : "Double points, once a day.", () => dailyDone ? hub("You already cracked today's puzzle. Come back tomorrow for a new one!") : startPuzzle(dailyPuzzle(), { mode:"daily" })),
         mk("🧩", "Hands-on", `Four games, a dad to beat in each. Today's four: ${dailiesDone()} of 4 done.`, handsMenu),
         notebookOpen() ? mk("📓", "Dev's Notebook", `${NB.filter(p => s.done.includes(p.id)).length} of ${NB.length} puzzles solved.`, notebookMenu) : null,
@@ -482,14 +483,17 @@
     ctx = { ...c, kind, won:false, say: D.hands[kind].blurb, moves:0 };
     ({ lights:initLights, lock:initLock, river:initRiver, tiles:initTiles })[kind]();
     if (!ctx.won) ctx.rival = rivalFor(ctx);
-    renderHands(); focusFirst(".bz-win, .bz-tum button, .bz-tok, .bz-pt");
+    if (kind === "lock" && ctx.rival) ctx.say = ctx.rival.say;   // the dad who owns the safe sets the score himself
+    renderHands(); focusFirst(".bz-win, .bz-cslot.cur, .bz-tok, .bz-pt");
   }
 
   // the score each dad sets, by rung of the ladder (0 = Modern Dad … 8 = Robo-Grandpa)
   const SLACK = { lights:[6, 5, 4, 3, 3, 2, 1, 1, 0], river:[4, 3, 3, 2, 2, 1, 1, 0, 0] };
   const SPM = [2600, 2300, 2000, 1800, 1600, 1400, 1250, 1100, 950];   // Scramble: dad's milliseconds per move
   const BLITZ = [3, 4, 5, 6, 7, 8, 9, 10, 12];
-  const LOCKRIVAL = { deduce3:[5, 5, 4, 4, 4, 3, 3, 3, 2], deduce4:[6, 6, 5, 5, 5, 4, 4, 4, 3], crack3:[8, 7, 7, 6, 6, 6, 5, 5, 5], crack4:[10, 9, 9, 8, 8, 7, 7, 7, 6] };
+  // Safecracker targets were retuned in v1.85: a strong player needs about 5 tries on average, so a top target of 5
+  // was a coin flip. Robo-Grandpa now asks for 6, which good play hits about 9 times in 10.
+  const LOCKRIVAL = { deduce3:[5, 5, 4, 4, 4, 3, 3, 3, 2], deduce4:[6, 6, 5, 5, 5, 4, 4, 4, 3], crack3:[8, 7, 7, 7, 6, 6, 6, 6, 6], crack4:[8, 8, 7, 7, 7, 7, 6, 6, 6] };
   function rivalFor(c){
     if (c.mode !== "hands" && c.mode !== "blitz") return null;
     const key = c.mode === "blitz" ? "blitz" : c.kind, t = rivalIdx(key), d = c.kind === "lock" ? c.owner : DADS[t];
@@ -506,7 +510,7 @@
   function settleRival(c){
     const r = c.rival; if (!r) return false;
     const v = r.key === "lights" ? c.moves : r.key === "river" ? c.used : r.key === "lock" ? c.tries.length + 1 : r.key === "tiles" ? c.ms : c.blitz.boards;
-    const beat = r.key === "blitz" ? v >= r.target : v <= r.target;
+    const beat = !c.assisted && (r.key === "blitz" ? v >= r.target : v <= r.target);   // the safe's mistake catcher can't beat a dad
     const s = S(); s.rivals ||= {}; s.rivalsDone ||= {};
     r.done = true; r.beat = beat; r.say = dadLine(r.d, beat ? "beat" : "lose", r.txt);
     if (beat) { if (r.t >= DADS.length - 1) s.rivalsDone[r.key] = true; else { s.rivals[r.key] = r.t + 1; r.next = DADS[r.t + 1]; } ping("rival_beat"); }
@@ -539,6 +543,7 @@
     renderHands(); focusFirst(".bz-focus");
   }
   function renderHands(){
+    if (ctx.kind === "lock") return renderSafe();   // the safe has its own one-screen layout
     const c = ctx, H = D.hands[c.kind];
     // redrawing replaces every button, so remember which one had the keyboard focus and give it back
     const fk = root.contains(document.activeElement) ? document.activeElement.getAttribute("data-fk") : null;
@@ -754,6 +759,9 @@
   // ---------- Crack Dad's Safe (Code Lock): a fresh code and clue set every time, checked so only one code fits ----------
   // Two ways to play: Deduce (notes on the door, then guesses) and Safecracker (no notes, just the safe's feedback).
   // 3 digits to start; 4 digits once you've cracked three safes. Every dad's safe holds his own piece of loot.
+  // v1.85: the whole safe fits on one screen (no scrolling), codes go in with a keypad or a swipe, the dad who owns
+  // the safe does the talking, hints come in three steps, a lost safe can be replayed step by step, and every safe
+  // cracked in a week gives a clue to Robo-Grandpa's Master Vault.
   const CODES = {};
   const codesOf = (len) => CODES[len] ||= (function grow(pre){ if (pre.length === len) return [pre];
     const out = []; for (let d = 0; d < 10; d++) if (!pre.includes(String(d))) out.push(...grow(pre + d)); return out; })("");
@@ -784,6 +792,28 @@
     return len === 3 ? { code:"316", clues:[["210", 1, 0], ["902", 0, 0], ["362", 1, 1], ["493", 0, 1]] }   // hand-checked fallbacks
       : { code:"3175", clues:[["3029", 1, 0], ["4610", 0, 1], ["5813", 0, 2], ["7135", 2, 2], ["2468", 0, 0]] };
   }
+  // How hard a set of notes is to read, roughly. "Nothing is right" notes are the easy way in (they throw out
+  // whole digits); "right but in the wrong place" notes make you juggle; more notes means more to hold in your head.
+  function rateLock(L){
+    let r = L.clues.length;
+    for (const [, A, B] of L.clues) { if (A + B === 0) r -= 1.2; else { if (B) r += 0.8; if (!A) r += 0.4; } }
+    if (!L.clues.some(([, A, B]) => A + B === 0)) r += 1.5;
+    return r;
+  }
+  // build a few safes and pick one at a given difficulty (0 = easiest of the batch, 1 = hardest)
+  function pickLock(rand, len, pct, n = len === 3 ? 16 : 6){
+    const seen = new Set(), batch = [];
+    for (let i = 0; i < n; i++) { const L = makeLock(rand, len); if (!seen.has(L.code)) { seen.add(L.code); batch.push(L); } }
+    batch.sort((a, b) => rateLock(a) - rateLock(b) || (a.code < b.code ? -1 : 1));
+    return batch[Math.min(batch.length - 1, Math.max(0, Math.round(pct * (batch.length - 1))))];
+  }
+  // Dad's Safe gets harder through the week: Monday is gentle, Saturday is tough, Sunday is a 4-digit safe.
+  // Safe #1 (16 November 2026) was a Monday.
+  function dailySpec(no){
+    const wd = ((no - 1) % 7 + 7) % 7, len = wd === 6 ? 4 : 3;
+    return { wd, len, max:len === 4 ? 7 : 6, pct:[0.1, 0.25, 0.4, 0.55, 0.7, 0.9, 0.5][wd], day:["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][wd] };
+  }
+  const dailyLock = (no) => { const sp = dailySpec(no); return pickLock(seeded(no * 7919 + 13), sp.len, sp.pct); };
 
   // the loot in each dad's safe
   const LOOT = {
@@ -798,31 +828,120 @@
     grandpa:{ name:"Grandpa's pocket watch", svg:`<path d="M60 22q-46-6-50 30" style="fill:none;stroke:var(--n-lit);stroke-width:4;stroke-dasharray:6 4;stroke-linecap:round"/><rect x="53" y="10" width="14" height="14" rx="3" style="fill:var(--n-accent)"/><circle cx="60" cy="74" r="48" style="fill:var(--n-accent)"/><circle cx="60" cy="74" r="38" style="fill:var(--n-off)"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => `<circle cx="${(60 + 31 * Math.sin(i * Math.PI / 6)).toFixed(1)}" cy="${(74 - 31 * Math.cos(i * Math.PI / 6)).toFixed(1)}" r="${i % 3 ? 2 : 3.5}" style="fill:var(--n-accent)"/>`).join("")}<path d="M60 74V50M60 74l16 10" style="stroke:var(--n-ink);stroke-width:4;stroke-linecap:round"/><circle cx="60" cy="74" r="4" style="fill:var(--n-accent)"/>` },
   };
   const lootSVG = (id, label) => `<svg viewBox="0 0 120 132" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${LOOT[id].svg}</svg>`;
+
+  // The dad who owns the safe does the talking, in his own voice. {n} is the number of tries, {code} the code.
+  // With trash talk off (the switch on the Hands-on menu) he keeps it plain.
+  const SAFE_TALK = {
+    modern:{ warm:["Getting warmer. My phone says so too.", "Something in there lines up. Read the dots."], cold:["Nothing right. Like my screen time.", "Zero. That's a clue too, though."], last:["Last try. I've even put my phone down."],
+      win:["Cracked in {n}. Okay, I'm changing my passcode.", "Open in {n}. That flip phone was my whole personality."], lose:["Still shut. The code was {code}. Two-factor dad wins."] },
+    eighties:{ warm:["Ooh, a hit! Keep feeding coins.", "That's a combo. Don't let go of the stick."], cold:["Total whiff. Insert another coin.", "Nothing. Even Pac-Man eats one dot."], last:["Final life. Make it count, player one."],
+      win:["High score! The golden cartridge is yours.", "Cracked in {n}. Put your initials on it."], lose:["GAME OVER. The code was {code}. Continue? Tomorrow."] },
+    skater:{ warm:["Close! You're carving the right line.", "Almost landed it. Lean into it."], cold:["Bail. Nothing in that one.", "Total slam. Shake it off."], last:["Last run before the park closes."],
+      win:["Landed it in {n}! The deck's yours.", "Clean. {n} tries, no bails worth mentioning."], lose:["Hard slam. It was {code}. Drop back in tomorrow."] },
+    gamer:{ warm:["Hit registered. Keep the pressure on.", "Some damage dealt. Read the pegs."], cold:["Whiff. Zero damage.", "Missed every shot. Respawn and adjust."], last:["Last life. No pressure. Some pressure."],
+      win:["GG. Cracked in {n}. The headset's yours.", "Victory in {n}. Fine, take the headset."], lose:["Defeat. The code was {code}. Queue up again."] },
+    coach:{ warm:["That's progress! Eyes on the dots.", "Good rep. Now do it smarter."], cold:["Nothing. Walk it off and read the board.", "Air ball. Reset your feet."], last:["Last play of the game. Make it count."],
+      win:["The whistle's yours! Cracked in {n}.", "Champion work. {n} tries, full effort."], lose:["Final whistle. It was {code}. Practice at 6 a.m."] },
+    bookworm:{ warm:["The plot thickens. Something fits.", "A promising chapter. Keep reading."], cold:["Not one true word in that one.", "A blank page. A useful blank page."], last:["Final chapter. Choose your ending."],
+      win:["The end! Cracked in {n}. Mind the first edition.", "Bravo. {n} tries, and the book is yours."], lose:["It was {code}. A cliffhanger. Sequel tomorrow."] },
+    labdad:{ warm:["Interesting result. The data's talking.", "A reaction! Something in there is right."], cold:["Null result. Still useful data.", "Nothing reacted. Cross those out."], last:["Final experiment. Goggles on."],
+      win:["Eureka! Cracked in {n}. The flask is yours.", "Hypothesis confirmed in {n} tries."], lose:["Experiment over. It was {code}. Same lab, tomorrow."] },
+    professor:{ warm:["Partial credit. Show your working.", "Some digits correct. Keep reasoning."], cold:["Zero marks, but zero is information.", "Nothing right. Eliminate and proceed."], last:["Final answer. Check your work first."],
+      win:["Full marks in {n}. The calculator is yours.", "Q.E.D. Cracked in {n} tries."], lose:["The answer was {code}. See me after class."] },
+    grandpa:{ warm:["Warmer. Like my tea.", "Ah, you're on to something, kiddo."], cold:["Cold as the winter of '62.", "Nothing. Back in my day we guessed better."], last:["Last try. Don't rush. I never did."],
+      win:["Well I'll be. Cracked in {n}. Wind it daily.", "In {n}! The pocket watch is yours. Mind the chain."], lose:["Still locked. It was {code}. Tea and a rematch?"] },
+  };
+  const PLAIN_TALK = { warm:["Something's right. Read the row."], cold:["Nothing in that one is right."], last:["One try left."], win:["Cracked in {n}."], lose:["Still shut. The code was {code}."] };
+  const safeLine = (c, kind, vars = {}) => {
+    const T = talkOn() ? (SAFE_TALK[c.owner.id] || PLAIN_TALK) : PLAIN_TALK;
+    return pick(T[kind]).replaceAll("{n}", vars.n ?? "").replaceAll("{code}", vars.code ?? "");
+  };
+
   // what you're playing: kept between visits; 4 digits open after three cracked safes
   const lockPref = (s) => { const p = s.safePref || {}; const four = (s.safesCracked || 0) >= 3; return { mode:p.mode === "crack" ? "crack" : "deduce", len:four && p.len === 4 ? 4 : 3, four }; };
-  const LOCK_MAX = { deduce3:6, deduce4:7, crack3:8, crack4:10 };
+  // tries per safe. 4-digit Safecracker had 10, but a 4-digit guess tells you more than a 3-digit one,
+  // so 10 made it the easiest mode in the game. It's 8 now, the same as 3 digits.
+  const LOCK_MAX = { deduce3:6, deduce4:7, crack3:8, crack4:8 };
+
+  // ---------- the Master Vault: Robo-Grandpa's weekly 4-digit safe ----------
+  // Every other safe you crack this week (up to three) drops one of its digits into place. Eight tries, no notes.
+  // The code changes every Monday; tries are kept, so closing it can't reroll it.
+  const vaultWeek = () => Math.floor((safeNo() - 1) / 7) + 1;
+  const vaultCode = (wk) => { const r = seeded(wk * 104729 + 5), all = codesOf(4); return all[Math.floor(r() * all.length)]; };
+  const vaultOrder = (wk) => shuffleR([0, 1, 2, 3], seeded(wk * 7 + 1));
+  function vaultState(){
+    const s = S(), wk = vaultWeek();
+    if (!s.vault || s.vault.wk !== wk) { s.vault = { wk, found:0, tries:[], won:false, lost:false, stars:0 }; }
+    return s.vault;
+  }
+  // a cracked safe (not the vault itself) gives the next clue, if the vault is still shut and there's one to give
+  function vaultFind(){
+    const v = vaultState();
+    if (v.won || v.lost || v.found >= 3) return null;
+    v.found++; save();
+    const pos = vaultOrder(v.wk)[v.found - 1];
+    return { pos, digit:vaultCode(v.wk)[pos], n:v.found };
+  }
+  const vaultSub = () => { const v = vaultState();
+    return v.won ? "Opened this week. Grandpa changes the code on Monday." : v.lost ? "Stayed shut this week. A new code on Monday."
+      : v.tries.length ? `${v.tries.length} of 8 tries used · ${v.found} of 3 digits found` : `${v.found} of 3 digits found. Crack safes this week to find more.`; };
+
   function initLock(){
-    const s = S(), pref = ctx.mode === "hands" ? lockPref(s) : { mode:"deduce", len:3 };
-    const lockMode = pref.mode, len = pref.len, max = LOCK_MAX[lockMode + len];
+    const s = S();
+    if (ctx.mode === "vault") return initVault();
+    const pref = ctx.mode === "hands" ? lockPref(s) : { mode:"deduce", len:3 };
+    let lockMode = pref.mode, len = pref.len, max = LOCK_MAX[lockMode + len];
     const owner = ctx.mode === "hands" ? DADS[rivalIdx("lock")] : ctx.mode === "daily" ? DADS[safeNo() % DADS.length] : DADS[1];
-    const words = len === 3 ? "Three" : "Four";
-    Object.assign(ctx, { lockMode, len, max, owner, dial:Array(len).fill(0), tries:[], crossed:new Set(), lost:false,
-      say: lockMode === "crack"
-        ? `${owner.name}'s safe. No notes this time: try a code and the safe tells you how close you got. ${words} digits, all different, ${max} tries.`
-        : `${owner.name}'s safe. ${words} digits, all different. The notes on the door are all you get.` });
-    if (ctx.mode !== "daily") { ctx.lock = lockMode === "crack" ? { code:pick(codesOf(len)), clues:[] } : makeLock(Math.random, len); return; }
+    const base = { lockMode, len, max, owner, cur:0, tries:[], crossed:new Set(), fixed:[], lost:false, hintLv:0, hinted:false, assist:false, assisted:false, pencil:false, fresh:-1, replay:null };
+    Object.assign(ctx, base, { dial:Array(len).fill(null), fixed:Array(len).fill(false) });
+    if (ctx.mode !== "daily") {
+      // in Beat Dad, the safes get harder as you climb the ladder of dads
+      const rung = ctx.mode === "hands" ? rivalIdx("lock") / (DADS.length - 1) : 0.4;
+      ctx.lock = lockMode === "crack" ? { code:pick(codesOf(len)), clues:[] } : pickLock(Math.random, len, rung, len === 3 ? 8 : 3);
+      ctx.say = lockMode === "crack"
+        ? `My safe. No notes this time. Try a code and the safe tells you how close you got.`
+        : `My safe. ${len === 3 ? "Three" : "Four"} digits, all different. The notes on the door are all you get.`;
+      return;
+    }
     // Dad's Safe: the same code and clues for everyone today. Progress is kept, so closing it can't reroll the safe.
     const no = safeNo(), d = s.safeDay && s.safeDay.no === no ? s.safeDay : null;
-    Object.assign(ctx, { no, lock:makeLock(seeded(no * 7919 + 13)) });
-    if (!d) { ctx.say = `Today's safe belongs to ${owner.name}. Everyone gets the same code, and you get six tries. Three digits, all different.`; saveSafe(ctx); ping("safe_open"); return; }
-    Object.assign(ctx, { tries:d.tries.map(t => t.slice()), crossed:new Set(d.crossed || []), hinted:!!d.hinted, lost:!!d.lost, won:!!d.won, stars:d.stars || 0 });
+    if (d && !d.lock) {
+      // started before v1.85: rebuild that day's safe the old way, so the tries already on it still match
+      Object.assign(ctx, { no, len:3, max:6, lock:makeLock(seeded(no * 7919 + 13), 3) });
+    } else if (d) {
+      Object.assign(ctx, { no, len:d.len || 3, max:d.max || 6, lock:{ code:d.lock.code, clues:d.lock.clues.map(x => x.slice()) } });
+    } else {
+      const sp = dailySpec(no);
+      Object.assign(ctx, { no, len:sp.len, max:sp.max, lock:dailyLock(no) });
+    }
+    ctx.dial = Array(ctx.len).fill(null); ctx.fixed = Array(ctx.len).fill(false);
+    if (!d) { const sp = dailySpec(no);
+      ctx.say = sp.len === 4 ? `Sunday safe: four digits, seven tries. Same code for everyone.` : `${sp.day}'s safe. Same code for everyone, six tries.`;
+      saveSafe(ctx); ping("safe_open"); return; }
+    Object.assign(ctx, { tries:d.tries.map(t => t.slice()), crossed:new Set(d.crossed || []), hintLv:d.hintLv || (d.hinted ? 2 : 0), hinted:!!d.hinted,
+      assisted:!!d.assisted, lost:!!d.lost, won:!!d.won, stars:d.stars || 0 });
+    (d.fixed || []).forEach((f, i) => { if (f && i < ctx.len) { ctx.fixed[i] = true; ctx.dial[i] = +ctx.lock.code[i]; } });
     ctx.say = d.won ? `You cracked today's safe in ${d.tries.length + 1}. A new one opens at midnight.`
       : d.lost ? `Today's safe beat you. The code was ${ctx.lock.code}. A new one opens at midnight.`
-      : d.tries.length ? "Picking up where you left off. Same safe, same clues." : ctx.say;
+      : d.tries.length ? "Picking up where you left off. Same safe, same notes." : ctx.say;
+  }
+  function initVault(){
+    const v = vaultState(), code = vaultCode(v.wk), order = vaultOrder(v.wk);
+    Object.assign(ctx, { lockMode:"crack", len:4, max:8, owner:DADS[DADS.length - 1], cur:0, crossed:new Set(), lost:v.lost, won:v.won, stars:v.stars || 0,
+      hintLv:0, hinted:false, assist:false, assisted:false, pencil:false, fresh:-1, replay:null, lock:{ code, clues:[] },
+      tries:v.tries.map(t => t.slice()), dial:Array(4).fill(null), fixed:Array(4).fill(false) });
+    order.slice(0, v.found).forEach(p => { ctx.fixed[p] = true; ctx.dial[p] = +code[p]; });
+    ctx.cur = ctx.fixed.findIndex(f => !f);
+    ctx.say = v.won ? "You opened my vault this week. A new code on Monday."
+      : v.lost ? `Shut tight this week. It was ${code}. New code on Monday.`
+      : v.found ? `My Master Vault. You found ${v.found} of my digits this week, so they're already in. Eight tries.`
+      : "My Master Vault. Four digits, eight tries, no notes. Crack other safes first and I'll drop digits in for you.";
   }
   function saveSafe(c){
+    if (c.mode === "vault") { const v = vaultState(); v.tries = c.tries.map(t => t.slice()); v.won = !!c.won; v.lost = !!c.lost; v.stars = c.stars || 0; save(); return; }
     if (c.mode !== "daily") return;
-    S().safeDay = { no:c.no, tries:c.tries, crossed:[...c.crossed], hinted:!!c.hinted, won:!!c.won, lost:!!c.lost, stars:c.stars || 0 }; save();
+    S().safeDay = { no:c.no, len:c.len, max:c.max, lock:{ code:c.lock.code, clues:c.lock.clues }, tries:c.tries, crossed:[...c.crossed], fixed:c.fixed,
+      hinted:!!c.hinted, hintLv:c.hintLv || 0, assisted:!!c.assisted, won:!!c.won, lost:!!c.lost, stars:c.stars || 0 }; save();
   }
   // days in a row counts days you finished the safe, won or lost. A missed day just starts it again, without a word.
   function finishSafe(c, won){
@@ -838,86 +957,317 @@
   function safeFoot(){
     const st = S().safeStats || {}, n = new Date(), mid = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
     const mins = Math.max(1, Math.ceil((mid - n) / 60000));
-    return h("p", { class:"bz-foot" }, `Safes cracked: ${st.won || 0} of ${st.played || 0}` + (st.run > 1 ? ` · ${st.run} days in a row` : "")
-      + ` · ${dailiesDone()} of 4 dailies done · Next safe in ${Math.floor(mins / 60)}h ${mins % 60}m`);
+    return h("p", { class:"bz-foot" }, `Cracked ${st.won || 0} of ${st.played || 0}` + (st.run > 1 ? ` · ${st.run} days in a row` : "")
+      + ` · next safe in ${Math.floor(mins / 60)}h ${mins % 60}m`);
   }
   // a spoiler-free result for the group chat: one row per try, never the digits
   function shareSafe(c){
     const rows = c.tries.map(([, A, B]) => "🟢".repeat(A) + "🟡".repeat(B) + "⚫".repeat(c.len - A - B));
     if (c.won) rows.push("🟢".repeat(c.len));
     const head = `🔐 Dad's Safe #${c.no} · ${c.won ? c.tries.length + 1 : "X"}/${c.max}`
-      + (c.won ? " " + "★".repeat(c.stars) + "☆".repeat(3 - c.stars) : "") + (c.hinted ? " 💡" : "");
+      + (c.won ? " " + "★".repeat(c.stars) + "☆".repeat(3 - c.stars) : "") + (c.hintLv ? " " + "💡".repeat(c.hintLv) : c.hinted ? " 💡" : "") + (c.assisted ? " 🛟" : "");
     ping("safe_share");
     const text = [head, ...rows].join("\n");
     if (bridge?.shareText) bridge.shareText(text, "Dad's Safe");
     else navigator.clipboard?.writeText(text).catch(() => {});
   }
-  const LOCK_STARS = { deduce3:[2, 4], deduce4:[3, 5], crack3:[5, 6], crack4:[6, 8] };
-  const lockStars = (c, used) => { const [a, b] = LOCK_STARS[c.lockMode + c.len]; return capStars(c, used <= a ? 3 : used <= b ? 2 : 1); };
-  const pegs = (A, B, len = 3) => h("span", { class:"bz-pegs", "aria-hidden":"true" }, Array.from({ length:len }, (_, i) => h("i", { class:"bz-peg" + (i < A ? "" : i < A + B ? " ring" : " dash") })));
+  const LOCK_STARS = { deduce3:[2, 4], deduce4:[3, 5], crack3:[5, 6], crack4:[5, 6] };
+  // hints cost stars in steps: a nudge or a crossed-out digit caps it at 2, a digit put in place caps it at 1.
+  // The mistake catcher (assist) means no stars at all.
+  const lockStars = (c, used) => { const [a, b] = c.mode === "vault" ? [4, 6] : LOCK_STARS[c.lockMode + c.len];
+    const n = used <= a ? 3 : used <= b ? 2 : 1;
+    return c.assisted ? 0 : c.hintLv >= 3 ? Math.min(n, 1) : c.hintLv || c.hinted ? Math.min(n, 2) : n; };
+  const pegs = (A, B, len = 3) => h("span", { class:"bz-pegs", "aria-hidden":"true" }, Array.from({ length:len }, (_, i) => h("i", { class:"bz-peg" + (i < A ? "" : i < A + B ? " ring" : " dash"), style:`--i:${i}` })));
   const shortClue = (A, B) => A + B === 0 ? "Nothing is right" : [A ? `${A} in place` : "", B ? `${B} misplaced` : ""].filter(Boolean).join(", ");
+
+  // ---------- reasoning helpers: what the notes and tries so far say for sure ----------
+  const knownClues = (c) => [...c.lock.clues, ...c.tries];
+  const fitAll = (len, clues) => codesOf(len).filter(s => clues.every(k => fitsClue(s, k)));
+  // facts every remaining code agrees on: digits that can't be in it, digits that must be, and digits pinned to a slot
+  function facts(len, cands){
+    const out = [], inn = [], pos = Array(len).fill(null);
+    for (let d = 0; d < 10; d++) { const k = String(d), n = cands.filter(s => s.includes(k)).length; if (!n) out.push(d); else if (n === cands.length) inn.push(d); }
+    for (let i = 0; i < len; i++) if (cands.length && cands.every(s => s[i] === cands[0][i])) pos[i] = +cands[0][i];
+    return { out, inn, pos };
+  }
+  // the first note or try (or pair of them) that, on its own, proves a digit is out of the code
+  function nudge(c){
+    const clues = knownClues(c), len = c.len, cands = fitAll(len, clues), F = facts(len, cands);
+    const goal = F.out.filter(d => !c.crossed.has(d));
+    const name = (k) => c.lock.clues.includes(k) ? `note ${k[0]}` : `your try ${k[0]}`;
+    const proves = (set, d) => fitAll(len, set).every(s => !s.includes(String(d)));
+    for (const d of goal) for (const k of clues) if (proves([k], d)) return `Look at ${name(k)} on its own. It rules out at least one digit you haven't crossed out.`;
+    for (const d of goal) for (let i = 0; i < clues.length; i++) for (let j = i + 1; j < clues.length; j++)
+      if (proves([clues[i], clues[j]], d)) return `Read ${name(clues[i])} and ${name(clues[j])} together. Between them, they rule out a digit.`;
+    if (F.pos.some((p, i) => p != null && !c.fixed[i])) return `The notes already pin one digit to its slot. Look for a digit that can only sit in one place.`;
+    if (!clues.length) return "Start with three digits you know nothing about. Every answer the safe gives is a clue.";
+    return cands.length > 1 ? `${cands.length} codes still fit. Pick a try that would split them up, not one that's surely wrong.` : "Only one code fits everything now. Read it off the notes.";
+  }
+  // a reason a guess can't be right (for the mistake catcher), or null if it fits everything so far
+  function breaks(c, g){
+    for (const k of knownClues(c)) { const [A, B] = score(g, k[0]); if (A !== k[1] || B !== k[2]) return { k, A, B }; }
+    return null;
+  }
+  // after a lost safe: step through the notes and tries in order, saying what each one settles
+  function replaySteps(c){
+    const len = c.len, steps = [], seen = [];
+    let prev = { out:[], inn:[], pos:Array(len).fill(null) }, left = codesOf(len).length;
+    const list = (a) => a.length === 1 ? String(a[0]) : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+    const fixedIn = c.mode === "vault" ? c.fixed.map((f, i) => f ? [i, c.lock.code[i]] : null).filter(Boolean) : [];
+    const src = [...c.lock.clues.map(k => ({ k, note:true })), ...c.tries.map(k => ({ k, note:false }))];
+    if (fixedIn.length) steps.push({ head:"Digits from this week's safes", text:`${fixedIn.map(([i, d]) => `${d} in slot ${i + 1}`).join(", ")}. That's your head start.` });
+    for (const { k, note } of src) {
+      seen.push(k);
+      let cands = fitAll(len, seen);
+      if (fixedIn.length) cands = cands.filter(s => fixedIn.every(([i, d]) => s[i] === d));
+      const F = facts(len, cands), bits = [];
+      const newOut = F.out.filter(d => !prev.out.includes(d)), newIn = F.inn.filter(d => !prev.inn.includes(d));
+      const newPos = F.pos.map((p, i) => p != null && prev.pos[i] == null ? [i, p] : null).filter(Boolean);
+      if (newOut.length) bits.push(`${list(newOut)} ${newOut.length === 1 ? "is" : "are"} out.`);
+      if (newIn.length) bits.push(`${list(newIn)} ${newIn.length === 1 ? "is" : "are"} in the code.`);
+      newPos.forEach(([i, p]) => bits.push(`${p} must go in slot ${i + 1}.`));
+      if (!bits.length) bits.push(cands.length < left ? `Nothing certain yet, but it cuts the codes that fit to ${cands.length}.` : "This one didn't add anything new.");
+      steps.push({ head:`${note ? "Note" : "Your try"} ${k[0]}: ${shortClue(k[1], k[2])}`, text:bits.join(" "), left:cands.length });
+      prev = F; left = cands.length;
+    }
+    steps.push(left === 1 ? { head:"That pins it down", text:`Only one code fits all of that: ${c.lock.code}.` }
+      : { head:`${left} codes still fit`, text:`The code was ${c.lock.code}. A try that splits those ${left} up (rather than a lucky guess) is how you close it out.` });
+    return steps;
+  }
+
+  // ---------- the safe screen: everything fits on one screen, no scrolling ----------
   function lockPicker(c){
     if (c.mode !== "hands") return null;
     const s = S(), p = lockPref(s);
     const set = (k, v) => { s.safePref = { ...(s.safePref || {}), [k]:v }; save(); startHands("lock", { mode:"hands" }); };
     const seg = (label, on, fn, attrs) => btn("", "bz-lvl" + (on ? " on" : ""), fn, { ...(on ? { "aria-pressed":"true" } : { "aria-pressed":"false" }), ...attrs, html:label });
-    const got = new Set(s.loot || []);
-    return [h("div", { class:"bz-levels", role:"group", "aria-label":"How to play the safe" },
-        seg(`<b>Deduce</b><small aria-hidden="true">notes</small>`, p.mode === "deduce", () => set("mode", "deduce"), { "data-fk":"m-d", "aria-label":"Deduce: notes on the door, then guesses" }),
-        seg(`<b>Crack</b><small aria-hidden="true">no notes</small>`, p.mode === "crack", () => set("mode", "crack"), { "data-fk":"m-c", "aria-label":"Safecracker: no notes, just the safe's feedback" }),
-        seg(`<b>3</b><small aria-hidden="true">digits</small>`, p.len === 3, () => set("len", 3), { "data-fk":"l-3", "aria-label":"Three digits" }),
-        seg(`<b>4</b><small aria-hidden="true">${p.four ? "digits" : "locked"}</small>`, p.len === 4, () => set("len", 4),
-          { "data-fk":"l-4", disabled:!p.four, "aria-label": p.four ? "Four digits" : `Four digits, locked. Crack ${3 - (s.safesCracked || 0)} more safe${3 - (s.safesCracked || 0) === 1 ? "" : "s"} first` })),
-      h("div", { class:"bz-shelf", role:"img", "aria-label":`Loot shelf: ${got.size} of ${DADS.length} collected` },
-        DADS.map(d => h("span", { class:"bz-shelfi" + (got.has(d.id) ? " got" : "") + (d === c.owner ? " now" : ""), title: got.has(d.id) ? LOOT[d.id].name : "Not cracked yet", html: lootSVG(d.id) })))];
+    return h("div", { class:"bz-levels bz-lvlfit", role:"group", "aria-label":"How to play the safe" },
+      seg(`<b>Deduce</b>`, p.mode === "deduce", () => set("mode", "deduce"), { "data-fk":"m-d", "aria-label":"Deduce: notes on the door, then guesses" }),
+      seg(`<b>Crack</b>`, p.mode === "crack", () => set("mode", "crack"), { "data-fk":"m-c", "aria-label":"Safecracker: no notes, just the safe's feedback" }),
+      seg(`<b>3</b> digits`, p.len === 3, () => set("len", 3), { "data-fk":"l-3", "aria-label":"Three digits" }),
+      seg(p.four ? `<b>4</b> digits` : `🔒 <b>4</b>`, p.len === 4, () => set("len", 4),
+        { "data-fk":"l-4", disabled:!p.four, "aria-label": p.four ? "Four digits" : `Four digits, locked. Crack ${3 - (s.safesCracked || 0)} more safe${3 - (s.safesCracked || 0) === 1 ? "" : "s"} first` }));
   }
-  function drawLock(){
-    const c = ctx, len = c.len, used = c.tries.length + (c.won ? 1 : 0), over = c.won || c.lost, words = len === 3 ? "three" : "four";
-    const hudRow = h("div", { class:"bz-hud" }, stat(`${used} / ${c.max}`, "Tries used"), starsEl(c.won ? c.stars : lockStars(c, used + 1), c.won), stat(c.won ? "Yours" : "Locked", "Loot"));
-    const L = LOOT[c.owner.id];
-    if (c.won) return [lockPicker(c), hudRow,
-      h("div", { class:"bz-vault" },
-        h("div", { class:"bz-loot", html:lootSVG(c.owner.id, L.name) }),
-        h("b", {}, L.name), h("p", {}, `${c.owner.name}'s safe swings open. The code was ${c.lock.code}.` + (c.newLoot ? " New on your loot shelf!" : ""))), ].flat();
-    const turn = (i, by) => () => { c.dial[i] = (c.dial[i] + by + 10) % 10; sfx("click"); renderHands(); };
-    const dial = (i) => h("div", { class:"bz-tum" },
-      btn("▲", "", turn(i, 1), { "aria-label":`Dial ${i + 1} up`, disabled:over, "data-fk":"u" + i }),
-      h("span", { class:"bz-digit2", "aria-live":"polite", "aria-label":`Dial ${i + 1}: ${c.dial[i]}` }, String(c.dial[i])),
-      btn("▼", "", turn(i, -1), { "aria-label":`Dial ${i + 1} down`, disabled:over, "data-fk":"d" + i }));
-    const tryIt = () => {
-      const g = c.dial.join("");
-      if (new Set(g).size < len) { c.say = `All ${words} digits are different. Change one and try again.`; sfx("nope"); return renderHands(); }
-      if (c.tries.some(t => t[0] === g)) { c.say = `You already tried ${g}. The safe hasn't changed its mind.`; sfx("nope"); return renderHands(); }
-      if (g === c.lock.code) { const n = c.tries.length + 1, s = S();
-        s.loot ||= []; c.newLoot = !s.loot.includes(c.owner.id); if (c.newLoot) s.loot.push(c.owner.id);
-        return handsWon(lockStars(c, n), n <= 2 ? `Cracked in ${n}. Should I be worried about my wallet?` : `Open in ${n} tries. ${L.name} is now yours. Don't sell it.`); }
-      const [A, B] = score(c.lock.code, g); c.tries.push([g, A, B]); sfx("nope");
-      if (c.tries.length >= c.max) { c.lost = true; buzz(120); sfx("lose"); c.say = `${c.max} tries and it's still shut. The code was ${c.lock.code}. The safe and I are both disappointed.`;
-        if (c.rival) { c.rival.done = true; c.rival.beat = false; c.rival.say = dadLine(c.rival.d, "lose", c.rival.txt); ping("rival_lose"); }
-        if (c.mode === "daily") { c.say += " Same time tomorrow?"; finishSafe(c, false); } }
-      else { c.say = c.tries.length === c.max - 1 ? "One try left. No pressure. Some pressure." : "Not it. But the safe just told you something. Read the row."; saveSafe(c); }
-      renderHands();
-    };
+  const lootShelf = (c) => { const got = new Set(S().loot || []);
+    return h("div", { class:"bz-shelf", role:"img", "aria-label":`Loot shelf: ${got.size} of ${DADS.length} collected` },
+      DADS.map(d => h("span", { class:"bz-shelfi" + (got.has(d.id) ? " got" : "") + (d === c.owner ? " now" : ""), title: got.has(d.id) ? LOOT[d.id].name : "Not cracked yet", html: lootSVG(d.id) }))); };
+  function safeHud(c){
+    const used = c.tries.length + (c.won ? 1 : 0), r = c.rival;
+    let third;
+    if (r) third = stat(r.done ? (r.beat ? "Beaten!" : "Dad wins") : `≤ ${r.txt}`, r.done ? r.d.name : `to beat ${r.d.name.replace(" Dad", "").replace("Robo-", "")}`, { class:"bz-stat" + (r.done ? (r.beat ? " beat" : " lost") : "") });
+    else if (c.mode === "vault") { const v = vaultState(); third = stat(`${v.found}/3`, "Digits found"); }
+    else third = stat(`${(S().loot || []).length}/${DADS.length}`, "Loot shelf");
+    return h("div", { class:"bz-hud bz-hudfit" }, stat(`${used} / ${c.max}`, "Tries"), starsEl(c.won ? c.stars : c.lost ? 0 : lockStars(c, used + 1), c.won), third);
+  }
+  const usedElsewhere = (c, d, i) => c.dial.some((v, j) => j !== i && v === d);
+  // put a digit in the next open slot (the one the cursor is on, or the next free one after it)
+  function enterDigit(c, d){
+    if (c.won || c.lost) return;
+    if (c.pencil) { toggleCross(c, d); return; }
+    if (c.dial.includes(d)) { c.say = `${d} is already in the code. Every digit is different.`; sfx("nope"); return renderSafe(); }
+    let i = c.cur; if (i < 0 || i >= c.len || c.fixed[i]) i = c.fixed.findIndex((f, j) => !f && c.dial[j] == null);
+    if (i < 0) i = c.fixed.findIndex(f => !f);
+    if (i < 0) return;
+    c.dial[i] = d; sfx("click"); buzz(8);
+    const next = c.fixed.findIndex((f, j) => j > i && !f && c.dial[j] == null);
+    c.cur = next >= 0 ? next : c.fixed.findIndex((f, j) => !f && c.dial[j] == null);
+    if (c.cur < 0) c.cur = i;
+    renderSafe();
+  }
+  function backspace(c){
+    if (c.won || c.lost) return;
+    let i = c.cur >= 0 && !c.fixed[c.cur] && c.dial[c.cur] != null ? c.cur : -1;
+    if (i < 0) for (let j = c.len - 1; j >= 0; j--) if (!c.fixed[j] && c.dial[j] != null) { i = j; break; }
+    if (i < 0) return;
+    c.dial[i] = null; c.cur = i; sfx("tap"); renderSafe();
+  }
+  function toggleCross(c, d){ if (c.crossed.has(d)) c.crossed.delete(d); else c.crossed.add(d); sfx("click"); buzz(10); saveSafe(c); renderSafe(); }
+  // spin one slot up or down, skipping digits already in another slot
+  function spin(c, i, by){
+    if (c.fixed[i] || c.won || c.lost) return false;
+    let v = c.dial[i] ?? (by > 0 ? -1 : 10);
+    for (let k = 0; k < 10; k++) { v = (v + by + 10) % 10; if (!usedElsewhere(c, v, i)) break; }
+    c.dial[i] = v; c.cur = i; sfx("tick"); buzz(6); return true;
+  }
+  function useHint(c){
+    if (c.won || c.lost || c.hintLv >= 3) return;
+    const cands = fitAll(c.len, knownClues(c)).filter(s => c.fixed.every((f, i) => !f || s[i] === c.lock.code[i]));
+    const F = facts(c.len, cands);
+    c.hintLv++; c.hinted = true;
+    if (c.hintLv === 1) c.say = "Here's a nudge. " + nudge(c);
+    else if (c.hintLv === 2) {
+      const free = F.out.filter(d => !c.crossed.has(d)), pool = free.length ? free : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !c.lock.code.includes(String(d)) && !c.crossed.has(d));
+      if (pool.length) { const d = pick(pool); c.crossed.add(d); c.say = `${d} can't be in the code, so I've crossed it out. Hints cap this safe at 2 stars.`; }
+      else { c.hintLv = 3; }
+    }
+    if (c.hintLv === 3) {
+      const open = [...Array(c.len).keys()].filter(i => !c.fixed[i]);
+      if (open.length > 1) { const i = pick(open), d = +c.lock.code[i];
+        c.dial = c.dial.map((v, j) => v === d ? null : v); c.dial[i] = d; c.fixed[i] = true;
+        if (c.cur === i || c.fixed[c.cur]) c.cur = c.fixed.findIndex((f, j) => !f && c.dial[j] == null);
+        c.say = `Last hint: ${d} goes in slot ${i + 1}. I've locked it in. That caps this one at 1 star.`; }
+      else c.say = "That's every hint I've got. The rest is on you.";
+    }
+    sfx("tap"); saveSafe(c); renderSafe();
+  }
+  function tryCode(c){
+    if (c.won || c.lost) return;
+    if (c.dial.some(v => v == null)) { c.say = `Fill all ${c.len} slots first.`; sfx("nope"); return renderSafe(); }
+    const g = c.dial.join("");
+    if (c.tries.some(t => t[0] === g)) { c.say = `You already tried ${g}. The safe hasn't changed its mind.`; sfx("nope"); return renderSafe(); }
+    if (c.assist && g !== c.lock.code) { const b = breaks(c, g);
+      if (b) { c.say = b.k[0] === g ? `Careful: ${g} is one of the notes, and it isn't the code. Try something that fits every note.`
+          : `Careful: ${g} can't be it. Against ${b.k[0]} it would show "${shortClue(b.A, b.B).toLowerCase()}", not "${shortClue(b.k[1], b.k[2]).toLowerCase()}".`; sfx("nope"); buzz(40); return renderSafe(); } }
+    const n = c.tries.length + 1;
+    if (g === c.lock.code) {
+      c.opening = true;
+      if (c.mode === "vault") return vaultWon(c, n);
+      const s = S(); s.loot ||= []; c.newLoot = !s.loot.includes(c.owner.id); if (c.newLoot) s.loot.push(c.owner.id);
+      if (c.mode !== "escape" && c.mode !== "run") c.vaultClue = vaultFind();
+      setTimeout(() => { c.opening = false; if (ctx === c) renderSafe(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+      return handsWon(lockStars(c, n), safeLine(c, "win", { n }));
+    }
+    const [A, B] = score(c.lock.code, g); c.tries.push([g, A, B]); c.fresh = c.tries.length - 1;
+    // the pegs drop one at a time: a high click for in place, a mid one for misplaced, a dull one for nothing
+    [...Array(c.len).keys()].forEach(i => tone(i < A ? 1500 : i < A + B ? 900 : 260, 0.05, "square", 0.03, 0, 0.12 + i * 0.14));
+    buzz([10, 120, 10]);
+    c.dial = c.dial.map((v, i) => c.fixed[i] ? v : null); c.cur = c.fixed.findIndex(f => !f);
+    if (c.tries.length >= c.max) {
+      c.lost = true; buzz(120); setTimeout(() => sfx("lose"), 150 + c.len * 140); c.say = safeLine(c, "lose", { code:c.lock.code });
+      if (c.rival) { c.rival.done = true; c.rival.beat = false; c.rival.say = dadLine(c.rival.d, "lose", c.rival.txt); ping("rival_lose"); }
+      if (c.mode === "daily") finishSafe(c, false); else saveSafe(c);
+    } else { c.say = safeLine(c, c.tries.length === c.max - 1 ? "last" : A + B === 0 ? "cold" : "warm"); saveSafe(c); }
+    renderSafe();
+  }
+  function vaultWon(c, n){
+    const s = S(); c.won = true; c.stars = lockStars(c, n); s.vaultsOpened = (s.vaultsOpened || 0) + 1;
+    saveSafe(c); buzz([30, 40, 30]); sfx("clunk"); setTimeout(() => sfx("win"), 380);
+    const extra = award([60, 60, 80, 100][c.stars], { hands:"lock", keepStreak:true });
+    c.say = [`Well I'll be. My vault, open in ${n}. That's ${s.vaultsOpened} vault${s.vaultsOpened === 1 ? "" : "s"} you've cracked.`, extra].filter(Boolean).join(" ");
+    setTimeout(() => { c.opening = false; if (ctx === c) renderSafe(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
+    renderSafe(); focusFirst(".bz-focus");
+  }
+  // a code slot: tap to pick it, swipe up or down to spin it
+  function slotEl(c, i, over){
+    const v = c.dial[i], el = btn(v == null ? "" : String(v), "bz-cslot" + (i === c.cur && !over ? " cur" : "") + (c.fixed[i] ? " fixed" : ""),
+      () => { if (over || c.fixed[i]) return; c.cur = i; renderSafe(); },
+      { "aria-label":`Slot ${i + 1}: ${v == null ? "empty" : v}${c.fixed[i] ? ", locked in" : ""}`, disabled:over, "data-fk":"s" + i });
+    let y0 = null, moved = false;
+    el.addEventListener("pointerdown", (e) => { if (over || c.fixed[i]) return; y0 = e.clientY; moved = false; try { el.setPointerCapture(e.pointerId); } catch {} });
+    el.addEventListener("pointermove", (e) => { if (y0 == null) return; const dy = e.clientY - y0;
+      if (Math.abs(dy) >= 16) { if (spin(c, i, dy < 0 ? 1 : -1)) { el.textContent = String(c.dial[i]); el.classList.add("spun"); } y0 = e.clientY; moved = true; } });
+    const end = () => { if (y0 == null) return; y0 = null; if (moved) { moved = false; el.addEventListener("click", (e) => e.stopImmediatePropagation(), { once:true, capture:true }); renderSafe(); } };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("wheel", (e) => { if (over || c.fixed[i]) return; e.preventDefault(); if (spin(c, i, e.deltaY < 0 ? 1 : -1)) renderSafe(); }, { passive:false });
+    return el;
+  }
+  // keypad: tap a digit to put it in, hold it (or use the pencil) to cross it out on the scratchpad
+  function keyEl(c, d, over){
+    const inCode = c.dial.includes(d), cls = "bz-skey" + (c.crossed.has(d) ? " x" : "") + (inCode ? " in" : "");
+    const el = btn(String(d), cls, () => { if (held) { held = false; return; } enterDigit(c, d); },
+      { "aria-label":`${d}${c.crossed.has(d) ? ", crossed out" : ""}${inCode ? ", in your code" : ""}`, disabled:over || (inCode && !c.pencil), "data-fk":"k" + d });
+    let timer = null, held = false;
+    el.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; toggleCross(c, d); }, 450); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, () => clearTimeout(timer)));
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    return el;
+  }
+  function safeDoor(c){
+    const len = c.len, over = c.won || c.lost, own = c.owner;
+    const plate = h("div", { class:"bz-plate" }, h("span", { "aria-hidden":"true" }, c.mode === "vault" ? "🏦" : "🔐"), h("b", {}, c.mode === "vault" ? "Master Vault" : `${own.name}'s safe`),
+      h("small", {}, c.mode === "daily" ? `#${c.no}` : `${len} digits`));
+    let notes;
+    if (c.lock.clues.length) notes = h("ul", { class:"bz-notes bz-notesfit" + (c.lock.clues.length > 4 ? " many" : ""), "aria-label":"Notes on the door" }, c.lock.clues.map(([g, A, B]) =>
+      h("li", { class:"bz-note", "aria-label":`${g.split("").join(" ")}: ${clueText(A, B, len)}` }, h("b", { "aria-hidden":"true" }, g), pegs(A, B, len))));
+    else notes = h("p", { class:"bz-nonotes" }, c.mode === "vault" ? `No notes. ${c.fixed.filter(Boolean).length ? "Digits you found are locked in. " : ""}● right place · ○ wrong place` : "No notes. Every try is a clue: ● right place · ○ wrong place.");
+    const slots = h("div", { class:"bz-cslots" + (len === 4 ? " four" : ""), role:"group", "aria-label":"Your code. Tap a slot, then a digit, or swipe a slot up or down." },
+      Array.from({ length:len }, (_, i) => slotEl(c, i, over)));
     const cols = c.max > 7 ? Math.ceil(c.max / 2) : c.max;
-    return [lockPicker(c), hudRow,
-      h("div", { class:"bz-safe" + (len === 4 ? " four" : "") },
-        c.lock.clues.length ? h("ul", { class:"bz-notes", "aria-label":"Clues" }, c.lock.clues.map(([g, A, B]) =>
-          h("li", { class:"bz-note", "aria-label":`${g.split("").join(" ")}: ${clueText(A, B, len)}` }, h("b", { "aria-hidden":"true" }, g), h("span", { "aria-hidden":"true" }, pegs(A, B, len), h("small", {}, shortClue(A, B)))))) 
-          : h("p", { class:"bz-nonotes" }, "No notes on this door. Every try below is a clue: ● right digit, right place · ○ right digit, wrong place."),
-        h("div", { class:"bz-dials" }, h("div", { class:"bz-tumblers" }, Array.from({ length:len }, (_, i) => dial(i))),
-          h("span", { class:"bz-handle", "aria-hidden":"true", html:`<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" style="fill:none;stroke:var(--n-dim);stroke-width:6"/><path d="M42 8v68M8 42h68M18 18l48 48M66 18L18 66" style="stroke:var(--n-dim);stroke-width:5;stroke-linecap:round"/><circle cx="42" cy="42" r="12" style="fill:var(--n-accent)"/><circle cx="42" cy="42" r="4" style="fill:var(--n-accent-ink)"/></svg>` })),
-        h("div", { class:"bz-pad", role:"group", "aria-label":"Scratchpad: cross out digits you have ruled out" }, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
-          btn(String(d), c.crossed.has(d) ? "x" : "", () => { if (c.crossed.has(d)) c.crossed.delete(d); else c.crossed.add(d); sfx("click"); saveSafe(c); renderHands(); },
-            { "aria-pressed":String(c.crossed.has(d)), "aria-label":`${d}${c.crossed.has(d) ? ", crossed out" : ""}`, "data-fk":"p" + d }))),
-        h("ol", { class:"bz-tries", style:`grid-template-columns:repeat(${cols}, 1fr)`, "aria-label":"Your tries" }, Array.from({ length:c.max }, (_, i) => { const t = c.tries[i];
-          return h("li", { class:"bz-try" + (t ? " used" : ""), "aria-label": t ? `Try ${i + 1}: ${t[0]}, ${clueText(t[1], t[2], len)}` : `Try ${i + 1}: not used` }, t ? [h("span", { "aria-hidden":"true" }, t[0]), pegs(t[1], t[2], len)] : null); }))),
-      c.lost ? null : h("div", { class:"bz-ctl" },
-        sbtn("Hint", "hintb", () => { const free = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => !c.lock.code.includes(String(d)) && !c.crossed.has(d));
-          if (!free.length) { c.say = "Every wrong digit is crossed out. The rest is on you."; return renderHands(); }
-          c.hinted = true; c.crossed.add(free[0]); c.say = `Fine. ${free[0]} isn't in the code, so I crossed it out. A hint caps this one at 2 stars.`; saveSafe(c); renderHands(); }, { "data-fk":"hint" }),
-        sbtn("Clear", "", () => { c.crossed.clear(); saveSafe(c); renderHands(); }, { disabled:!c.crossed.size, "data-fk":"clear" }),
-        sbtn("Try code", "go", tryIt, { "data-fk":"try" })),
-    ].flat();
+    const tries = h("ol", { class:"bz-tries bz-triesfit", style:`grid-template-columns:repeat(${cols}, 1fr)`, "aria-label":"Your tries" }, Array.from({ length:c.max }, (_, i) => { const t = c.tries[i];
+      return h("li", { class:"bz-try" + (t ? " used" : "") + (i === c.fresh ? " fresh" : ""), "aria-label": t ? `Try ${i + 1}: ${t[0]}, ${clueText(t[1], t[2], len)}` : `Try ${i + 1}: not used` }, t ? [h("span", { "aria-hidden":"true" }, t[0]), pegs(t[1], t[2], len)] : null); }));
+    c.fresh = -1;
+    return h("div", { class:"bz-safe bz-safefit" + (len === 4 ? " four" : "") + (c.opening ? " opening" : ""), "data-dad":c.mode === "vault" ? "vault" : own.id }, plate, notes, slots, tries);
+  }
+  function safeKeypad(c){
+    const over = c.won || c.lost;
+    return h("div", { class:"bz-skeys", role:"group", "aria-label":"Keypad. Hold a digit to cross it out." },
+      [1, 2, 3, 4, 5].map(d => keyEl(c, d, over)),
+      btn("✎", "bz-skey fn" + (c.pencil ? " on" : ""), () => { c.pencil = !c.pencil; c.say = c.pencil ? "Pencil on: tap digits to cross them out. Tap ✎ again to type." : "Pencil off. Tap digits to type them."; sfx("tap"); renderSafe(); },
+        { "aria-pressed":String(c.pencil), "aria-label":"Pencil: cross digits out instead of typing them", disabled:over, "data-fk":"pen" }),
+      [6, 7, 8, 9, 0].map(d => keyEl(c, d, over)),
+      btn("⌫", "bz-skey fn", () => backspace(c), { "aria-label":"Delete a digit", disabled:over || !c.dial.some((v, i) => v != null && !c.fixed[i]), "data-fk":"del" }));
+  }
+  function safeControls(c){
+    const full = c.dial.every(v => v != null);
+    return h("div", { class:"bz-ctl bz-ctlfit" },
+      sbtn(c.hintLv >= 3 ? "No hints left" : c.hintLv ? `Hint ${c.hintLv + 1} of 3` : "Hint", "hintb", () => useHint(c), { disabled:c.hintLv >= 3 || c.mode === "vault", "data-fk":"hint" }),
+      sbtn(c.assist ? "🛟 Catcher on" : "🛟 Catcher", c.assist ? "on" : "", () => { c.assist = !c.assist; if (c.assist) c.assisted = true;
+        c.say = c.assist ? "Mistake catcher on: I'll stop any try that breaks a clue. No stars for this safe, though." : "Mistake catcher off. This safe still won't give stars, since it was on."; sfx("tap"); saveSafe(c); renderSafe(); },
+        { "aria-pressed":String(c.assist), "aria-label":"Mistake catcher: stops tries that break a clue. No stars.", "data-fk":"assist" }),
+      sbtn("Try code", "go" + (full ? " ready" : ""), () => tryCode(c), { "data-fk":"try" }));
+  }
+  function replayPanel(c){
+    const steps = c.replay.steps, i = c.replay.i, st = steps[i];
+    return h("div", { class:"bz-replay", role:"region", "aria-label":"How the safe could have been cracked" },
+      h("p", { class:"bz-rstep" }, `Step ${i + 1} of ${steps.length}`),
+      h("b", {}, st.head), h("p", {}, st.text),
+      h("div", { class:"bz-ctl bz-ctlfit" },
+        sbtn("← Back", "", () => { c.replay.i--; renderSafe(); }, { disabled:i === 0, "data-fk":"rb" }),
+        sbtn("Close", "", () => { c.replay = null; renderSafe(); }, { "data-fk":"rc" }),
+        sbtn(i + 1 < steps.length ? "Next →" : "Done", "go ready bz-focus", () => { if (i + 1 < steps.length) c.replay.i++; else c.replay = null; renderSafe(); }, { "data-fk":"rn" })));
+  }
+  function vaultPanel(c){
+    const L = LOOT[c.owner.id], vc = c.vaultClue;
+    if (c.mode === "vault") return h("div", { class:"bz-vault bz-vaultfit" },
+      h("div", { class:"bz-loot", html:lootSVG("grandpa", "The Master Vault") }), h("b", {}, "The Master Vault is open"),
+      h("p", {}, `The code was ${c.lock.code}. Grandpa sets a new one on Monday.`));
+    return h("div", { class:"bz-vault bz-vaultfit" },
+      h("div", { class:"bz-loot", html:lootSVG(c.owner.id, L.name) }),
+      h("b", {}, L.name), h("p", {}, `The code was ${c.lock.code}.` + (c.newLoot ? " New on your loot shelf!" : "")),
+      lootShelf(c),
+      vc ? h("p", { class:"bz-vclue" }, `🏦 Master Vault digit found: ${vc.digit} goes in slot ${vc.pos + 1} (${vc.n} of 3 this week).` ) : null);
+  }
+  function renderSafe(){
+    const c = ctx, over = c.won || c.lost;
+    const fk = root.contains(document.activeElement) ? document.activeElement.getAttribute("data-fk") : null;
+    const label = c.mode === "escape" ? D.escape.rooms[c.room].name : c.mode === "daily" ? `Dad's Safe #${c.no}` : c.mode === "vault" ? "Master Vault" : "Crack Dad's Safe";
+    const home = c.from === "menu" ? handsMenu : () => hub();
+    const back = c.mode === "hands" ? { label:"Hands-on", fn:handsMenu } : c.mode === "daily" || c.mode === "vault" ? { label:c.from === "menu" ? "Hands-on" : "Menu", fn:home } : backFor();
+    const top = h("div", { class:"bz-topfit" }, btn("← " + (back.label || "Menu"), "ghost bz-back", back.fn), h("span", { class:"bz-label" }, label),
+      btn("✕", "ghost bz-x", () => document.getElementById("brainClose")?.click(), { "aria-label":"Close brain teasers" }));
+    const sceneKids = [];
+    if (c.won && !c.opening) sceneKids.push(safeHud(c), vaultPanel(c));
+    else if (c.replay) sceneKids.push(safeHud(c), replayPanel(c));
+    else sceneKids.push(lockPicker(c), safeHud(c), safeDoor(c), over ? null : safeKeypad(c), over ? null : safeControls(c));
+    const curLook = handsLook(S());
+    const scene = h("div", { class:"bz-scene bz-s-lock", ...(curLook !== "classic" ? { "data-handslook":curLook } : {}) }, sceneKids);
+    const row = h("div", { class:"bz-row bz-rowfit" });
+    const replayBtn = () => c.lost && !c.replay ? btn("Show me how", "ghost", () => { c.replay = { steps:replaySteps(c), i:0 }; renderSafe(); }) : null;
+    if (c.mode === "daily") { if (over) row.append(...[btn("Share result", "primary bz-focus", () => shareSafe(c)), replayBtn(), btn("Menu", "ghost", home)].filter(Boolean)); }
+    else if (c.mode === "vault") { if (over) row.append(...[replayBtn(), btn("Menu", "ghost bz-focus", home)].filter(Boolean)); }
+    else if (c.won && !c.opening) {
+      row.append(c.mode === "escape" ? btn("Back to the room →", "primary bz-focus", () => escapeStepDone())
+        : c.mode === "run" ? btn(runNextLabel(), "primary bz-focus", runAdvance)
+        : btn("Play another", "primary bz-focus", () => startHands("lock", { mode:"hands" })));
+      if (c.mode === "hands") row.append(btn("🏦 Vault", "ghost", () => startHands("lock", { mode:"vault", from:"menu" })), btn("Menu", "ghost", () => hub()));
+    } else if (c.lost) row.append(...[btn("New safe", "primary bz-focus", () => startHands("lock", { mode:c.mode, room:c.room, step:c.step })), replayBtn()].filter(Boolean));
+    if (c.won && c.mode === "hands" && row.firstChild) row.firstChild.addEventListener("click", () => ping(c.stars < 3 ? "hands_retry" : "hands_again"));
+    paint(h("div", { class:"bz-fit" }, top, c.mode === "run" ? runBar() : null, bubble(c.say, c.owner.id), scene,
+      row.childNodes.length ? row : null, c.mode === "daily" && over ? safeFoot() : null));
+    if (fk) { const el = root.querySelector(`[data-fk="${fk}"]`); if (el && !el.disabled) el.focus(); }
+  }
+  // typing works too: digits, Backspace, Enter, arrows to move between slots or spin one
+  function safeKeys(e){
+    const c = ctx;
+    if (view !== "hands" || !c || c.kind !== "lock" || c.won || c.lost || c.replay || e.target?.tagName === "INPUT") return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); enterDigit(c, +e.key); }
+    else if (e.key === "Backspace") { e.preventDefault(); backspace(c); }
+    else if (e.key === "Enter" && !e.target?.closest?.("button")) { e.preventDefault(); tryCode(c); }
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && e.target?.classList?.contains("bz-cslot")) {
+      e.preventDefault(); let i = c.cur; do { i += e.key === "ArrowLeft" ? -1 : 1; } while (i >= 0 && i < c.len && c.fixed[i]);
+      if (i >= 0 && i < c.len) { c.cur = i; renderSafe(); root.querySelector(`[data-fk="s${i}"]`)?.focus(); } }
+    else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target?.classList?.contains("bz-cslot")) {
+      e.preventDefault(); const i = +e.target.getAttribute("data-fk").slice(1); if (spin(c, i, e.key === "ArrowUp" ? 1 : -1)) renderSafe(); }
   }
 
   // ---------- Crossings (River Run): a pack of four crossing puzzles that share one engine ----------
@@ -1633,16 +1983,106 @@
   .bz-vs{font-weight:800}
   .bz-toggles{justify-content:center} .bz-toggles .ghost{font-size:.85rem; padding:6px 12px}
   @media (max-width:380px){.bz-dchip b{font-size:.66rem} .bz-rival i{display:none}}
-  @media (prefers-reduced-motion:reduce){.bz-stat.hot b,.bz-rival.lost .bz-av{animation:none}}`;
+  @media (prefers-reduced-motion:reduce){.bz-stat.hot b,.bz-rival.lost .bz-av{animation:none}}
+  /* ---------- Crack Dad's Safe, one screen (v1.85): no scrolling on a phone ---------- */
+  #brainDlg:has(.bz-fit){padding:8px}
+  #brainDlg .card:has(.bz-fit){padding:10px 12px 12px; gap:0; overflow:hidden}
+  #brainDlg .card:has(.bz-fit) > .lang-top{display:none}
+  .bz-fit{display:flex; flex-direction:column; gap:8px}
+  .bz-topfit{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px}
+  .bz-topfit .bz-back{min-height:40px; padding:4px 12px}
+  .bz-topfit .bz-label{font-size:1.02rem}
+  .bz-x{min-width:40px; min-height:40px; padding:0; border-radius:999px; font-size:1rem; font-weight:900}
+  .bz-fit .bz-dad{margin:0; align-items:center}
+  .bz-fit .bz-av svg{width:44px; height:44px}
+  .bz-fit .bz-say{padding:7px 10px; font-size:.9rem; line-height:1.3; min-height:2.6em; display:flex; align-items:center}
+  .bz-fit .bz-scene{padding:10px; gap:8px; align-items:stretch}
+  .bz-lvlfit{grid-template-columns:1fr 1fr .8fr .8fr; gap:6px}
+  .bz-lvlfit .bz-lvl{min-height:34px; flex-direction:row; gap:4px; font-size:.8rem; color:var(--n-ink)}
+  .bz-lvlfit .bz-lvl b{font-size:.88rem}
+  .bz-hudfit{gap:6px} .bz-hudfit .bz-stat{min-height:44px; padding:2px 4px} .bz-hudfit .bz-stat b{font-size:1.02rem} .bz-hudfit .bz-star svg{width:18px; height:18px}
+  .bz-hudfit .bz-stat.beat{border-color:var(--n-accent)} .bz-hudfit .bz-stat.lost b{color:var(--n-muted)}
+  .bz-safefit{padding:8px 10px 10px 16px; gap:8px; border-radius:16px; transform-origin:left center}
+  .bz-safefit::before{top:40px; height:30px} .bz-safefit::after{bottom:40px; height:30px}
+  .bz-safefit.opening{animation:bzdoor .85s cubic-bezier(.5,0,.3,1) forwards}
+  @keyframes bzdoor{to{transform:perspective(900px) rotateY(-78deg); opacity:.3}}
+  .bz-fit .bz-scene{overflow:hidden}
+  .bz-plate{display:flex; align-items:center; gap:6px; padding:3px 10px; border-radius:8px; background:var(--n-off); border:1px solid var(--n-line); font-size:.82rem}
+  .bz-plate b{flex:1; font-weight:900; letter-spacing:.06em; text-transform:uppercase; font-size:.74rem; color:var(--n-accent)}
+  .bz-plate small{color:var(--n-muted); font-weight:800}
+  /* every dad's door is a little different */
+  .bz-safe[data-dad="modern"] .bz-plate{background:linear-gradient(90deg, var(--n-off), var(--n-card))}
+  .bz-safe[data-dad="eighties"] .bz-plate{background:repeating-linear-gradient(0deg, var(--n-off) 0 3px, var(--n-card) 3px 5px)}
+  .bz-safe[data-dad="eighties"]{border-style:solid; box-shadow:inset 0 3px 0 var(--n-lit), inset 0 6px 0 var(--n-accent)}
+  .bz-safe[data-dad="skater"] .bz-plate{background:repeating-conic-gradient(var(--n-off) 0 25%, var(--n-card) 0 50%) 0 0/10px 10px}
+  .bz-safe[data-dad="gamer"]{box-shadow:0 0 0 1px var(--n-accent), 0 0 14px color-mix(in srgb, var(--n-accent) 45%, transparent)}
+  .bz-safe[data-dad="coach"] .bz-plate{background:repeating-linear-gradient(90deg, var(--n-off) 0 14px, var(--n-card) 14px 16px)}
+  .bz-safe[data-dad="bookworm"]{border-style:double; border-width:5px}
+  .bz-safe[data-dad="labdad"] .bz-plate{background:repeating-linear-gradient(135deg, var(--n-off) 0 7px, color-mix(in srgb, var(--n-accent) 30%, var(--n-off)) 7px 14px)}
+  .bz-safe[data-dad="professor"] .bz-plate{background:linear-gradient(var(--n-line) 1px, transparent 1px) 0 0/8px 8px, linear-gradient(90deg, var(--n-line) 1px, var(--n-off) 1px) 0 0/8px 8px}
+  .bz-safe[data-dad="grandpa"],.bz-safe[data-dad="vault"]{border-style:double; border-width:5px; border-color:var(--n-accent); background:radial-gradient(circle at 8px 8px, var(--n-dim) 2px, transparent 2.5px) 0 0/100% 100% no-repeat, var(--n-card)}
+  .bz-safe[data-dad="vault"] .bz-plate{border-color:var(--n-accent)}
+  .bz-notesfit{grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:6px}
+  .bz-notesfit.many{grid-template-columns:repeat(3, minmax(0, 1fr)) !important}
+  .bz-notesfit .bz-note{min-height:34px; padding:4px 8px; gap:8px; justify-content:space-between}
+  .bz-notesfit .bz-note b{font-size:1rem}
+  .bz-notesfit.many .bz-note{padding:3px 4px; gap:2px; flex-direction:column; justify-content:center} .bz-notesfit.many .bz-note b{font-size:.92rem; letter-spacing:.04em; line-height:1.1}
+  .bz-notesfit.many .bz-note > .bz-pegs{height:10px} .bz-notesfit.many .bz-peg{width:9px; height:9px} .bz-notesfit.many .bz-peg.ring{border-width:2px} .bz-notesfit.many .bz-peg.dash{width:8px; height:3px}
+  .bz-safefit .bz-nonotes{padding:6px 10px; font-size:.78rem}
+  .bz-cslots{display:flex; justify-content:center; gap:8px}
+  .bz-scene .bz-cslot{width:56px; height:56px; padding:0; box-sizing:border-box; border:3px solid var(--n-frame); border-radius:12px; background:var(--n-off); color:var(--n-lit);
+    font:inherit; font-weight:900; font-size:2rem; line-height:1; display:grid; place-items:center; cursor:ns-resize; touch-action:none; user-select:none; -webkit-user-select:none; position:relative}
+  .bz-cslot.cur{border-color:var(--n-accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--n-accent) 35%, transparent)}
+  .bz-cslot.cur:empty::after{content:""; width:3px; height:26px; border-radius:2px; background:var(--n-accent); animation:bzblink 1s steps(1) infinite}
+  .bz-cslot.fixed{border-style:dashed; cursor:default} .bz-cslot.fixed::before{content:"🔒"; position:absolute; top:-9px; right:-9px; font-size:.75rem}
+  .bz-cslot.spun{animation:bzspin .12s}
+  .bz-scene .bz-cslots.four .bz-cslot{width:50px; height:52px; font-size:1.75rem}
+  @keyframes bzblink{50%{opacity:0}}
+  @keyframes bzspin{from{transform:translateY(-4px)}}
+  .bz-triesfit{gap:4px} .bz-triesfit .bz-try{height:38px; gap:3px; font-size:.76rem}
+  .bz-try.fresh .bz-peg{animation:bzpeg .3s backwards; animation-delay:calc(.12s + var(--i) * .14s)}
+  @keyframes bzpeg{from{transform:scale(0); opacity:0}}
+  .bz-skeys{display:grid; grid-template-columns:repeat(6, 1fr); gap:6px}
+  .bz-notesfit .bz-note > .bz-pegs{flex-direction:row; gap:4px}
+  .bz-scene .bz-skey{position:relative; height:42px; padding:0; border:1px solid var(--n-line); border-radius:12px; background:var(--n-card); color:var(--n-ink); font:inherit; font-weight:900; font-size:1.1rem; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+  .bz-skey:active{transform:translateY(1px)}
+  .bz-skey.fn{background:transparent; color:var(--n-muted)} .bz-skey.fn.on{border-color:var(--n-accent); color:var(--n-accent); box-shadow:inset 0 0 0 1px var(--n-accent)}
+  .bz-skey.x{opacity:.5} .bz-skey.x::after{content:""; position:absolute; left:10px; right:10px; top:50%; height:3px; margin-top:-1.5px; border-radius:2px; background:currentColor; transform:rotate(-24deg)}
+  .bz-skey.in{opacity:.3}
+  .bz-skey:disabled{cursor:default}
+  .bz-ctlfit{grid-template-columns:1fr 1fr 1.25fr; gap:6px} .bz-ctlfit .bz-sbtn{min-height:44px; font-size:.86rem}
+  .bz-scene .bz-sbtn.on{border-color:var(--n-accent); color:var(--n-accent)}
+  .bz-scene .bz-sbtn.go:not(.ready){opacity:.6}
+  .bz-scene .bz-sbtn:disabled{opacity:.4; cursor:default}
+  .bz-vaultfit{padding:12px; gap:6px} .bz-vaultfit .bz-loot svg{width:84px}
+  .bz-vaultfit .bz-shelf{width:100%; margin-top:4px}
+  .bz-vclue{margin:2px 0 0 !important; padding:6px 10px; border-radius:10px; background:var(--n-card); border:1px solid var(--n-accent); font-weight:800}
+  .bz-replay{padding:12px; border-radius:16px; background:var(--n-card); border:1px solid var(--n-line); display:flex; flex-direction:column; gap:6px; min-height:220px}
+  .bz-replay > b{font-size:1.05rem; color:var(--n-accent)} .bz-replay > p{margin:0; line-height:1.4; color:var(--n-ink)} .bz-replay .bz-ctl{margin-top:auto}
+  .bz-rstep{font-size:.75rem; font-weight:800; color:var(--n-muted); letter-spacing:.06em; text-transform:uppercase}
+  .bz-rowfit{margin:0} .bz-rowfit > button{flex:1; min-height:44px}
+  .bz-fit .bz-foot{margin:0; font-size:.78rem}
+  /* shorter phones: tighten everything a notch */
+  @media (max-height:760px){
+    .bz-fit{gap:6px} .bz-fit .bz-av svg{width:38px; height:38px} .bz-fit .bz-say{font-size:.84rem; padding:6px 9px}
+    .bz-fit .bz-scene{padding:8px; gap:6px} .bz-hudfit .bz-stat{min-height:38px} .bz-hudfit .bz-stat small{font-size:.62rem}
+    .bz-lvlfit .bz-lvl{min-height:30px} .bz-safefit{gap:6px; padding-top:6px; padding-bottom:8px}
+    .bz-notesfit .bz-note{min-height:30px} .bz-scene .bz-cslot{height:48px; width:50px; font-size:1.7rem} .bz-scene .bz-cslots.four .bz-cslot{height:46px; width:46px}
+    .bz-triesfit .bz-try{height:34px} .bz-scene .bz-skey{height:38px} .bz-ctlfit .bz-sbtn{min-height:40px} .bz-topfit .bz-back,.bz-x{min-height:36px}
+  }
+  @media (max-height:660px){ .bz-fit{gap:5px} .bz-fit .bz-say{font-size:.8rem; min-height:0; padding:5px 9px} .bz-lvlfit .bz-lvl{min-height:28px} .bz-fit .bz-dad .bz-av{display:none} .bz-plate{display:none} .bz-notesfit.many .bz-note{min-height:0} .bz-scene .bz-skey{height:36px} }
+  @media (prefers-reduced-motion:reduce){.bz-safefit.opening{animation:none} .bz-try.fresh .bz-peg,.bz-cslot.spun,.bz-cslot.cur:empty::after{animation:none}}
+`;
   function addCSS(){ if (document.getElementById("bz-css")) return; const st = document.createElement("style"); st.id = "bz-css"; st.textContent = css; document.head.append(st); }
 
   window.BrainGame = {
-    open(el, br){ bridge = br || null; root = el; addCSS(); hub(); },
+    open(el, br){ bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub(); },
     // deep links from the Play hub: run, safe, daily, hands, lights, lock, river, tiles, blitz, escape
     go(what){
       if (!root) return;
       if (what === "run") startRun(true);
       else if (what === "safe") startHands("lock", { mode:"daily" });
+      else if (what === "vault") startHands("lock", { mode:"vault" });
       else if (what === "daily") { const s = S(); if (s.daily === today()) hub("You already cracked today's puzzle. Come back tomorrow for a new one!"); else startPuzzle(dailyPuzzle(), { mode:"daily" }); }
       else if (what === "hands") handsMenu();
       else if (what === "escape") escapeMenu();
@@ -1651,6 +2091,6 @@
     },
     thumb: (k) => THUMBS[k] || "",
     // exposed for the checker script
-    _score: score, _clueText: clueText, _makeLock: makeLock, _codesOf: codesOf, _ctx: () => ctx, _pics: PICS, _loot: LOOT,
+    _score: score, _clueText: clueText, _makeLock: makeLock, _codesOf: codesOf, _rateLock: rateLock, _dailyLock: dailyLock, _dailySpec: dailySpec, _replaySteps: replaySteps, _vaultCode: vaultCode, _startHands: (k, c) => startHands(k, c), _ctx: () => ctx, _pics: PICS, _loot: LOOT,
   };
 })();
