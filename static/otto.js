@@ -10,6 +10,8 @@
   const $ = (id) => document.getElementById(id);
   const getPref = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const setPref = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch {} };
+  // hero Otto (otto-hero.js) reacts to the hunt; RoboSfx already scores these moments, so he stays quiet
+  const hero = (state) => { try { window.OttoHero?.set(state, { quiet:true }); } catch {} };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   // On otto.robodad.app, RoboDad is another site; on robodad.app/otto it's the same one.
   const RD = /^otto\./.test(location.hostname) ? "https://robodad.app" : "";
@@ -92,6 +94,7 @@
   function openOtto(){ renderOtto(); $("ottoDlg").hidden = false; $("ottoCode").focus(); }
   function closeOtto(){ $("ottoDlg").hidden = true; }
   function ottoUnlock(rung){
+    hero("correct");
     const first = rung > ottoProgress();
     if (first) setPref(OTTO_KEY, String(rung));
     ottoUI();
@@ -280,7 +283,7 @@
     $("huntHint").hidden = true; $("huntMsg").hidden = true; $("huntInput").value = "";
     $("huntHintBtn").hidden = false; $("huntHintBtn").textContent = "Need a hint?";
     $("huntDlg").hidden = false; $("huntInput").focus({ preventScroll:true });
-    window.RoboSfx?.play("huntOpen");
+    window.RoboSfx?.play("huntOpen"); hero("listening");
   }
   $("huntPuzzle").addEventListener("click", (e) => {           // Dad's letter decoder (Chapter 1): tap a number to flip it to its letter
     const b = e.target.closest(".hunt-dec button"); if (!b) return;
@@ -288,6 +291,7 @@
     b.textContent = on ? String.fromCharCode(64 + n) : String(n);
   });
   function huntUnlock(n, solver){
+    hero("correct");
     const prev = huntProgress();
     if (n > prev) setPref(HUNT_KEY, String(n));
     if (n <= 5) { window.RoboSfx?.play("huntSolve", { ch: n - 1 }); huntUI(); huntOpen(n, n > 1 ? HUNT.chapters[n - 1].solved : ""); return; }
@@ -302,15 +306,15 @@
       CART_ART, '<a class="primary" href="/quest">Play DAD QUEST</a>');
   }
   async function huntSubmit(code){
-    $("huntGo").disabled = true;
+    $("huntGo").disabled = true; hero("thinking");
     try {
       const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code, family: getPref("robodad.family") || "", hunt: huntProgress() }) });
       const j = await r.json().catch(() => ({}));
       const msg = (t) => { $("huntMsg").textContent = t; $("huntMsg").hidden = false; };
       if (j.kind === "hunt" && j.chapter > huntCh) return huntUnlock(j.chapter, j.solver);
-      if (j.kind === "hunt_wait") return msg(huntWaitText(j.opens));
-      if (j.kind === "hunt") return msg("That's an earlier piece. You've already got that one!");
-      window.RoboSfx?.play("huntWrong");
+      if (j.kind === "hunt_wait") { hero("idle"); return msg(huntWaitText(j.opens)); }
+      if (j.kind === "hunt") return hero("idle"), msg("That's an earlier piece. You've already got that one!");
+      window.RoboSfx?.play("huntWrong"); hero("wrong");
       msg(r.status === 429 ? (j.error || "Too many guesses. Take a short break.") : "Not quite. Check your working, or tap Need a hint?");
     } catch { $("huntMsg").textContent = "Couldn't reach RoboDad. Check your connection."; $("huntMsg").hidden = false; }
     finally { $("huntGo").disabled = false; }
@@ -319,11 +323,16 @@
   $("huntHintBtn").addEventListener("click", () => {
     const hints = HUNT.chapters[huntCh]?.hints || []; if (!hints.length) return;
     $("huntHint").textContent = hints[Math.min(huntHintN, hints.length - 1)]; $("huntHint").hidden = false;
-    window.RoboSfx?.play("hint"); window.RDClips?.play("trick"); huntHintN++; $("huntHintBtn").textContent = huntHintN < hints.length ? "Another hint?" : "That's all the hints";
+    window.RoboSfx?.play("hint"); hero("clue"); window.RDClips?.play("trick"); huntHintN++; $("huntHintBtn").textContent = huntHintN < hints.length ? "Another hint?" : "That's all the hints";
     if (huntHintN >= hints.length) $("huntHintBtn").hidden = true;
   });
   $("huntPause").addEventListener("click", () => { setPref("robodad.hunt.paused", getPref("robodad.hunt.paused") ? "" : "1"); huntUI(); });
-  const closeHunt = () => { $("huntDlg").hidden = true; };
+  const closeHunt = () => {
+    $("huntDlg").hidden = true;
+    // back on the home screen, Otto picks up where you left off
+    const p = huntProgress(), done = !!getPref("robodad.hunt.done");
+    try { window.OttoHero?.say(done ? "You found Dad's cartridge. I'm still a little emotional about it." : p ? `Chapter ${Math.min(p, 5)}'s waiting. I'll keep it warm.` : "Whenever you're ready, Player Two."); } catch {}
+  };
   $("huntClose").addEventListener("click", closeHunt);
   $("huntDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeHunt(); });
   $("huntGoBtn").addEventListener("click", () => {
@@ -382,17 +391,17 @@
     e.preventDefault();
     const p = NB[nbCur], v = norm($("nbInput").value); if (!p || !v) return;
     const ok = [p.answer, ...(p.accept || [])].map(norm).includes(v);
-    if (!ok) { window.RoboSfx?.play("huntWrong"); $("nbMsg").textContent = "Not quite. Try reading it backwards."; $("nbMsg").hidden = false; return; }
+    if (!ok) { window.RoboSfx?.play("huntWrong"); hero("wrong"); $("nbMsg").textContent = "Not quite. Try reading it backwards."; $("nbMsg").hidden = false; return; }
     const done = nbDone(); if (!done.includes(p.id)) done.push(p.id);
     setPref(NB_KEY, JSON.stringify(done));
     if (done.length >= 10) setPref("robodad.otto.goal.nb", "1");
-    window.RoboSfx?.play("huntSolve", { ch: 0 });
+    window.RoboSfx?.play("huntSolve", { ch: 0 }); hero("correct");
     nbShow(nbCur);
   });
   $("nbHintBtn").addEventListener("click", () => {
     const hints = NB[nbCur]?.hints || []; if (!hints.length) return;
     $("nbHint").textContent = hints[Math.min(nbHintN, hints.length - 1)]; $("nbHint").hidden = false; nbHintN++;
-    window.RoboSfx?.play("hint");
+    window.RoboSfx?.play("hint"); hero("clue");
     if (nbHintN >= hints.length) $("nbHintBtn").hidden = true; else $("nbHintBtn").textContent = "Another hint?";
   });
   $("nbClose").addEventListener("click", closeNb);
