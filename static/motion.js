@@ -1,0 +1,763 @@
+/* RoboDad motion games: the text-heavy games, rebuilt so your hands are busy.
+ *
+ *   Sort It!        sentences fall; swipe each into the Simile, Metaphor or Analogy bin before it lands
+ *   Analogy Lanes   drive into the lane that finishes the analogy
+ *   Time Warp       steer the time pod through the portal with the right verb
+ *   Tense Dash      fly the paper plane through the reply that means it
+ *   Word Blaster    blast the word that matches the meaning (the Vocab Duel ladder)
+ *   Maths Meteors   blast the right answer before it hits the ground
+ *   Phrase Meteors  blast the French, Spanish, Hindi, Marathi or Bengali for the English
+ *
+ * Every question comes from the same hand-checked content as the text games (grammar.js, vocab.js,
+ * maths.js, lessons.js), so the learning is identical: only the way you answer changes.
+ * Three mechanics drive seven games: rain (sort into bins), lanes (steer) and blast (tap to shoot).
+ * Get one wrong and the game stops to show the right answer and why, so a mistake still teaches.
+ * /motion?g=sort|lanes|warp|dash|words|maths|phrase opens a game; /motion alone shows the menu.
+ */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const reduced = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+  const sfx = (n, o) => { try { window.RoboSfx && window.RoboSfx.play(n, o); } catch {} };
+  const buzz = (p) => { try { if (navigator.vibrate && !reduced) navigator.vibrate(p); } catch {} };
+  const FONT = '"Nunito", ui-rounded, system-ui, sans-serif';
+  const STORE = "robodad.motion";
+  const store = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch { return {}; } };
+  const saveStore = (d) => { try { localStorage.setItem(STORE, JSON.stringify(d)); } catch {} };
+
+  // ======================= content: decks built from the existing, hand-checked data =======================
+  const KIND = { s: 0, m: 1, a: 2 };
+  const BINS = [
+    { name: "Simile", glyph: "≈", hint: "like / as", col: "#3E8ED0" },
+    { name: "Metaphor", glyph: "=", hint: "says it IS", col: "#B8336A" },
+    { name: "Analogy", glyph: "⚙", hint: "explains how", col: "#2E8B57" },
+  ];
+  // one question: { k: kicker, q: main line, c: context line, opts: [..], sub: [..] (small second line per option), ok: index, why, say: {text, lang} }
+  const mk = (base, right, wrong, sub) => { const all = shuffle([right, ...wrong]); return Object.assign(base, { opts: all, ok: all.indexOf(right), sub: sub ? all.map(sub) : null }); };
+
+  function deckSort() {
+    const G = window.GRAMMAR; if (!G) return [];
+    return shuffle(G.SPOT).map(([t, k, why]) => ({ k: "Sort the falling sentence", q: "Simile, metaphor or analogy?", read: t, opts: BINS.map((b) => b.name), ok: KIND[k], why, card: t }));
+  }
+  function deckLanes() {
+    const G = window.GRAMMAR; if (!G) return [];
+    return shuffle(G.FINISH).map(([t, ok, no, why]) => mk({ k: "Finish the analogy", q: t,
+      why: `${cap(ok)}. The link: ${why.charAt(0).toLowerCase() + why.slice(1)}` }, ok, shuffle(no).slice(0, 2)));
+  }
+  function deckWarp() {
+    const G = window.GRAMMAR; if (!G) return [];
+    let out = [];
+    for (let tries = 0; out.length < 14 && tries < 6; tries++) out = out.concat(G.questions("tm").filter((q) => !q.full));
+    return shuffle(out).map((q) => mk({ k: q.label, q: `${q.cue} ${q.subj} ___ ${q.obj}.`, c: `From: "${q.base}"`, why: q.why, target: q.target },
+      q.ok, shuffle(q.opts.filter((o) => o !== q.ok)).slice(0, 2)));
+  }
+  function deckDash() {
+    const G = window.GRAMMAR; if (!G) return [];
+    return shuffle(G.PAIRS).map((p) => mk({ k: p.sit, q: p.q, why: p.why }, p.s[p.ok], [p.s[1 - p.ok]]));
+  }
+  const TIERS = { easy: [1, 2], medium: [3], hard: [4, 5] };
+  function deckWords(level) {
+    const V = window.VOCAB; if (!V) return [];
+    const tiers = V.DUEL.filter((d) => !d.secret && (TIERS[level] || TIERS.easy).includes(d.tier));
+    const qs = [];
+    tiers.forEach((d) => {
+      d.m.forEach(([w, mean]) => {
+        const others = shuffle(d.m.filter(([x]) => x !== w)).slice(0, 3).map(([x]) => x);
+        qs.push(mk({ k: "Blast the word that means", q: mean, why: `${cap(w)}: ${mean}.` }, w, others));
+      });
+      d.u.forEach((u) => qs.push(mk({ k: `Level up the word "${u.plain}"`, q: u.ctx, why: u.why }, u.ok, u.no)));
+    });
+    return shuffle(qs);
+  }
+  function deckMaths(grade) {
+    const M = window.MATHS; if (!M) return [];
+    const qs = [];
+    M.topics.filter((t) => grade === "all" || (grade === "910" ? t.grade >= 9 : t.grade === +grade)).forEach((t) =>
+      t.quiz.forEach((x) => qs.push(mk({ k: t.title, q: x.q, why: x.why }, x.ok, x.no))));
+    return shuffle(qs);
+  }
+  const LANGS = { fr: "French", es: "Spanish", hi: "Hindi", mr: "Marathi", bn: "Bengali" };
+  function deckPhrase(lang) {
+    const L = (window.LESSONS || {})[lang]; if (!L) return [];
+    const roman = (p) => p.r || p.t, qs = [];
+    L.lessons.forEach((les) => les.p.forEach((p) => {
+      const pool = les.p.filter((x) => x !== p && roman(x) !== roman(p));
+      const others = shuffle(pool).slice(0, 3);
+      const right = roman(p), wrong = others.map(roman);
+      const native = new Map([[right, p.r ? p.t : ""], ...others.map((x) => [roman(x), x.r ? x.t : ""])]);
+      qs.push(mk({ k: `Say it in ${L.name}`, q: p.e, c: les.title, why: `${right}${p.r ? ` (${p.t})` : ""} means "${p.e}".`, say: { text: p.t, lang: L.voice } },
+        right, wrong, p.r ? (o) => native.get(o) || "" : null));
+    }));
+    return shuffle(qs);
+  }
+
+  // ======================= the games =======================
+  const GAMES = {
+    sort: { mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+      how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
+    lanes: { mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+      how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
+    warp: { mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
+      how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
+    dash: { mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
+      how: "Read the message and the question. Two replies fly at you: one tiny tense change, a totally different meaning. Fly through the right one.", classic: "/?go=grammar" },
+    words: { mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
+      how: "Word meteors are falling. Tap the one that matches before it hits the ground. Keys 1 to 4 work too.", classic: "/?go=vocab",
+      pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
+    maths: { mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
+      how: "Work it out, then tap the meteor with the right answer before it lands. Keys 1 to 4 work too.",
+      pick: { key: "maths", label: "Grade", opts: [["all", "All"], ["7", "Gr 7"], ["8", "Gr 8"], ["910", "Gr 9–10"]] } },
+    phrase: { mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
+      how: "Dad says it in English. Blast the meteor that says the same thing in your language. Get it right and you'll hear it out loud.",
+      pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
+  };
+  const ORDER = ["sort", "lanes", "warp", "dash", "words", "maths", "phrase"];
+  const S0 = store();
+  const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced }, S0.opt || {});
+
+  // ======================= stage, canvas and shared effects =======================
+  const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), ov = $("ov");
+  let W = 360, H = 480, DPR = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    DPR = Math.min(2.5, window.devicePixelRatio || 1);
+    W = Math.max(200, r.width); H = Math.max(240, r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fitCache.clear();
+    if (mech && mech.resize) mech.resize();
+  }
+  const parts = [], floats = [];
+  let shake = 0, flash = null, time = 0;
+  function burst(x, y, col, n = 18, sp = 220) {
+    if (reduced) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (0.3 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.5, t: 0, col, r: 2 + Math.random() * 3 }); }
+  }
+  const floatText = (x, y, text, col) => floats.push({ x, y, text, col, t: 0 });
+  function fx(dt) {
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; if (p.t > p.life) parts.splice(i, 1); }
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; f.y -= 40 * dt; if (f.t > 1) floats.splice(i, 1); }
+    shake = Math.max(0, shake - dt * 30);
+    if (flash) { flash.t += dt; if (flash.t > 0.35) flash = null; }
+  }
+  function drawFx() {
+    for (const p of parts) { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const f of floats) { ctx.globalAlpha = 1 - f.t; ctx.font = `900 20px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); }
+    ctx.globalAlpha = 1;
+    if (flash) { ctx.fillStyle = flash.col; ctx.globalAlpha = 0.28 * (1 - flash.t / 0.35); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  }
+
+  // ---------- text that fits a box (cached, since it's measured every frame otherwise) ----------
+  const fitCache = new Map();
+  function wrap(text, maxW) {
+    // French puts a space before ! and ?: keep it glued so a lone "?" never wraps onto its own line
+    const words = String(text).replace(/ ([!?:;»])/g, "\u00A0$1").replace(/(«) /g, "$1\u00A0").split(/ +/), lines = []; let cur = "";
+    for (const w of words) { const t = cur ? cur + " " + w : w; if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; } }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function fit(text, maxW, maxH, big, small, weight = 900) {
+    const key = `${text}|${Math.round(maxW)}|${Math.round(maxH)}|${big}|${small}|${weight}`;
+    if (fitCache.has(key)) return fitCache.get(key);
+    let out = null;
+    for (let s = big; s >= small; s--) {
+      ctx.font = `${weight} ${s}px ${FONT}`;
+      const L = wrap(text, maxW), lh = s * 1.18;
+      if (L.length * lh <= maxH && L.every((l) => ctx.measureText(l).width <= maxW)) { out = { s, L, lh, w: Math.max(...L.map((l) => ctx.measureText(l).width)) }; break; }
+    }
+    if (!out) { ctx.font = `${weight} ${small}px ${FONT}`; const L = wrap(text, maxW); out = { s: small, L, lh: small * 1.18, w: Math.max(...L.map((l) => ctx.measureText(l).width)) }; }
+    fitCache.set(key, out);
+    return out;
+  }
+  function textBlock(f, x, y, col, weight = 900) {
+    ctx.font = `${weight} ${f.s}px ${FONT}`; ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const top = y - (f.L.length - 1) * f.lh / 2;
+    f.L.forEach((l, i) => ctx.fillText(l, x, top + i * f.lh));
+  }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7 }));
+
+  // ======================= the round: score, hearts, speed, the why-card =======================
+  let def = null, key = "", mech = null, R = null, state = "menu";
+  const pace = () => (opt.slow ? 1.45 : 1) * Math.pow(0.93, Math.min(R ? R.right : 0, 10));
+  function hud() {
+    const h = $("hearts"); h.innerHTML = [0, 1, 2].map((i) => `<i class="${i < R.hearts ? "on" : ""}">♥</i>`).join(""); h.setAttribute("aria-label", `${R.hearts} hearts left`);
+    $("bar").style.width = `${100 * R.i / R.qs.length}%`;
+    $("count").textContent = `${R.right}/${R.qs.length}`;
+    $("streak").textContent = `🔥 ${R.streak}`;
+  }
+  function showPrompt(q) {
+    $("pk").textContent = q.k || "";
+    $("pq").innerHTML = esc(q.q).replace(/_{3,}|(?<= )\?$/, (m) => `<em>${m === "?" ? "?" : "____"}</em>`);
+    $("pc").textContent = q.c || "";
+    $("prompt").classList.remove("flash-ok", "flash-bad");
+    const opts = q.opts.map((o, i) => `${mech.label ? mech.label(i) : i + 1}: ${o}`).join(". ");
+    $("live").textContent = `${q.k ? q.k + ". " : ""}${q.q}. ${q.read ? q.read : "Options: " + opts}`;
+  }
+  function start() {
+    const qs = def.deck().slice(0, def.n);
+    if (!qs.length) { ov.hidden = false; ov.innerHTML = `<div class="card"><h2>Still loading</h2><p class="how">Give it a second and try again.</p><button class="go" type="button" data-a="start">Try again</button></div>`; return; }
+    R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0 };
+    window.RoboSfx?.resetRun?.();
+    parts.length = 0; floats.length = 0;
+    ov.hidden = true; state = "play";
+    mech = MECH[def.mech](def);
+    mech.resize?.();
+    hud(); next(true);
+    try { cv.focus({ preventScroll: true }); } catch {}
+  }
+  function next(first) {
+    if (R.i >= R.qs.length || R.hearts <= 0) return finish();
+    const q = R.qs[R.i];
+    showPrompt(q);
+    mech.load(q, first);
+  }
+  // the mechanic calls this once per question: right or wrong, which option was picked (-1: too slow)
+  function resolve(right, picked) {
+    const q = R.qs[R.i];
+    R.i++;
+    window.RoboSfx?.answer?.(right);
+    $("prompt").classList.add(right ? "flash-ok" : "flash-bad");
+    if (right) {
+      R.right++; R.streak++; R.top = Math.max(R.top, R.streak);
+      const pts = 10 + Math.min(R.streak - 1, 5) * 2; R.xp += pts;
+      if (R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
+      if (q.say) speak(q.say);
+      hud();
+      setTimeout(() => { if (state === "play") next(); }, 420);
+    } else {
+      R.streak = 0; R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
+      hud();
+      whyCard(q, picked);
+    }
+  }
+  function whyCard(q, picked) {
+    state = "why";
+    const verdict = picked < 0 ? pick(["Too slow!", "It landed!", "Missed it!"]) : pick(["Not quite.", "Close, but no taco.", "Plot twist: not that one.", "Nope. Here's the trick."]);
+    const last = R.hearts <= 0 || R.i >= R.qs.length;
+    ov.hidden = false;
+    ov.innerHTML = `<div class="card why" role="alertdialog" aria-labelledby="whyV" aria-describedby="whyE">
+      <p class="verdict" id="whyV">${verdict}${R.hearts <= 0 ? " Out of hearts." : ""}</p>
+      ${picked >= 0 ? `<p class="how">You picked: <s>${esc(q.opts[picked])}</s></p>` : ""}
+      <span class="right">${esc(q.opts[q.ok])}</span>
+      <p class="ex" id="whyE">${esc(q.why)}</p>
+      <button class="go" type="button" data-a="cont">${last ? "See results" : "Keep going"}</button></div>`;
+    $("live").textContent = `${verdict} The answer is ${q.opts[q.ok]}. ${q.why}`;
+    setTimeout(() => ov.querySelector("[data-a=cont]")?.focus(), 30);
+  }
+  function cont() {
+    if (state !== "why") return;
+    ov.hidden = true; state = "play";
+    mech.clear?.();
+    next();
+  }
+  function finish() {
+    state = "over";
+    const total = R.qs.length, perfect = R.right === total, d = store();
+    d.best ||= {}; const prev = d.best[key] || 0, firstBest = R.right > prev;
+    d.best[key] = Math.max(prev, R.right); d.plays = (d.plays || 0) + 1; saveStore(d);
+    const bonus = 10 + (perfect ? 20 : 0);
+    const ev = def.ev.slice(); if (def.xpGame === "grammar" && R.right >= 6) ev.push("gram_good");
+    let rx = null;
+    try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
+    sfx(R.hearts > 0 ? "roundDone" : "lose");
+    const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
+    ov.hidden = false; ov.innerHTML = `<div class="res" id="resBox"></div>`;
+    const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
+    const lines = [`Best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.right}/${total}` : `Your best here: ${d.best[key]}/${total}`, `+${bonus} XP run bonus${perfect ? " (perfect!)" : ""}`];
+    if (window.RoboXP && rx) {
+      window.RoboXP.results($("resBox"), { title: perfect ? "Perfect run!" : R.hearts <= 0 ? "Out of hearts" : "Run complete!", score: R.right, total, xp: R.xp + bonus, won: R.hearts > 0, dad: def.dad, say, lines, buttons });
+    } else {
+      $("resBox").innerHTML = `<div class="card"><h2>${R.right}/${total}</h2><p class="how">${esc(say)}</p>${lines.map((l) => `<p>${l}</p>`).join("")}${buttons}</div>`;
+    }
+    $("live").textContent = `Run over. ${R.right} of ${total} right.`;
+    setTimeout(() => ov.querySelector("[data-a=start]")?.focus(), 60);
+  }
+  function speak(s) {
+    try {
+      if (!window.speechSynthesis || window.RoboSfx?.muted) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(s.text); u.lang = s.lang; u.rate = 0.9;
+      const v = speechSynthesis.getVoices().find((x) => x.lang === s.lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(s.lang.split("-")[0]));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  // ======================= mechanic 1: rain (Sort It!) =======================
+  function Rain() {
+    let card = null, binY = 0, binH = 0, bw = 0, gap = 8, drag = null, hintT = 0, binFlash = [0, 0, 0], binCol = ["", "", ""];
+    const cardW = () => Math.min(W - 28, 380);
+    const binX = (i) => gap + i * (bw + gap);
+    return {
+      label: (i) => ["Left", "Middle", "Right"][i],
+      resize() { binH = clamp(H * 0.2, 74, 112); binY = H - binH - 8; bw = (W - gap * 4) / 3; },
+      load(q, first) {
+        const f = fit(q.card, cardW() - 28, H * 0.3, 19, 13, 800);
+        const h = f.L.length * f.lh + 26;
+        card = { q, f, x: W / 2, y: -h / 2 - 4, h, w: cardW(), vy: (binY + h) / (10.5 * pace()), st: "fall", tx: 0, ty: 0, k: 0, rot: 0, dx: 0 };
+        if (first) hintT = 4;
+      },
+      clear() { card = null; },
+      choose(i) {
+        if (!card || card.st !== "fall" || state !== "play") return;
+        card.st = "fly"; card.pick = i; card.fx = card.x + card.dx; card.fy = card.y; card.tx = binX(i) + bw / 2; card.ty = binY + binH * 0.35; card.k = 0;
+        sfx("tilePick"); hintT = 0;
+      },
+      key(e) {
+        const m = { ArrowLeft: 0, "1": 0, ArrowDown: 1, "2": 1, ArrowRight: 2, "3": 2 }[e.key];
+        if (m != null) { e.preventDefault(); this.choose(m); }
+      },
+      down(x, y) {
+        for (let i = 0; i < 3; i++) if (y > binY && x > binX(i) && x < binX(i) + bw) return this.choose(i);
+        drag = { x, y, t: time };
+      },
+      move(x) { if (drag && card && card.st === "fall") card.dx = clamp(x - drag.x, -W / 2, W / 2); },
+      up(x, y) {
+        if (!drag || !card) { drag = null; return; }
+        const dx = x - drag.x, dy = y - drag.y; drag = null;
+        if (Math.abs(dx) < 28 && dy < 28) { card.dx = 0; return; }
+        if (dy > Math.abs(dx) * 1.1) return this.choose(1);
+        const cx = card.x + dx;
+        this.choose(cx < W / 3 ? 0 : cx > W * 2 / 3 ? 2 : dx < 0 ? 0 : 2);
+      },
+      update(dt) {
+        hintT = Math.max(0, hintT - dt);
+        binFlash = binFlash.map((v) => Math.max(0, v - dt));
+        if (!card) return;
+        if (card.st === "fall") {
+          card.y += card.vy * dt;
+          if (!drag) card.dx *= Math.pow(0.0005, dt);
+          card.rot = card.dx / 600;
+          if (card.y + card.h / 2 >= binY) { card.st = "done"; burst(card.x, binY, "#FFF8E1", 22); sfx("safeNo"); resolve(false, -1); }
+        } else if (card.st === "fly") {
+          card.k = Math.min(1, card.k + dt / 0.22);
+          if (card.k >= 1) {
+            card.st = "done"; const right = card.pick === card.q.ok;
+            binFlash[card.pick] = 0.6; binCol[card.pick] = right ? "#5EEA9A" : "#FF5A6E";
+            if (right) { binFlash[card.q.ok] = 0.6; burst(card.tx, card.ty, BINS[card.pick].col, 26); burst(card.tx, card.ty, "#FFE066", 10); floatText(card.tx, card.ty - 30, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("tilePlace"); }
+            else { binFlash[card.q.ok] = 1.6; binCol[card.q.ok] = "#5EEA9A"; }
+            resolve(right, card.pick);
+            card = null;
+          }
+        }
+      },
+      draw() {
+        // the conveyor room: dark walls, a slow scrolling belt of chevrons
+        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2F3345"); g.addColorStop(1, "#1B1E2B");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 2;
+        const off = (time * 40) % 40;
+        for (let y = -40 + off; y < binY; y += 40) { ctx.beginPath(); ctx.moveTo(W / 2 - 60, y); ctx.lineTo(W / 2, y + 18); ctx.lineTo(W / 2 + 60, y); ctx.stroke(); }
+        // bins
+        for (let i = 0; i < 3; i++) {
+          const b = BINS[i], x = binX(i);
+          ctx.fillStyle = b.col; ctx.beginPath(); ctx.moveTo(x, binY + 10); ctx.lineTo(x + bw, binY + 10); ctx.lineTo(x + bw - 8, binY + binH); ctx.lineTo(x + 8, binY + binH); ctx.closePath(); ctx.fill();
+          rrect(x - 3, binY, bw + 6, 14, 6); ctx.fill();
+          if (binFlash[i] > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, binFlash[i] * 2); ctx.strokeStyle = binCol[i]; ctx.lineWidth = 5; rrect(x - 3, binY - 2, bw + 6, binH + 2, 10); ctx.stroke(); ctx.restore(); }
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff";
+          ctx.font = `900 ${Math.round(binH * 0.26)}px ${FONT}`; ctx.fillText(b.glyph, x + bw / 2, binY + binH * 0.36);
+          ctx.font = `900 ${clamp(bw / 7, 12, 16)}px ${FONT}`; ctx.fillText(b.name, x + bw / 2, binY + binH * 0.64);
+          ctx.globalAlpha = 0.8; ctx.font = `800 ${clamp(bw / 10, 10, 12)}px ${FONT}`; ctx.fillText(b.hint, x + bw / 2, binY + binH * 0.84); ctx.globalAlpha = 1;
+        }
+        if (!card) return;
+        let x = card.x + card.dx, y = card.y, sc = 1, rot = card.rot;
+        if (card.st === "fly") { const k = 1 - Math.pow(1 - card.k, 3); x = lerp(card.fx, card.tx, k); y = lerp(card.fy, card.ty, k); sc = 1 - 0.7 * k; rot = (card.tx - card.fx) / 800 * (1 - k); }
+        // danger glow as it nears the bins
+        const danger = clamp((y + card.h / 2 - binY * 0.55) / (binY * 0.45), 0, 1);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+        ctx.shadowColor = danger > 0.3 ? `rgba(255,90,110,${danger})` : "rgba(0,0,0,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+        ctx.fillStyle = "#FFF8E1"; rrect(-card.w / 2, -card.h / 2, card.w, card.h, 12); ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.strokeStyle = "#F2B533"; ctx.lineWidth = 3; ctx.stroke();
+        textBlock(card.f, 0, 0, "#2A1E00", 800);
+        ctx.restore();
+        if (hintT > 0 && card.st === "fall") {
+          ctx.globalAlpha = Math.min(1, hintT); ctx.fillStyle = "#fff"; ctx.font = `900 26px ${FONT}`; ctx.textAlign = "center";
+          const hy = y + card.h / 2 + 30 + Math.sin(time * 6) * 4;
+          ctx.fillText("←", x - 60, hy); ctx.fillText("↓", x, hy); ctx.fillText("→", x + 60, hy);
+          ctx.font = `800 13px ${FONT}`; ctx.fillText("swipe it into a bin", x, hy + 24); ctx.globalAlpha = 1;
+        }
+      },
+    };
+  }
+
+  // ======================= mechanic 2: lanes (Analogy Lanes, Time Warp, Tense Dash) =======================
+  const SKINS = {
+    road: { sky: ["#FF8A3D", "#C2185B", "#2B1055"], ground: "#14532D", road: "#2A2D3A", line: "#FFE9C7", sign: "#1D4ED8", signEdge: "#fff", signInk: "#fff", player: "car" },
+    warp: { sky: ["#0E1124", "#1A1240", "#0E1124"], ground: "#0E1124", road: "rgba(79,216,255,.08)", line: "#4FD8FF", sign: "rgba(20,14,48,.85)", signEdge: "#B48CFF", signInk: "#E9E1FF", player: "pod" },
+    chat: { sky: ["#1C2438", "#141B2D", "#0D1220"], ground: "#0D1220", road: "rgba(62,142,208,.10)", line: "#3E8ED0", sign: "#3E8ED0", signEdge: "#CFE4F7", signInk: "#fff", player: "plane" },
+  };
+  function Lanes(d) {
+    const sk = SKINS[d.skin] || SKINS.road;
+    let n = d.skin === "chat" ? 2 : 3, lane = 1, px = 0, hz = 0, py = 0, gate = null, wait = 0, scroll = 0, tilt = 0, boost = 0, crash = 0, drag = null;
+    const roadW = (y) => lerp(W * 0.44, W * 0.98, (y - hz) / (py + 60 - hz));
+    const laneX = (i, y) => W / 2 + (i + 0.5 - n / 2) * roadW(y) / n;
+    const depthY = (p) => hz + (py - hz) * (0.25 * p + 0.75 * p * p);
+    return {
+      label: (i) => (n === 2 ? ["Left", "Right"] : ["Left", "Middle", "Right"])[i],
+      resize() { hz = H * 0.12; py = H * 0.84; px = laneX(lane, py); },
+      load(q, first) {
+        n = q.opts.length; if (first) { lane = n === 2 ? 0 : 1; px = laneX(lane, py); }
+        lane = Math.min(lane, n - 1);
+        gate = { q, p: 0, dur: (n === 2 ? 8.5 : 7) * pace(), hit: -1 };
+        wait = first ? 1.1 : 0.55;
+        pad(n === 2 ? ["◀ Left", "Right ▶"] : ["◀", "▶"], (i) => this.steer(i === 0 ? -1 : 1));
+      },
+      clear() { gate = null; },
+      steer(dir) {
+        if (state !== "play") return;
+        const nl = clamp(lane + dir, 0, n - 1); if (nl === lane) return;
+        lane = nl; tilt = dir; sfx("slide");
+      },
+      key(e) {
+        if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); this.steer(-1); }
+        else if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); this.steer(1); }
+        else if (/^[1-4]$/.test(e.key) && +e.key <= n) { e.preventDefault(); const t = +e.key - 1; if (t !== lane) { tilt = t > lane ? 1 : -1; lane = t; sfx("slide"); } }
+      },
+      down(x, y) { drag = { x, y }; },
+      move() {},
+      up(x) {
+        if (!drag) return; const dx = x - drag.x; drag = null;
+        if (Math.abs(dx) > 26) return this.steer(dx < 0 ? -1 : 1);
+        this.steer(x < W / 2 ? -1 : 1);
+      },
+      update(dt) {
+        const sp = gate ? 1 / gate.dur : 0.12;
+        scroll += dt * (0.8 + sp * 6) * (1 + boost * 2);
+        boost = Math.max(0, boost - dt); crash = Math.max(0, crash - dt); tilt *= Math.pow(0.002, dt);
+        px = lerp(px, laneX(lane, py), 1 - Math.pow(0.0001, dt));
+        if (!gate) return;
+        if (wait > 0) { wait -= dt; return; }
+        if (gate.hit >= 0) return;
+        gate.p = Math.min(1, gate.p + dt / gate.dur);
+        if (gate.p >= 1) {
+          gate.hit = lane; const right = lane === gate.q.ok;
+          if (right) { boost = 0.6; burst(laneX(lane, py), py - 30, "#5EEA9A", 28, 260); floatText(laneX(lane, py), py - 70, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("boatGo"); }
+          else { crash = 0.8; burst(laneX(lane, py), py - 20, "#FF5A6E", 30, 300); sfx("safeNo"); }
+          const g = gate;
+          if (right) setTimeout(() => { if (gate === g) gate = null; }, 380);
+          resolve(right, lane);
+        }
+      },
+      draw() {
+        // sky and ground
+        const g = ctx.createLinearGradient(0, 0, 0, hz + 30); sk.sky.forEach((c, i) => g.addColorStop(i / (sk.sky.length - 1), c));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = sk.ground; ctx.fillRect(0, hz, W, H - hz);
+        if (d.skin === "road") { ctx.fillStyle = "#FFE27A"; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(W * 0.78, hz - 2, H * 0.05, Math.PI, 0); ctx.fill(); ctx.globalAlpha = 1; }
+        if (d.skin !== "road") {   // stars streaming out of the vanishing point
+          ctx.fillStyle = "#fff";
+          for (const s of stars) {
+            const k = (s.z + scroll * 0.25 * s.z) % 1, ang = s.x * Math.PI * 2;
+            const x = W / 2 + Math.cos(ang) * k * k * W * 0.9, y = hz + Math.sin(ang) * k * k * H * 0.9;
+            ctx.globalAlpha = k * 0.8; ctx.fillRect(x, y, 1 + k * 2, 1 + k * 2);
+          }
+          ctx.globalAlpha = 1;
+        }
+        // road with lane lines
+        const bot = H + 40, tl = W / 2 - roadW(hz) / 2, tr = W / 2 + roadW(hz) / 2, bl = W / 2 - roadW(bot) / 2, br = W / 2 + roadW(bot) / 2;
+        ctx.fillStyle = sk.road; ctx.beginPath(); ctx.moveTo(tl, hz); ctx.lineTo(tr, hz); ctx.lineTo(br, bot); ctx.lineTo(bl, bot); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = sk.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tl, hz); ctx.lineTo(bl, bot); ctx.moveTo(tr, hz); ctx.lineTo(br, bot); ctx.stroke();
+        for (let i = 1; i < n; i++) {
+          for (let k = 0; k < 14; k++) {
+            const p0 = ((k + (scroll % 1)) / 14), p1 = p0 + 0.03;
+            if (p1 > 1.1) continue;
+            const y0 = depthY(p0) , y1 = depthY(Math.min(p1, 1.15));
+            const x0 = W / 2 + (i - n / 2) * roadW(y0) / n, x1 = W / 2 + (i - n / 2) * roadW(y1) / n;
+            ctx.globalAlpha = 0.3 + 0.7 * p0; ctx.lineWidth = 1 + 3 * p0; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+        // roadside posts on the road skin
+        if (d.skin === "road") for (let k = 0; k < 8; k++) {
+          const p = (k / 8 + scroll * 0.5) % 1, y = depthY(p), s = 0.3 + p;
+          [-1, 1].forEach((side) => { const x = W / 2 + side * (roadW(y) / 2 + 14 * s); ctx.fillStyle = "#0B3B22"; ctx.beginPath(); ctx.moveTo(x, y - 34 * s); ctx.lineTo(x - 11 * s, y); ctx.lineTo(x + 11 * s, y); ctx.fill(); });
+        }
+        // the gate row
+        if (gate && wait <= 0) {
+          const y = depthY(gate.p), sc = 0.56 + 0.44 * gate.p, rw = roadW(y), lw = rw / n;
+          const signW = lw * 0.92, signH = Math.min(H * 0.17, (n === 2 ? 108 : 86)) * sc;
+          for (let i = 0; i < n; i++) {
+            const x = W / 2 + (i + 0.5 - n / 2) * lw;
+            const hit = gate.hit >= 0, isOk = i === gate.q.ok, picked = i === gate.hit;
+            let fill = sk.sign, edge = sk.signEdge;
+            if (hit && isOk) { fill = "#1E9E5A"; edge = "#5EEA9A"; } else if (hit && picked) { fill = "#B3263A"; edge = "#FF5A6E"; }
+            ctx.save(); ctx.translate(x, y - signH / 2 - 6 * sc);
+            if (d.skin === "warp") { ctx.shadowColor = edge; ctx.shadowBlur = 16 * sc; }
+            ctx.fillStyle = fill; rrect(-signW / 2, -signH / 2, signW, signH, (d.skin === "chat" ? 16 : 8) * sc); ctx.fill();
+            ctx.shadowBlur = 0; ctx.strokeStyle = edge; ctx.lineWidth = 2.5 * sc; ctx.stroke();
+            if (d.skin === "road") { ctx.fillStyle = "#555"; ctx.fillRect(-signW * 0.3, signH / 2, 4 * sc, 8 * sc); ctx.fillRect(signW * 0.3 - 4 * sc, signH / 2, 4 * sc, 8 * sc); }
+            if (d.skin === "chat") { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(signW * 0.25, signH / 2 - 2); ctx.lineTo(signW * 0.38, signH / 2 + 10 * sc); ctx.lineTo(signW * 0.1, signH / 2 - 2); ctx.fill(); }
+            const f = fit(gate.q.opts[i], signW / sc - 14, signH / sc - 10, n === 2 ? 17 : 19, 10, 900);
+            ctx.scale(sc, sc); textBlock(f, 0, 0, sk.signInk);
+            ctx.restore();
+          }
+        }
+        // the player
+        const ty = py + (crash > 0 ? Math.sin(time * 60) * 4 * crash : 0);
+        ctx.save(); ctx.translate(px, ty); ctx.rotate(tilt * 0.18 + (crash > 0 ? Math.sin(time * 40) * 0.2 * crash : 0));
+        const look = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#F5C518";
+        if (boost > 0) { ctx.globalAlpha = boost; ctx.fillStyle = "#FFE066"; for (let i = -1; i <= 1; i++) ctx.fillRect(i * 10 - 2, 22, 4, 30 + Math.random() * 20); ctx.globalAlpha = 1; }
+        if (sk.player === "car") {
+          ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 24, 30, 8, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = look; rrect(-26, -22, 52, 44, 10); ctx.fill();
+          ctx.fillStyle = "#1B2A3A"; rrect(-19, -30, 38, 20, 7); ctx.fill();
+          ctx.fillStyle = "#8FD3FF"; rrect(-15, -27, 30, 13, 4); ctx.fill();
+          ctx.fillStyle = "#FF5A6E"; ctx.fillRect(-24, 6, 10, 6); ctx.fillRect(14, 6, 10, 6);
+          ctx.fillStyle = "#111"; ctx.fillRect(-30, -12, 6, 14); ctx.fillRect(24, -12, 6, 14); ctx.fillRect(-30, 8, 6, 12); ctx.fillRect(24, 8, 6, 12);
+          ctx.fillStyle = "#2A1E00"; ctx.font = `900 11px ${FONT}`; ctx.textAlign = "center"; ctx.fillText("DAD", 0, 0);
+        } else if (sk.player === "pod") {
+          ctx.shadowColor = "#4FD8FF"; ctx.shadowBlur = 20;
+          ctx.fillStyle = "#B48CFF"; ctx.beginPath(); ctx.ellipse(0, 0, 26, 30, 0, 0, 7); ctx.fill();
+          ctx.shadowBlur = 0; ctx.fillStyle = "#E9E1FF"; ctx.beginPath(); ctx.ellipse(0, -8, 14, 12, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = "#4FD8FF"; ctx.beginPath(); ctx.arc(0, 18, 6 + Math.sin(time * 20) * 2, 0, 7); ctx.fill();
+          ctx.fillStyle = "#1A1240"; ctx.font = `900 14px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("⏳", 0, -8);
+        } else {
+          ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(0, 30, 22, 6, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = "#F4F7FC"; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(28, 20); ctx.lineTo(0, 8); ctx.lineTo(-28, 20); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#C9D3E6"; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 8); ctx.lineTo(-28, 20); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = look; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 8); ctx.stroke();
+        }
+        ctx.restore();
+        if (gate && wait > 0) {   // "get ready": read the prompt
+          ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(R && R.i === 0 ? "Read the question above ↑" : "Next one…", W / 2, H * 0.36);
+        }
+      },
+    };
+  }
+
+  // ======================= mechanic 3: blast (Word Blaster, Maths Meteors, Phrase Meteors) =======================
+  const BLAST = {
+    space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#3A2A7A" },
+    maths: { bg: ["#1A0F08", "#3A1D0B"], rock: ["#F59E0B", "#7C2D12"], beam: "#FFE066", ground: "#7C2D12" },
+    phrase: { bg: ["#04161A", "#0B3A40"], rock: ["#2EC4B6", "#0E5E57"], beam: "#B8FFF6", ground: "#0E5E57" },
+  };
+  function Blast(d) {
+    const th = BLAST[d.skin] || BLAST.space;
+    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false;
+    return {
+      label: (i) => `Key ${i + 1}`,
+      resize() { gy = H - 46; },
+      load(nq, first) {
+        q = nq; locked = false; wait = first ? 0.9 : 0.35; beam = null;
+        const n = q.opts.length, colW = W / n, slots = shuffle([...Array(n).keys()]);
+        const dur = 8.5 * pace();
+        rocks = q.opts.map((o, i) => {
+          const maxW = Math.min(colW - 14, 150);
+          const f = fit(o, maxW - 16, 64, 18, 11, 900);
+          const sf = q.sub && q.sub[i] ? fit(q.sub[i], maxW - 16, 22, 13, 9, 700) : null;
+          const tw = Math.max(f.w, sf ? sf.w : 0) + 18, thh = f.L.length * f.lh + (sf ? sf.lh + 2 : 0) + 14;
+          const r = clamp(Math.hypot(tw / 2, thh / 2) * 0.86, 34, colW / 2 - 4);
+          const x = colW * (slots[i] + 0.5);
+          const y0 = -r - Math.random() * 50 - (slots[i] % 2) * 30;
+          return { i, f, sf, r, x, x0: x, y: y0, vy: (gy - y0) / (dur * (0.92 + Math.random() * 0.16)), ph: Math.random() * 6, rot: 0, vr: (Math.random() - 0.5) * 0.6, st: "fall", t: 0, seed: Math.random() * 1000 };
+        });
+        pad(null);
+      },
+      clear() { rocks = []; beam = null; },
+      peek: () => rocks.map((r) => ({ i: r.i, x: r.x, y: r.y, st: r.st })),
+      order() { return rocks.filter((r) => r.st === "fall").sort((a, b) => a.x - b.x); },
+      shoot(r) {
+        if (!r || locked || state !== "play" || r.st !== "fall") return;
+        locked = true; aim = Math.atan2(r.y - gy, r.x - W / 2); beam = { r, t: 0 }; sfx("tap");
+      },
+      key(e) { if (/^[1-4]$/.test(e.key)) { e.preventDefault(); this.shoot(this.order()[+e.key - 1]); } },
+      down(x, y) {
+        let best = null, bd = 1e9;
+        for (const r of rocks) { if (r.st !== "fall") continue; const dd = Math.hypot(x - r.x, y - r.y); if (dd < r.r + 18 && dd < bd) { best = r; bd = dd; } }
+        this.shoot(best);
+      },
+      move() {}, up() {},
+      update(dt) {
+        if (wait > 0) { wait -= dt; return; }
+        for (const r of rocks) {
+          r.t += dt; r.rot += r.vr * dt;
+          if (r.st === "fall") {
+            r.y += r.vy * dt; r.x = r.x0 + Math.sin(r.t * 1.3 + r.ph) * 6;
+            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
+            if (r.y + r.r * 0.6 >= gy) { r.st = "gone"; burst(r.x, gy, th.rock[1], 12); }
+          } else if (r.st === "boom" || r.st === "gone" || r.st === "landed") r.y += 0;
+          else if (r.st === "away") { r.y -= 300 * dt; r.x += (r.x < W / 2 ? -1 : 1) * 200 * dt; }
+        }
+        if (beam) {
+          beam.t += dt;
+          if (beam.t >= 0.12 && !beam.done) {
+            beam.done = true; const r = beam.r, right = r.i === q.ok;
+            if (right) {
+              r.st = "boom"; burst(r.x, r.y, th.rock[0], 34, 300); burst(r.x, r.y, "#FFE066", 14, 200); floatText(r.x, r.y - r.r, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("coin");
+              rocks.forEach((o) => { if (o !== r && o.st === "fall") o.st = "away"; });
+            } else { r.st = "cracked"; burst(r.x, r.y, "#FF5A6E", 16, 160); rocks.forEach((o) => { if (o.i === q.ok) o.st = "hint"; }); beam = null; }
+            resolve(right, r.i);
+            if (!beam) return;
+          }
+          if (beam.t > 0.3) beam = null;
+        }
+      },
+      draw() {
+        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#fff";
+        for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % H; ctx.globalAlpha = 0.25 + 0.5 * s.z; ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
+        ctx.globalAlpha = 1;
+        // ground and cannon
+        ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy);
+        ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(0, gy, W, 3);
+        if (beam) { ctx.strokeStyle = th.beam; ctx.lineWidth = 5 * (1 - beam.t / 0.3); ctx.shadowColor = th.beam; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(W / 2, gy - 8); ctx.lineTo(beam.r.x, beam.r.y); ctx.stroke(); ctx.shadowBlur = 0; }
+        ctx.save(); ctx.translate(W / 2, gy - 4); ctx.rotate(aim + Math.PI / 2);
+        ctx.fillStyle = "#C9D3DC"; rrect(-6, -34, 12, 30, 4); ctx.fill(); ctx.restore();
+        ctx.fillStyle = "#E8ECF5"; ctx.beginPath(); ctx.arc(W / 2, gy, 18, Math.PI, 0); ctx.fill();
+        const ord = this.order();
+        for (const r of rocks) {
+          if (r.st === "boom" || r.st === "gone") continue;
+          ctx.save(); ctx.translate(r.x, r.y);
+          if (r.st === "away") ctx.globalAlpha = 0.5;
+          // fire trail, behind the rock
+          if (r.st === "fall") { ctx.globalAlpha = 0.4; ctx.fillStyle = "#FFB547"; ctx.beginPath(); ctx.moveTo(-r.r * 0.55, -r.r * 0.3); ctx.lineTo(0, -r.r * 1.7 - Math.sin(time * 12 + r.ph) * 6); ctx.lineTo(r.r * 0.55, -r.r * 0.3); ctx.fill(); ctx.globalAlpha = 1; }
+          // the rock: a lumpy circle with a glow when it's the answer you missed
+          ctx.save(); ctx.rotate(r.rot);
+          const rg = ctx.createRadialGradient(-r.r * 0.3, -r.r * 0.3, r.r * 0.2, 0, 0, r.r);
+          rg.addColorStop(0, r.st === "cracked" ? "#FF8A9A" : th.rock[0]); rg.addColorStop(1, r.st === "cracked" ? "#7A1020" : th.rock[1]);
+          ctx.fillStyle = rg; ctx.beginPath();
+          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, rr = r.r * (0.9 + 0.1 * Math.sin(r.seed + k * 2.3)); k ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(rr, 0); }
+          ctx.closePath(); ctx.fill();
+          if (r.st === "hint" || r.st === "landed") { ctx.strokeStyle = "#5EEA9A"; ctx.lineWidth = 5; ctx.stroke(); }
+          if (r.st === "cracked") { ctx.strokeStyle = "#2A0008"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r.r * 0.5, -r.r * 0.4); ctx.lineTo(0, 0); ctx.lineTo(-r.r * 0.1, r.r * 0.5); ctx.moveTo(0, 0); ctx.lineTo(r.r * 0.5, -r.r * 0.1); ctx.stroke(); }
+          ctx.restore();
+          // label plate so the words stay readable
+          const lh = r.f.L.length * r.f.lh + (r.sf ? r.sf.lh : 0);
+          ctx.fillStyle = "rgba(0,0,0,.5)"; rrect(-Math.max(r.f.w, r.sf ? r.sf.w : 0) / 2 - 7, -lh / 2 - 5, Math.max(r.f.w, r.sf ? r.sf.w : 0) + 14, lh + 10, 8); ctx.fill();
+          textBlock(r.f, 0, r.sf ? -r.sf.lh / 2 : 0, "#fff");
+          if (r.sf) textBlock(r.sf, 0, (r.f.L.length * r.f.lh) / 2, "rgba(255,255,255,.75)", 700);
+          const n = ord.indexOf(r);
+          if (n >= 0 && n < 4 && r.st === "fall") { const by = -lh / 2 - 16; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(0, by, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#111"; ctx.font = `900 11px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n + 1), 0, by + 0.5); }
+          ctx.restore();
+        }
+        if (wait > 0 && R && R.i === 0) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Tap the right meteor ✦", W / 2, H * 0.45); }
+      },
+    };
+  }
+  const MECH = { rain: Rain, lanes: Lanes, blast: Blast };
+
+  // on-screen buttons under the stage (lanes): big and thumb-friendly
+  let padFn = null;
+  function pad(labels, fn) {
+    const p = $("pad");
+    if (!labels) { p.hidden = true; p.innerHTML = ""; padFn = null; return; }
+    if (p.dataset.k === labels.join("|") && !p.hidden) { padFn = fn; return; }
+    p.dataset.k = labels.join("|"); p.hidden = false; padFn = fn;
+    p.innerHTML = labels.map((l, i) => `<button type="button" data-pad="${i}" aria-label="Steer ${i === 0 ? "left" : "right"}">${l}</button>`).join("");
+  }
+  $("pad").addEventListener("click", (e) => { const b = e.target.closest("[data-pad]"); if (b && padFn) padFn(+b.dataset.pad); });
+
+  // ======================= input =======================
+  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let ptrDown = false;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target !== cv || state !== "play" || !mech) return;
+    e.preventDefault(); ptrDown = true; try { cv.setPointerCapture(e.pointerId); } catch {}
+    mech.down(...pt(e));
+  });
+  stage.addEventListener("pointermove", (e) => { if (ptrDown && mech && state === "play") mech.move(...pt(e)); });
+  const up = (e) => { if (!ptrDown) return; ptrDown = false; if (mech && state === "play") mech.up(...pt(e)); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  document.addEventListener("keydown", (e) => {
+    if (state === "play" && mech && !e.altKey && !e.ctrlKey && !e.metaKey) mech.key(e);
+    else if (state === "why" && (e.key === "Enter" || e.key === " ") && document.activeElement?.dataset?.a !== "cont") { e.preventDefault(); cont(); }
+    else if (state === "paused" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); resume(); }
+  });
+  ov.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a],[data-opt]"); if (!b) return;
+    if (b.dataset.opt) { const [k, v] = b.dataset.opt.split("="); opt[k] = v; persistOpt(); intro(); return; }
+    const a = b.dataset.a;
+    if (a === "start") start();
+    else if (a === "cont") cont();
+    else if (a === "resume") resume();
+    else if (a === "slow") { opt.slow = b.checked; persistOpt(); }
+  });
+  ov.addEventListener("change", (e) => { if (e.target.dataset.a === "slow") { opt.slow = e.target.checked; persistOpt(); } });
+  function persistOpt() { const d = store(); d.opt = opt; saveStore(d); }
+  function pause() {
+    if (state !== "play") return;
+    state = "paused"; ov.hidden = false;
+    ov.innerHTML = `<div class="card"><h2>Paused</h2><p class="how">Take a breath. Your run is waiting.</p><button class="go" type="button" data-a="resume">Keep playing</button></div>`;
+    setTimeout(() => ov.querySelector("[data-a=resume]")?.focus(), 30);
+  }
+  function resume() { if (state !== "paused") return; ov.hidden = true; state = "play"; }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+  // ======================= screens: menu and intro =======================
+  function menu() {
+    state = "menu"; $("game").style.display = "none"; $("title").textContent = "Motion games";
+    const m = $("menu"); m.hidden = false;
+    const best = store().best || {};
+    m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p><div class="menu" id="menu">${ORDER.map((k) => {
+      const g = GAMES[k];
+      return `<a href="/motion?g=${k}"><span aria-hidden="true">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.sub)}${best[k] ? ` · best ${best[k]}/${g.n}` : ""}</small></a>`;
+    }).join("")}</div>`;
+  }
+  function intro() {
+    state = "intro";
+    const best = (store().best || {})[key];
+    const pk = def.pick;
+    ov.hidden = false;
+    ov.innerHTML = `<div class="card">
+      <h2>${def.icon} ${esc(def.title)}</h2>
+      <p class="how">${esc(def.how)}</p>
+      ${pk ? `<div class="chips" role="group" aria-label="${esc(pk.label)}">${pk.opts.map(([v, l]) => `<button type="button" data-opt="${pk.key}=${v}" aria-pressed="${opt[pk.key] === v}">${esc(l)}</button>`).join("")}</div>` : ""}
+      <p class="best">${best ? `Your best: ${best}/${def.n}` : `${def.n} questions · 3 hearts`}</p>
+      <button class="go" type="button" data-a="start">Start</button>
+      <label class="toggle"><input type="checkbox" data-a="slow" ${opt.slow ? "checked" : ""}> Slow mode (more time to read)</label>
+      ${def.classic ? `<br><a class="ghost" href="${def.classic}">Prefer reading? Play the classic version</a>` : ""}
+    </div>`;
+    $("pk").textContent = def.sub; $("pq").textContent = def.title; $("pc").textContent = "";
+    setTimeout(() => ov.querySelector("[data-a=start]")?.focus(), 30);
+  }
+
+  // ======================= the loop =======================
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (mech && state !== "menu") {
+      if (state === "play") { time += dt; mech.update(dt); fx(dt); }
+      else if (state === "why" || state === "over") { time += dt * 0.3; fx(dt); }
+      ctx.save();
+      if (shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      mech.draw(); drawFx();
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ======================= boot =======================
+  try { const sp = $("avSprite"); window.RoboAvatars?.installSymbols?.(sp); } catch {}
+  const mute = $("muteBtn");
+  const syncMute = () => { const m = !!window.RoboSfx?.muted; mute.textContent = m ? "🔇" : "🔊"; mute.setAttribute("aria-pressed", String(m)); mute.setAttribute("aria-label", m ? "Sound off. Turn sound on" : "Sound on. Turn sound off"); };
+  mute.addEventListener("click", () => { if (window.RoboSfx) window.RoboSfx.muted = !window.RoboSfx.muted; syncMute(); });
+  syncMute();
+
+  key = new URLSearchParams(location.search).get("g") || "";
+  def = GAMES[key];
+  if (!def) { menu(); }
+  else {
+    document.title = `${def.title} · RoboDad`;
+    $("title").textContent = def.title;
+    $("game").style.display = "contents"; $("menu").hidden = true;
+    // a static first frame behind the intro card, so the game is visible before you start
+    mech = MECH[def.mech](def);
+    resize();
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage); else addEventListener("resize", resize);
+    intro();
+  }
+  requestAnimationFrame(frame);
+
+  // read-only peek for the tests
+  window.__motion = { GAMES, decks: { sort: deckSort, lanes: deckLanes, warp: deckWarp, dash: deckDash, words: deckWords, maths: deckMaths, phrase: deckPhrase }, state: () => ({ state, key, R }), mech: () => mech };
+})();

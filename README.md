@@ -459,3 +459,19 @@ One progression across every game, kept on the device like the rest of RoboDad's
   `index.html` (`b-*` Brain Teasers games via `BrainGame.go()`, `g-*` grammar rounds via `GrammarGame.play()`, `v-duel`).
 - `node scripts/test_robo_xp.js` checks levels, quest picking, the weekly challenge, the chest, the streak and the backfill.
 
+## Motion games (v1.86)
+
+The most text-heavy games now have motion versions at `/motion` (`static/motion.html`, `static/motion.js`): same hand-checked questions, but your hands are busy.
+
+| Game | Mechanic | Content |
+|---|---|---|
+| Sort It! | sentences fall; swipe into a bin | `GRAMMAR.SPOT` |
+| Analogy Lanes | steer into the right lane | `GRAMMAR.FINISH` |
+| Time Warp | steer the time pod through a portal | Time Machine questions |
+| Tense Dash | two lanes, two replies | `GRAMMAR.PAIRS` |
+| Word Blaster | tap the right meteor | Vocab Duel ladder (tiers 1–5) |
+| Maths Meteors | tap the right meteor | `MATHS` quizzes |
+| Phrase Meteors | tap the right meteor | `LESSONS` phrases |
+
+A wrong answer pauses the game on the right answer and its explanation. Runs earn RoboDad XP and count toward quests (Time Warp counts for the Time Machine quest). `node scripts/test_motion.js` checks that every deck has exactly one right answer per question.
+
