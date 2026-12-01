@@ -161,6 +161,13 @@
     if (opts.hands && !s.handsDone.includes(opts.hands)) s.handsDone.push(opts.hands);
     const lines = [];
     if (opts.keepStreak && STREAK_SAY[s.streak]) lines.push(STREAK_SAY[s.streak]);
+    // RoboDad XP (static/robo-xp.js): quiet, because this game shows its own "+points" pop
+    const ev = [];
+    if (opts.id) ev.push("brain_solve");
+    if (opts.hands) ev.push("hands_win", "game");
+    if (opts.beat) ev.push("beat_dad");
+    if (opts.keepStreak && s.streak === 5) ev.push("streak5");
+    try { window.RoboXP?.award("brain", points, { quiet:true, events:ev }); } catch {}
     const after = level(s.xp);
     if (after > before) lines.push(`LEVEL UP! You're now a ${LEVELS[after][1]}.`);
     save(); pop(points);
@@ -274,6 +281,7 @@
     view = "runresult"; ctx = null;
     const s = S(), r = run, won = r.hearts > 0 && r.stop >= RUN_LEN;
     const extra = won ? award(50, { keepStreak:true }) : "";
+    try { window.RoboXP?.track("game"); } catch {}
     s.runs = (s.runs || 0) + 1; s.runBest = Math.max(s.runBest || 0, r.solved); if (won) s.runWins = (s.runWins || 0) + 1; save();
     const pts = s.xp - r.xp0, tix = r.solved * 2 + (won ? 6 : 0) + (won && r.hearts === 3 ? 4 : 0);
     bridge?.arcade?.(tix);
@@ -524,7 +532,7 @@
     if (c.mode === "daily") { if (c.kind === "lock") finishSafe(c, true); else finishDaily(c); }
     else if (c.mode === "hands") ping("hands_win"); else if (c.mode === "run" && run) run.solved++;
     const beat = settleRival(c);
-    const extra = award([30, 30, 40, 50][stars] + (beat ? 15 : 0), { hands:c.kind, keepStreak:true });
+    const extra = award([30, 30, 40, 50][stars] + (beat ? 15 : 0), { hands:c.kind, keepStreak:true, beat });
     c.say = [line || pick(SAY.hands), beat ? "+15 for beating Dad." : "", extra,
       newLook ? `New hands-on look unlocked: ${HANDS_LOOKS[newLook].name}. Pick it from the Hands-on menu.` : ""].filter(Boolean).join(" "); buzz([30, 40, 30]);
     if (c.kind === "lock") { sfx("clunk"); setTimeout(() => sfx("win"), 380); } else sfx("win");
@@ -663,7 +671,7 @@
     c.stars = b >= 10 ? 3 : b >= 6 ? 2 : b >= 1 ? 1 : 0;
     const beat = settleRival(c);
     ping("blitz_done");
-    const extra = b ? award(Math.min(150, b * 10) + (beat ? 15 : 0), { hands:"lights", keepStreak:true }) : "";
+    const extra = b ? award(Math.min(150, b * 10) + (beat ? 15 : 0), { hands:"lights", keepStreak:true, beat }) : "";
     c.say = [b ? `Time! ${b} house${b === 1 ? "" : "s"} blacked out.` : "Time! Not one house dark. The hydro company sends its thanks.", pb && b ? "New best." : `Your best is ${s.blitzBest || 0}.`, beat ? "+15 for beating Dad." : "", extra].filter(Boolean).join(" ");
     sfx(b ? "win" : "lose"); buzz([40, 40, 40]); save();
     renderHands(); focusFirst(".bz-focus");
@@ -823,6 +831,7 @@
     st.played++; if (won) st.won++;
     st.run = st.last === c.no - 1 ? st.run + 1 : 1; st.last = c.no; st.bestRun = Math.max(st.bestRun, st.run);
     saveSafe(c); ping(won ? "safe_win" : "safe_fail");
+    try { window.RoboXP?.track("safe"); } catch {}
     countAllFour(s); save();
     if (won) bridge?.arcade?.(6);
   }
@@ -1629,6 +1638,18 @@
 
   window.BrainGame = {
     open(el, br){ bridge = br || null; root = el; addCSS(); hub(); },
+    // deep links from the Play hub: run, safe, daily, hands, lights, lock, river, tiles, blitz, escape
+    go(what){
+      if (!root) return;
+      if (what === "run") startRun(true);
+      else if (what === "safe") startHands("lock", { mode:"daily" });
+      else if (what === "daily") { const s = S(); if (s.daily === today()) hub("You already cracked today's puzzle. Come back tomorrow for a new one!"); else startPuzzle(dailyPuzzle(), { mode:"daily" }); }
+      else if (what === "hands") handsMenu();
+      else if (what === "escape") escapeMenu();
+      else if (what === "blitz") startHands("lights", { mode:"blitz" });
+      else if (HKINDS.includes(what)) startHands(what, { mode:"hands" });
+    },
+    thumb: (k) => THUMBS[k] || "",
     // exposed for the checker script
     _score: score, _clueText: clueText, _makeLock: makeLock, _codesOf: codesOf, _ctx: () => ctx, _pics: PICS, _loot: LOOT,
   };
