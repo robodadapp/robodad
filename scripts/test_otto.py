@@ -47,7 +47,7 @@ for path in ("/quest", "/stack", "/remote", "/attic", "/privacy", "/terms"):
     check(f"otto {path} is served", client.get(path, headers=OTTO, follow_redirects=False).status_code == 200)
 
 # RoboDad-only pages go back to robodad.app, query kept, never off-site
-for path in ("/chess", "/tiles", "/learn", "/parents", "/changelog"):
+for path in ("/chess", "/tiles", "/motion", "/learn", "/parents", "/changelog"):
     r = client.get(path + "?x=1", headers=OTTO, follow_redirects=False)
     loc = r.headers.get("location", "")
     check(f"otto {path} goes to RoboDad", r.status_code == 302 and loc == f"https://robodad.app{path}?x=1", loc)
@@ -64,6 +64,7 @@ r = client.get("/", headers=APP)
 check("robodad.app / is still RoboDad", r.status_code == 200 and "otto.js" not in r.text)
 check("robodad.app install file is still RoboDad's", client.get("/manifest.webmanifest", headers=APP).json().get("short_name") == "RoboDad")
 check("robodad.app /chess still served", client.get("/chess", headers=APP, follow_redirects=False).status_code == 200)
+check("robodad.app /motion served", client.get("/motion?g=sort", headers=APP, follow_redirects=False).status_code == 200)
 
 print("\nAll O.T.T.O checks passed." if not failed else f"\n{failed} check(s) failed.")
 sys.exit(1 if failed else 0)

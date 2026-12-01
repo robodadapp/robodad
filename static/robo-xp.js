@@ -50,7 +50,7 @@
     { id: "any3", ev: "game", n: 3, xp: 40, text: "Finish 3 games of anything", icon: "🎮" },
     { id: "duel", ev: "duel", n: 1, xp: 30, text: "Play a Vocab Duel", icon: "⚔️", go: "duel" },
     { id: "duelwin", ev: "duel_win", n: 1, xp: 50, text: "Win a Vocab Duel", icon: "🏆", go: "duel" },
-    { id: "tm", ev: "tm", n: 1, xp: 35, text: "Run the Time Machine", icon: "⏳", go: "tm" },
+    { id: "tm", ev: "tm", n: 1, xp: 35, text: "Run the Time Warp", icon: "⏳", go: "tm" },
     { id: "gram6", ev: "gram_good", n: 1, xp: 40, text: "Score 6 or more in a grammar game", icon: "✍️", go: "pairs" },
     { id: "safe", ev: "safe", n: 1, xp: 35, text: "Try today's Dad's Safe", icon: "🔐", go: "safe" },
     { id: "brain3", ev: "brain_solve", n: 3, xp: 40, text: "Solve 3 brain teasers", icon: "🧠", go: "run" },
