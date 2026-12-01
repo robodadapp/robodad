@@ -157,6 +157,12 @@ footer a{color:var(--muted)}
 .hunt-post figcaption{padding:10px 12px; font-size:.95rem} .hunt-post .tags{color:var(--eye); font-weight:800}
 .hunt-hint{margin:0; padding:8px 12px; border-left:4px solid var(--mustard); background:color-mix(in srgb, var(--mustard) 10%, transparent); border-radius:8px}
 .hunt-ans{display:flex; gap:8px; margin-top:10px} .hunt-ans input{flex:1; min-width:0}
+
+/* Otto's Night Watch: link to the RoboDad Sleep YouTube channel */
+.night{border-color:#26304A; background:radial-gradient(120% 120% at 0 0, #131B33, var(--surface) 62%)}
+.night .tag{margin:0; font:900 .72rem/1 ui-monospace, monospace; letter-spacing:.2em; color:var(--eye)}
+.night .moon{float:right; font-size:2rem; line-height:1; margin:0 0 6px 10px}
+.night .fine{font-size:.85rem}
 </style>
 </head>
 <body>
@@ -266,6 +272,18 @@ footer a{color:var(--muted)}
       <p class="today-k vault-kick" id="thuK" hidden style="margin-top:10px">THURSDAY RULES</p>
       <p id="thuNudge" hidden></p>
       <div class="row"><button class="primary" id="shelfOpen" type="button">Open the bookshelf</button></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="nightHead">
+    <h2 id="nightHead">Bedtime</h2>
+    <div class="panel night">
+      <span class="moon" aria-hidden="true">🌙</span>
+      <p class="tag">ROBODAD SLEEP · ON YOUTUBE</p>
+      <h3>Otto's Night Watch</h3>
+      <p>Three-hour sleep videos set in places from Otto's story, with soft lo-fi art and a calm sound mix. Press play, put the phone down, drift off.</p>
+      <div class="row"><a class="primary" id="nightGo" href="https://www.youtube.com/@robodadsleep" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div>
+      <p class="fine">Opens YouTube, outside the app.</p>
     </div>
   </section>
 
