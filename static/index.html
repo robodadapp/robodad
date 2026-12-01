@@ -1038,6 +1038,21 @@ main{flex:1; overflow-y:auto; scroll-behavior:smooth}
 @keyframes av-1up{0%{opacity:0; transform:translateY(5px) scale(.5); animation-timing-function:cubic-bezier(.3,1.6,.5,1)} 18%{opacity:1; transform:scale(1.25)} 26%{transform:scale(.94)} 32%{transform:scale(1)} 78%{opacity:1; transform:translateY(-3px); animation-timing-function:ease-in} 100%{opacity:0; transform:translateY(-8px)}}
 .do-oneup .hd{animation:av-hop 2.4s ease-out}
 @keyframes av-hop{0%,44%,100%{transform:none} 7%{transform:translateY(.8px) scale(1.03,.96)} 18%{transform:translateY(-3.2px) scale(.98,1.03)} 30%{transform:translateY(.6px) scale(1.02,.98)} 38%{transform:translateY(-.3px)}}
+/* Cheat Code Dad: types ↑↑↓↓ in the air, glitches like a hacked cartridge, banks an extra life */
+.do-konami .mv-konami{animation:av-pop 2.8s linear}
+.do-konami .mv-konami .k{animation:av-key 2.8s both}
+.do-konami .mv-konami .k2{animation-delay:.18s} .do-konami .mv-konami .k3{animation-delay:.36s} .do-konami .mv-konami .k4{animation-delay:.54s}
+@keyframes av-key{0%{opacity:0; transform:translateY(5px) scale(.4); animation-timing-function:cubic-bezier(.3,1.6,.5,1)} 12%{opacity:1; transform:scale(1.15)} 18%,70%{opacity:1; transform:none} 82%{opacity:1; transform:translateY(-1px)} 100%{opacity:0; transform:translateY(-6px)}}
+.do-konami .hd{animation:av-konami 2.8s ease-in-out}
+@keyframes av-konami{0%,100%{transform:none} 6%,13%{transform:translateY(-1.2px)} 10%,17%{transform:none} 24%,31%{transform:translateY(1px) rotate(-1deg)} 28%,35%{transform:none} 48%,70%{transform:rotate(-3deg)} 84%{transform:rotate(1deg)}}
+.do-glitch .mv-glitch{animation:av-glitchbars 1.6s steps(1)}
+@keyframes av-glitchbars{0%,12%,30%,46%,64%,100%{opacity:0; transform:none} 6%{opacity:1; transform:translateX(-2px)} 20%{opacity:1; transform:translateX(3px) scaleY(.6)} 38%{opacity:1; transform:translateX(-1px)} 56%{opacity:1; transform:translateX(2px) scaleY(1.4)}}
+.do-glitch .hd{animation:av-glitch 1.6s steps(1)}
+@keyframes av-glitch{0%,12%,30%,46%,64%,100%{transform:none} 6%{transform:translateX(-1.6px) skewX(-6deg)} 20%{transform:translateX(1.8px)} 38%{transform:translate(-1px,.6px) skewX(5deg)} 56%{transform:translateX(1.2px) scaleX(1.04)}}
+.do-glitch .eye{animation:av-glitcheye 1.6s steps(1)}
+@keyframes av-glitcheye{0%,100%{transform:none} 20%,30%{transform:scaleY(.2)} 56%,64%{transform:translateX(1px)}}
+.do-extralife .mv-life{animation:av-1up 2.4s ease-out}
+.do-extralife .hd{animation:av-hop 2.4s ease-out}
 /* Dad reacts to his own props: a small dip and a lean toward the prop, then a settle. Moves that already move his head keep their own. */
 :where(.bot[class*="do-"]) .hd{animation:av-react 2.6s ease-in-out}
 @keyframes av-react{0%,100%{transform:none} 9%{transform:translateY(.8px) scale(1.02,.97)} 22%{transform:translateY(-1.2px) rotate(2.5deg)} 32%,70%{transform:rotate(3deg)} 84%{transform:rotate(-.7deg)} 92%{transform:rotate(.3deg)}}
@@ -2329,7 +2344,7 @@ textarea::placeholder{color:var(--muted)}
         <strong>Gym Class</strong><small>Coach Dad, whistle ready</small>
       </button>
       <button class="look" type="button" role="radio" data-look="cheat" aria-checked="false" id="lookCheat" hidden>
-        <span class="pv cheat"><svg aria-hidden="true" viewBox="0 0 64 64"><use href="#av-eighties"/></svg></span>
+        <span class="pv cheat"><svg aria-hidden="true" viewBox="0 0 64 64"><use href="#av-cheatcode"/></svg></span>
         <strong>Cheat Code</strong><small>Secret unlocked. Extra lives!</small>
       </button>
     </div>
@@ -3749,7 +3764,7 @@ const PLAYERS = {
   }
   // Personality in timing: quick, loose dads move faster; the professor, the bookworm and Grandpa take their time.
   const DAD_TEMPO = { skater:1.3, gamer:1.25, eighties:1.2, nineties:1.15, coach:1.15, chef:1.05, dojo:1.15, bucket:1.05, filmi:1.05, modern:1, fifties:.95, labdad:.95,
-    dracula:.9, festive:1, xmas:1.1, lucky:1, eiddad:.95, bookworm:.8, professor:.8, grandpa:.68 };
+    dracula:.9, festive:1, xmas:1.1, lucky:1, eiddad:.95, bookworm:.8, professor:.8, grandpa:.68, cheatcode:1.15 };
   const MOVE_SFX = { flip:"chefFlip", taste:"chefTaste", kiss:"chefKiss" };
   function avPlay(move, aloud){   // aloud: the player asked for this one, so it may make a sound
     if (!AV) return;
@@ -3771,7 +3786,7 @@ const PLAYERS = {
   }
   function renderAvPick(){
     $("avPick").innerHTML = `<button class="avb" type="button" role="radio" data-av="auto"><span class="auto">Auto</span><b>Match my look</b><small>Changes with it</small></button>` +
-      Object.entries(AV.AVATARS).filter(([k, a]) => (!a.secret || getPref("robodad.grandpa")) && (!a.season || seasonActive(a.season))).map(([k, a]) => `<button class="avb" type="button" role="radio" data-av="${k}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-${k}"/></svg><b>${esc(a.name)}</b><small>${esc(a.era)}</small></button>`).join("");
+      Object.entries(AV.AVATARS).filter(([k, a]) => (!a.secret || getPref(a.secret)) && (!a.season || seasonActive(a.season))).map(([k, a]) => `<button class="avb" type="button" role="radio" data-av="${k}"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-${k}"/></svg><b>${esc(a.name)}</b><small>${esc(a.era)}</small></button>`).join("");
     $("avPick").querySelectorAll(".avb").forEach(b => b.setAttribute("aria-checked", String(b.dataset.av === avPref)));
   }
   // Easter egg: tap RoboDad 5 times quickly (or say "back in my day") to meet Robo-Grandpa
@@ -3780,6 +3795,12 @@ const PLAYERS = {
     setPref("robodad.poked", "1");
     const now = Date.now(); taps = taps.filter(t => now - t < 3000); taps.push(now);
     if (taps.length >= 5 && AV?.AVATARS.grandpa && !getPref("robodad.grandpa")) { taps = []; unlockGrandpa(); } else avPlay(null, true);
+  }
+  // The cheat code's reward: his look, and him. A player who picked a specific dad gets switched to him too, or they'd never see who they unlocked.
+  function wearCheat(){
+    if (avPref !== "auto" && AV?.AVATARS.cheatcode) { avPref = "cheatcode"; setPref(AV_KEY, avPref); }
+    applyLook("cheat"); lookStation("cheat");
+    setTimeout(() => avPlay("konami"), 700);
   }
   function unlockGrandpa(){
     if (!AV?.AVATARS.grandpa || getPref("robodad.grandpa")) return;
@@ -4350,7 +4371,7 @@ const PLAYERS = {
     const el = $("reveal"), id = revealQ.shift();
     if (!id) {
       const wasOpen = !el.hidden; el.hidden = true; el.innerHTML = ""; revealReturn?.focus?.();
-      if (wasOpen) setTimeout(() => { dadProud(); window.RDClips?.play("did"); const m = AV?.AVATARS[avKind]?.moves || []; avPlay(m.find(x => ["victory", "oneup", "dad", "gg", "fistbump", "peace", "kids"].includes(x)) || null); }, 250);   // Dad celebrates with you
+      if (wasOpen) setTimeout(() => { dadProud(); window.RDClips?.play("did"); const m = AV?.AVATARS[avKind]?.moves || []; avPlay(m.find(x => ["victory", "oneup", "extralife", "dad", "gg", "fistbump", "peace", "kids"].includes(x)) || null); }, 250);   // Dad celebrates with you
       return;
     }
     const b = BADGES[id], r = RARITY[b.rar];
@@ -4367,7 +4388,7 @@ const PLAYERS = {
   $("reveal").addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "next") showReveal(); else if (act === "share") shareBadge($("reveal").dataset.id);
-    else if (act === "cheat") { applyLook("cheat"); lookStation("cheat"); showReveal(); }
+    else if (act === "cheat") { wearCheat(); showReveal(); }
     else if (act === "grandpa") { avPref = "grandpa"; setPref(AV_KEY, avPref); mountAvatar(document.documentElement.dataset.look || "classic"); showReveal(); setTimeout(() => avPlay("kids"), 700); }
   });
   $("reveal").addEventListener("keydown", (e) => { if (e.key === "Escape") { revealQ.length = 0; showReveal(); } });
@@ -5404,7 +5425,7 @@ const PLAYERS = {
   });
   if (!canSpeak) $("qVoiceWrap").hidden = true;
   // RoboDad "says" a word in his speech bubble during some idle moves
-  const SAY = { specs:"Hmm, interesting.", chalk:"Pop quiz!", idea:"Eureka!", goggles:"Safety first!", beaker:"Science!", poof:"Totally planned.", book:"Chapter one…", tea:"Ahh, Earl Grey.", shh:"Shh!", whistle:"Hustle!", clipboard:"Good form!", stopwatch:"New PB!", gg:"GG!", oneup:"1UP!", wave:"Hey!", peace:"Peace!", fistbump:"Bump!", victory:"Yes!", dad:"#1!", tipcap:"Howdy!",
+  const SAY = { specs:"Hmm, interesting.", chalk:"Pop quiz!", idea:"Eureka!", goggles:"Safety first!", beaker:"Science!", poof:"Totally planned.", book:"Chapter one…", tea:"Ahh, Earl Grey.", shh:"Shh!", whistle:"Hustle!", clipboard:"Good form!", stopwatch:"New PB!", gg:"GG!", oneup:"1UP!", konami:"↑↑↓↓…", glitch:"Gl-gl-glitch!", extralife:"Extra life!", wave:"Hey!", peace:"Peace!", fistbump:"Bump!", victory:"Yes!", dad:"#1!", tipcap:"Howdy!",
     hattip:"Yo!", collar:"Cool.", comb:"Lookin' good", ollie:"Rad!", pager:"Beep!", capflip:"Ta-da!", sip:"Ahh.", mash:"Go go!", nod:"Sup?", shades:"Deal with it.", glasses:"Hmm?", nap:"Zzz…", kids:"Kids these days!", bleh:"Bleh!", cape:"Good evening.", bat:"Eek!",
     windflip:"Wind on!", shimmy:"Let's dance!", dhishoom:"Dhishoom!", diya:"Let there be light.", sparkler:"Phataka!", namaste:"Happy Diwali!",
     cocoa:"Ahh, cocoa.", snowball:"Snowball!", pompom:"Brr!", lantern:"Happy New Year!", envelope:"Lucky money!", firecracker:"Pop pop!",
@@ -5592,7 +5613,7 @@ const PLAYERS = {
     const look = pickNew(looks, cur);
     let av = avPref;
     if (AV) {
-      const ok = (k) => AV.AVATARS[k] && (!AV.AVATARS[k].secret || getPref("robodad.grandpa")) && (!AV.AVATARS[k].season || seasonActive(AV.AVATARS[k].season));
+      const ok = (k) => AV.AVATARS[k] && (!AV.AVATARS[k].secret || getPref(AV.AVATARS[k].secret)) && (!AV.AVATARS[k].season || seasonActive(AV.AVATARS[k].season));
       const own = AV.LOOK_AVATAR[look];
       av = own && ok(own) ? own : pickNew(Object.keys(AV.AVATARS).filter(ok), avKind);
     }
@@ -5798,9 +5819,9 @@ const PLAYERS = {
         setPref("robodad.family", j.token); codeUI();
         secretReveal("FAMILY MODE ON", "Hey, it's your dad's RoboDad", "Your dad set this up just for you. Same rules, more inside jokes.", head, "next", "Let's go!");
       } else if (j.egg === "cheat") {
-        setPref("robodad.egg.cheat", "1"); codeUI();
-        const eighties = AV ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS.eighties.svg}</svg>` : "";
-        secretReveal("CHEAT CODE ACCEPTED", "Cheat Code Dad", "You found the secret look. Extra lives, extra puns. Don't tell everyone. (Okay, tell everyone.)", eighties, "cheat", "Wear the look");
+        setPref("robodad.egg.cheat", "1"); codeUI(); if (AV) renderAvPick();
+        const cheatDad = AV ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS.cheatcode.svg}</svg>` : "";
+        secretReveal("CHEAT CODE ACCEPTED", "Cheat Code Dad", "A secret dad and a secret look, only for people who know the code. Extra lives, extra puns. Don't tell everyone. (Okay, tell everyone.)", cheatDad, "cheat", "Make him my dad");
       }
     } catch { codeMsg.textContent = "Couldn't reach RoboDad. Check your connection and try again."; codeMsg.hidden = false; }
     finally { $("codeGo").disabled = false; }
@@ -5813,9 +5834,9 @@ const PLAYERS = {
   function vaultSecrets(){
     const avSvg = (k) => (AV && AV.AVATARS[k]) ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS[k].svg}</svg>` : "";
     return [
-      { id:"cheat", name:"Cheat Code Dad", icon: avSvg("eighties") || "🎮", found: !!getPref("robodad.egg.cheat"),
+      { id:"cheat", name:"Cheat Code Dad", icon: avSvg("cheatcode") || "🎮", found: !!getPref("robodad.egg.cheat"),
         hint:"A secret look for gamers. The most famous cheat code of the 80s starts with four moves. Type them in.",
-        got:"Found! A totally 80s look with extra lives.", go:"Wear it" },
+        got:"Found! An 8-bit dad of his own, gold-and-black look, extra lives.", go:"Wear it" },
       { id:"grandpa", name:"Robo-Grandpa", icon: avSvg("grandpa") || "👴", found: !!getPref("robodad.grandpa"),
         hint:"No code needed. RoboDad is ticklish. Try tapping him… a lot.",
         got:"Found! Grandpa's here, cardigan and all.", go:"Use him" },
@@ -5862,7 +5883,7 @@ const PLAYERS = {
   $("vaultList").addEventListener("click", (e) => {
     const id = e.target.closest("[data-vs]")?.dataset.vs; if (!id) return;
     closeVault(false);
-    if (id === "cheat") { applyLook("cheat"); lookStation("cheat"); }
+    if (id === "cheat") wearCheat();
     else if (id === "grandpa") { avPref = "grandpa"; setPref(AV_KEY, avPref); mountAvatar(document.documentElement.dataset.look || "classic"); setTimeout(() => avPlay("kids"), 300); }
   });
   chestUI();

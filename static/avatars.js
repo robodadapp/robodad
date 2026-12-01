@@ -48,7 +48,16 @@
   };
 
   const torso = (fill) => `<path d="M3 64 C5 55 12 50.5 21 49.5 L32 51 L43 49.5 C52 50.5 59 55 61 64 Z" fill="${fill}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
-  const spark = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -3.6 L1 -1 L3.6 0 L1 1 L0 3.6 L-1 1 L-3.6 0 L-1 -1Z" fill="#fff" stroke="#F2B533" stroke-width=".6"/>`;
+  // Cheat Code Dad's 8-bit parts: a key cap with an arrow (for the ↑↑↓↓ move) and a pixel heart (his extra life).
+  const keyCap = (x, y, dir, n) => `<g class="k k${n}"><rect x="${x}" y="${y}" width="7" height="7" rx="1.4" fill="#F5C518" stroke="#111" stroke-width="1"/>`
+    + `<path d="${dir === "up" ? `M${x + 3.5} ${y + 1.6} L${x + 5.6} ${y + 4.6} H${x + 1.4}Z` : `M${x + 3.5} ${y + 5.4} L${x + 5.6} ${y + 2.4} H${x + 1.4}Z`}" fill="#111"/></g>`;
+  const pxHeart = (x, y, s) => {
+    const rows = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
+    let d = "";
+    rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === "X") d += `M${x + i * s} ${y + j * s}h${s}v${s}h${-s}z`; }));
+    return `<path d="${d}" fill="#FF4D6D"/><path d="M${x + s} ${y + s}h${s}v${s}h${-s}z" fill="#fff" opacity=".8"/>`;
+  };
+  const spark = (x, y, s = 1) =>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -3.6 L1 -1 L3.6 0 L1 1 L0 3.6 L-1 1 L-3.6 0 L-1 -1Z" fill="#fff" stroke="#F2B533" stroke-width=".6"/>`;
 
   const AVATARS = {
     fifties: {
@@ -347,7 +356,7 @@
         <circle cx="27" cy="55.5" r="2.2" fill="#C2185B"/><circle cx="32" cy="54.5" r="2.4" fill="#F2C14E"/><circle cx="37" cy="55.5" r="2.2" fill="#8BC34A"/><circle cx="29.5" cy="53" r="1.8" fill="#FF9A1F"/><circle cx="34.5" cy="53" r="1.8" fill="#F8F1E3" stroke="#C99A2E" stroke-width=".5"/></g>`,
     },
     grandpa: {
-      name: "Robo-Grandpa", era: "Secret", secret: true, moves: ["glasses", "nap", "kids"],
+      name: "Robo-Grandpa", era: "Secret", secret: "robodad.grandpa", moves: ["glasses", "nap", "kids"],
       svg: `<g class="body">${torso("#8E3B46")}
     <path d="M23 49.5 L32 62 L41 49.5Z" fill="#F4EEE2" stroke="${INK}" stroke-width="1.4"/>
     <path d="M20 49.8 L32 64 L26 64 L16 52Z M44 49.8 L32 64 L38 64 L48 52Z" fill="#C9763B" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>
@@ -496,8 +505,33 @@
       <g class="mv mv-fist" opacity="0"><rect x="24" y="44" width="16" height="13" rx="5" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
         <path d="M28 44.5 v5 M32 44.5 v5 M36 44.5 v5" stroke="${INK}" stroke-width="1.4"/></g>`,
     },
+    // The secret dad behind the ↑↑↓↓ code. Drawn to read as nobody else at a glance: a blocky 8-bit flat-top,
+    // square pixel eyes, one cocked brow (he knows something you don't), black-and-gold bomber with a D-pad on his tee.
+    cheatcode: {
+      name: "Cheat Code Dad", era: "Secret", secret: "robodad.egg.cheat", moves: ["konami", "glitch", "extralife"],
+      svg: `<g class="body">${torso("#15151C")}
+        <path d="M22 49.8 L32 64 L42 49.8Z" fill="#E63950" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M22 49.8 L32 64 M42 49.8 L32 64" stroke="#F5C518" stroke-width="1.6"/>
+        <path d="M20.5 49.6 L26 56 L23.5 58 L17.5 51.3Z M43.5 49.6 L38 56 L40.5 58 L46.5 51.3Z" fill="#F5C518" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M6.6 58.5 L13.5 52.6 M8.4 61 L15 55.2 M57.4 58.5 L50.5 52.6 M55.6 61 L49 55.2" stroke="#F5C518" stroke-width="1.3" stroke-linecap="square"/>
+        <path d="M30.5 53.3 h3 v2.2 h2.2 v3 h-2.2 v2.2 h-3 v-2.2 h-2.2 v-3 h2.2z" fill="#F5C518" stroke="#111" stroke-width=".8" stroke-linejoin="miter"/>
+      </g>${neck}
+      <g class="hd">${head}
+        <path d="M11.5 29 V19.5 H13.5 V12.5 H16.5 V6.5 H47.5 V12.5 H50.5 V19.5 H52.5 V29 H49.5 V21 H41.5 V19.5 H22.5 V21 H14.5 V29Z" fill="#15151C" stroke="${INK}" stroke-width="2" stroke-linejoin="miter"/>
+        <path d="M19 9 h3 v3 h-3z M23 9 h3 v3 h-3z M40 9 h3 v3 h-3z M16 14.5 h2.5 v2.5 h-2.5z" fill="#F5C518"/>
+        <g class="eye eye-l"><rect x="19.4" y="26.6" width="7.2" height="7.2" fill="${FACE}"/><rect x="22.6" y="27.6" width="2.6" height="2.6" fill="#fff"/></g>
+        <g class="eye eye-r"><rect x="37.4" y="26.6" width="7.2" height="7.2" fill="${FACE}"/><rect x="40.6" y="27.6" width="2.6" height="2.6" fill="#fff"/></g>
+        <path class="brow brow-l" d="M18.6 24.6 H27.4" fill="none" stroke="${FACE}" stroke-width="2.4"/>
+        <path class="brow brow-r" d="M36.6 24 H40.6 V22.6 H45.4" fill="none" stroke="${FACE}" stroke-width="2.4" stroke-linejoin="miter"/>
+        <path class="mouth" d="M25.2 39.6 H28 V41.8 H35.6 V39.6 H38.6 V37.2" fill="none" stroke="${FACE}" stroke-width="2.3" stroke-linejoin="miter"/>
+        <g class="mv mv-glitch" opacity="0"><rect x="9" y="27.5" width="27" height="2.6" fill="#FF4D6D" opacity=".85"/><rect x="30" y="35" width="26" height="2.2" fill="#2DE2E6" opacity=".85"/>
+          <rect x="47" y="23" width="3" height="3" fill="#F5C518"/><rect x="13" y="38" width="2.4" height="2.4" fill="#2DE2E6"/></g>
+      </g>
+      <g class="mv mv-konami" opacity="0">${keyCap(16, -2.5, "up", 1)}${keyCap(24.2, -2.5, "up", 2)}${keyCap(32.6, -2.5, "down", 3)}${keyCap(40.8, -2.5, "down", 4)}</g>
+      <g class="mv mv-life" opacity="0">${pxHeart(47, 2, 1.7)}<text x="51" y="20.5" text-anchor="middle" font-family="Nunito, sans-serif" font-size="6.5" font-weight="900" fill="#F5C518" stroke="#111" stroke-width=".9" paint-order="stroke">+1</text></g>`,
+    },
   };
-  const LOOK_AVATAR = { classic: "modern", arcade: "eighties", vhs: "nineties", y2k: "bucket", diner: "fifties", skate: "skater", gamer: "gamer", summer: "bucket", halloween: "dracula", bolly: "filmi", diwali: "festive", winter: "xmas", lunar: "lucky", eid: "eiddad", chalk: "professor", lab: "labdad", library: "bookworm", gym: "coach", cheat: "eighties" };
+  const LOOK_AVATAR = { classic: "modern", arcade: "eighties", vhs: "nineties", y2k: "bucket", diner: "fifties", skate: "skater", gamer: "gamer", summer: "bucket", halloween: "dracula", bolly: "filmi", diwali: "festive", winter: "xmas", lunar: "lucky", eid: "eiddad", chalk: "professor", lab: "labdad", library: "bookworm", gym: "coach", cheat: "cheatcode" };
 
   // ---------- Rig ----------
   // Each dad is wrapped in layers so his idle life and his moves stack instead of fighting:
@@ -528,7 +562,7 @@
   // Without the page's variables (share cards) the fallbacks keep him as drawn, unless toneSvg bakes the choice in.
   // HAIR_PARTS: how many shapes right after the head are his hair. Robo-Grandpa keeps his own hair; he can still grow a beard.
   const HAIR_PARTS = { fifties:3, modern:2, eighties:2, nineties:1, chef:1, skater:1, gamer:2, bucket:1, dracula:3, filmi:2, festive:1,
-    xmas:0, lucky:3, eiddad:1, grandpa:0, professor:4, labdad:1, bookworm:4, coach:1, dojo:2 };
+    xmas:0, lucky:3, eiddad:1, grandpa:0, professor:4, labdad:1, bookworm:4, coach:1, dojo:2, cheatcode:2 };
   const HAIRS = { drawn:"As drawn", bald:"Bald", grey:"Grey temples", curls:"Curls" };
   const HATTED = new Set(["nineties", "chef", "skater", "bucket", "xmas", "coach"]);   // their hat sits on top, so curls only show at the sides
   // Curls: his own haircut, curled. The same outline gets a scalloped edge (round dots along it) and a ring of curl marks inside,

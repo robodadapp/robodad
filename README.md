@@ -354,6 +354,7 @@ Groq's free tier allows about 3,600 characters of speech a day for the Orpheus v
 - **Daily Dad Challenge**: 40 small real-world tasks, one per day (same for everyone), on the welcome screen and dashboard. Honour system, with a forgiving streak (one missed day is forgiven, and nothing is lost when it ends); 7 done unlocks the secret "Challenge Accepted" badge. Stored only on the device.
 - **Dad-joke cards**: "Share joke" on joke replies and "Share it" on the joke of the day make a 1080×1350 picture.
 - **Easter egg**: tap RoboDad 5 times quickly, or say "back in my day", to unlock Robo-Grandpa.
+- **Easter egg**: the cheat code (`/api/code`) unlocks the Cheat Code look and Cheat Code Dad (`cheatcode` in `static/avatars.js`), a secret 8-bit dad with his own moves (konami, glitch, extra life). Secret dads carry `secret: "<pref key>"` and only appear in the picker once that pref is set.
 - **For parents** page at `/parents`.
 - **Keep-awake**: `.github/workflows/keep-awake.yml` pings `/health` every 10 minutes (free on public repos; GitHub pauses scheduled jobs after 60 days without commits).
 
