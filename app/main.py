@@ -659,6 +659,11 @@ async def tiles_page():
     return FileResponse(os.path.join(STATIC_DIR, "tiles.html"), headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/motion")
+async def motion_page():
+    return FileResponse(os.path.join(STATIC_DIR, "motion.html"), headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/attic")
 async def attic_page():
     return FileResponse(os.path.join(STATIC_DIR, "attic.html"), headers={"Cache-Control": "no-cache"})
