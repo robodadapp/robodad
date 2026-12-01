@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/static/age-gate.js?v=2"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Motion games · RoboDad</title>
+<meta name="description" content="RoboDad's motion games: the same grammar, vocabulary, maths and language practice, but your hands are busy. Swipe, steer and blast your way to the right answer.">
+<meta name="theme-color" content="#0B0B14">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B14; --panel:#16142A; --ink:#FFF6D6; --muted:#9A93B8; --gold:#F5C518; --edge:#2A2650; --ok:#5EEA9A; --bad:#FF5A6E}
+*{box-sizing:border-box}
+html,body{margin:0; background:var(--bg); color:var(--ink); font:700 16px/1.4 "Nunito", ui-rounded, system-ui, sans-serif; overscroll-behavior:none}
+body{min-height:100dvh; padding:10px 12px calc(14px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:8px}
+button{font:inherit; color:inherit}
+.top{width:100%; max-width:460px; display:flex; justify-content:space-between; align-items:center; gap:8px}
+.top a,.top button{min-height:40px; display:inline-flex; align-items:center; gap:6px; color:var(--ink); background:transparent; border:2px solid var(--edge); border-radius:12px; padding:0 12px; font-size:14px; font-weight:800; text-decoration:none; cursor:pointer}
+.top a:hover,.top button:hover{border-color:var(--gold)}
+h1{margin:0; font-size:1.1rem; font-weight:900; text-align:center; font-family:var(--lookfont, inherit)}
+:focus-visible{outline:3px solid #4C80B8; outline-offset:2px}
+
+.hud{width:100%; max-width:460px; display:flex; align-items:center; gap:10px; font-weight:900; font-size:15px}
+.hud .hearts{color:var(--bad); letter-spacing:2px; font-size:18px}
+.hud .hearts i{font-style:normal; opacity:.25}
+.hud .hearts i.on{opacity:1}
+.hud .bar{flex:1; height:8px; border-radius:99px; background:var(--edge); overflow:hidden}
+.hud .bar i{display:block; height:100%; width:0; background:var(--gold); border-radius:99px; transition:width .3s}
+.hud .streak{min-width:3.2em; text-align:right}
+
+.prompt{width:100%; max-width:460px; min-height:74px; background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:8px 14px; display:flex; flex-direction:column; justify-content:center; text-align:center}
+.prompt small{display:block; color:var(--muted); font-size:13px; font-weight:800; line-height:1.3}
+.prompt p{margin:2px 0 0; font-size:clamp(16px, 4.6vw, 19px); font-weight:900; line-height:1.25}
+.prompt p em{font-style:normal; color:var(--gold)}
+.prompt .ctx{font-size:14px; color:var(--muted); font-weight:700; margin-top:2px}
+.prompt.flash-ok{border-color:var(--ok)} .prompt.flash-bad{border-color:var(--bad)}
+
+.stage{position:relative; width:100%; max-width:460px; flex:1 1 auto; min-height:320px; max-height:620px; border:3px solid var(--edge); border-radius:18px; overflow:hidden; background:#07070E; touch-action:none; user-select:none; -webkit-user-select:none}
+canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.pad{width:100%; max-width:460px; display:flex; gap:8px}
+.pad button{flex:1; min-height:52px; border:2px solid var(--edge); background:var(--panel); border-radius:14px; font-weight:900; font-size:15px; cursor:pointer}
+.pad button:active{transform:scale(.97); border-color:var(--gold)}
+.pad[hidden]{display:none}
+
+/* overlays inside the stage: intro, why-card, pause, results */
+.ov{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:14px; background:rgba(7,7,14,.72); backdrop-filter:blur(2px); z-index:2; overflow:auto}
+.ov[hidden]{display:none}
+.card{width:100%; max-width:380px; background:var(--panel); border:2px solid var(--edge); border-radius:18px; padding:16px; text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.card h2{margin:0 0 4px; font-size:1.4rem; font-weight:900; font-family:var(--lookfont, inherit)}
+.card p{margin:6px 0}
+.card .how{color:var(--muted); font-weight:700}
+.card .best{color:var(--gold); font-size:14px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0 4px}
+.chips button{min-height:38px; padding:0 12px; border-radius:99px; border:2px solid var(--edge); background:transparent; font-weight:800; font-size:14px; cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--gold); color:#1B1530; border-color:var(--gold)}
+.go{display:block; width:100%; min-height:54px; margin-top:12px; border:0; border-radius:14px; background:var(--gold); color:#1B1530; font-weight:900; font-size:19px; cursor:pointer}
+.go:active{transform:scale(.98)}
+.ghost{display:inline-block; margin-top:10px; background:none; border:0; color:var(--muted); font-weight:800; font-size:14px; text-decoration:underline; cursor:pointer}
+.toggle{display:inline-flex; align-items:center; gap:8px; margin-top:8px; font-size:14px; color:var(--muted); cursor:pointer}
+.toggle input{width:18px; height:18px; accent-color:var(--gold)}
+.why .verdict{font-size:1.25rem; font-weight:900; color:var(--bad)}
+.why .right{display:inline-block; margin:6px 0; padding:6px 12px; border-radius:12px; background:rgba(94,234,154,.14); border:2px solid var(--ok); color:var(--ok); font-weight:900}
+.why .ex{font-weight:700; color:var(--ink)}
+.res{width:100%; max-width:380px}
+
+/* the menu, when no game is picked */
+.menu{width:100%; max-width:460px; display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.menu a{display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:16px; border:2px solid var(--edge); background:var(--panel); color:var(--ink); text-decoration:none}
+.menu a:hover{border-color:var(--gold)}
+.menu a span{font-size:28px}
+.menu a b{font-weight:900}
+.menu a small{color:var(--muted); font-weight:700; font-size:13px}
+.menu-h{width:100%; max-width:460px; margin:4px 0 0; color:var(--muted); font-size:14px; text-align:center}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+@media (max-height:640px){ .prompt{min-height:60px; padding:6px 12px} .prompt p{font-size:16px} .pad button{min-height:44px} }
+</style>
+</head>
+<body>
+  <div class="top">
+    <a href="/?tab=play" id="exitBtn" aria-label="Exit to Play">← Play</a>
+    <h1 id="title">Motion games</h1>
+    <button id="muteBtn" type="button" aria-pressed="false">🔊</button>
+  </div>
+  <div id="menu" hidden></div>
+  <div id="game" style="display:none">
+    <div class="hud"><span class="hearts" id="hearts" aria-label="3 hearts left"><i class="on">♥</i><i class="on">♥</i><i class="on">♥</i></span>
+      <span class="bar" aria-hidden="true"><i id="bar"></i></span><span id="count">0/12</span><span class="streak" id="streak">🔥 0</span></div>
+    <div class="prompt" id="prompt" aria-live="polite"><small id="pk">Get ready</small><p id="pq">…</p><div class="ctx" id="pc"></div></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img" aria-label="Game screen"></canvas>
+      <div class="ov" id="ov" hidden></div>
+    </div>
+    <div class="pad" id="pad" hidden></div>
+  </div>
+  <p class="sr" id="live" aria-live="assertive"></p>
+  <svg id="avSprite" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+  <script src="/static/game-look.js?v=1"></script>
+  <script src="/static/sfx.js?v=3"></script>
+  <script src="/static/avatars.js?v=52"></script>
+  <script src="/static/robo-xp.js?v=2"></script>
+  <script src="/static/grammar.js?v=6"></script>
+  <script src="/static/vocab.js"></script>
+  <script src="/static/maths.js"></script>
+  <script src="/static/lessons.js"></script>
+  <script src="/static/motion.js?v=1"></script>
+</body>
+</html>

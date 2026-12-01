@@ -60,10 +60,22 @@
     blitz: `<svg viewBox="0 0 160 96" aria-hidden="true"><rect width="160" height="96" fill="#111827"/><circle cx="80" cy="50" r="34" fill="#1F2937" stroke="#FBBF24" stroke-width="4"/><path d="M80 50 V24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M80 50 L98 60" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
       <path d="M80 16 A34 34 0 0 1 112 38" fill="none" stroke="#EF4444" stroke-width="6"/><text x="80" y="92" text-anchor="middle" font-size="10" font-weight="900" fill="#FBBF24" letter-spacing="2">60 SECONDS</text>
       ${[[18, 20], [30, 60], [130, 24], [140, 64]].map(([x, y]) => `<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="#FDE68A"/>`).join("")}</svg>`,
+    blastWords: `<svg viewBox="0 0 160 96" aria-hidden="true"><defs><linearGradient id="phblastWords" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E0A24"/><stop offset="1" stop-color="#241048"/></linearGradient></defs>
+      <rect width="160" height="96" fill="url(#phblastWords)"/>${[[20, 14], [64, 40], [130, 10], [150, 60], [10, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".7"/>`).join("")}
+      ${[["vivid", 34, 34, 17], ["brave", 112, 40, 17], ["bold", 140, 20, 12]].map(([t, x, y, r]) => `<path d="M${x - r * 0.5} ${y - r * 0.3} L${x} ${y - r * 1.8} L${x + r * 0.5} ${y - r * 0.3}z" fill="#FFB547" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="#7C5BD0" stroke="#3A2A7A" stroke-width="3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${r > 15 ? 11 : 9}" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">${t}</text>`).join("")}
+      <path d="M0 86 H160 V96 H0z" fill="#3A2A7A"/><path d="M80 86 L80 70" stroke="#E8ECF5" stroke-width="5" stroke-linecap="round"/><path d="M80 70 L112 44" stroke="#FFE066" stroke-width="2" stroke-dasharray="3 3"/><circle cx="80" cy="86" r="8" fill="#E8ECF5"/></svg>`,
+    blastMaths: `<svg viewBox="0 0 160 96" aria-hidden="true"><defs><linearGradient id="phblastMaths" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0F08"/><stop offset="1" stop-color="#3A1D0B"/></linearGradient></defs>
+      <rect width="160" height="96" fill="url(#phblastMaths)"/>${[[20, 14], [64, 40], [130, 10], [150, 60], [10, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".7"/>`).join("")}
+      ${[["81", 34, 32, 15], ["24", 112, 40, 17], ["−5", 140, 18, 12]].map(([t, x, y, r]) => `<path d="M${x - r * 0.5} ${y - r * 0.3} L${x} ${y - r * 1.8} L${x + r * 0.5} ${y - r * 0.3}z" fill="#FFB547" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="#E08A0B" stroke="#7C2D12" stroke-width="3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${r > 15 ? 11 : 9}" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">${t}</text>`).join("")}
+      <path d="M0 86 H160 V96 H0z" fill="#7C2D12"/><path d="M80 86 L80 70" stroke="#E8ECF5" stroke-width="5" stroke-linecap="round"/><path d="M80 70 L112 44" stroke="#FFE066" stroke-width="2" stroke-dasharray="3 3"/><circle cx="80" cy="86" r="8" fill="#E8ECF5"/></svg>`,
+    blastPhrase: `<svg viewBox="0 0 160 96" aria-hidden="true"><defs><linearGradient id="phblastPhrase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04161A"/><stop offset="1" stop-color="#0B3A40"/></linearGradient></defs>
+      <rect width="160" height="96" fill="url(#phblastPhrase)"/>${[[20, 14], [64, 40], [130, 10], [150, 60], [10, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff" opacity=".7"/>`).join("")}
+      ${[["Salut", 34, 34, 17], ["Hola", 112, 40, 17], ["नमस्ते", 140, 18, 13]].map(([t, x, y, r]) => `<path d="M${x - r * 0.5} ${y - r * 0.3} L${x} ${y - r * 1.8} L${x + r * 0.5} ${y - r * 0.3}z" fill="#FFB547" opacity=".55"/><circle cx="${x}" cy="${y}" r="${r}" fill="#1FA89B" stroke="#0E5E57" stroke-width="3"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${r > 15 ? 11 : 9}" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">${t}</text>`).join("")}
+      <path d="M0 86 H160 V96 H0z" fill="#0E5E57"/><path d="M80 86 L80 70" stroke="#E8ECF5" stroke-width="5" stroke-linecap="round"/><path d="M80 70 L112 44" stroke="#FFE066" stroke-width="2" stroke-dasharray="3 3"/><circle cx="80" cy="86" r="8" fill="#E8ECF5"/></svg>`,
   };
   // the hands-on games already have drawn thumbnails in brain.js: reuse them so the card matches the game
   const brainThumb = (k) => (window.BrainGame?.thumb?.(k) || "").replace("<svg ", '<svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" ');
-  const art = (g) => (g.thumb ? brainThumb(g.thumb) : ART[g.k] || brainThumb(g.k)) || ART.daily;
+  const art = (g) => (g.thumb ? brainThumb(g.thumb) : ART[g.art || g.k] || brainThumb(g.k)) || ART.daily;
 
   // ---------- the games, sorted ----------
   // go: an index.html GO route (data-go); href: its own page
@@ -80,14 +92,19 @@
     { id: "words", icon: "📚", name: "Word Adventures", blurb: "Words, grammar and big comebacks", games: [
       { k: "tiles", title: "Tile Talk", sub: "Build words, beat Dad on the board", href: "/tiles", feat: true, tag: "Classic" },
       { k: "duel", title: "Vocab Duel", sub: "Battle 6 dads with words", go: "v-duel", tag: "Battle" },
-      { k: "tm", title: "Time Machine", sub: "Send silly sentences through time", go: "g-tm", tag: "New look" },
-      { k: "pairs", title: "Tense Trouble", sub: "Pick the reply that means it", go: "g-pairs" },
-      { k: "spot", title: "Sort It!", sub: "Simile, metaphor or analogy?", go: "g-spot" },
-      { k: "finish", title: "Finish the Analogy", sub: "Fish is to water as…", go: "g-finish" },
+      { k: "warp", art: "tm", title: "Time Warp", sub: "Fly through the right verb", href: "/motion?g=warp", tag: "Motion" },
+      { k: "dash", art: "pairs", title: "Tense Dash", sub: "Fly through the reply that means it", href: "/motion?g=dash", tag: "Motion" },
+      { k: "sort", art: "spot", title: "Sort It!", sub: "Swipe falling sentences into bins", href: "/motion?g=sort", tag: "Motion" },
+      { k: "lanes", art: "finish", title: "Analogy Lanes", sub: "Steer into the missing word", href: "/motion?g=lanes", tag: "Motion" },
+    ] },
+    { id: "blast", icon: "☄️", name: "Blast & Learn", blurb: "Vocab, maths and languages, at speed", games: [
+      { k: "blastWords", title: "Word Blaster", sub: "Blast the word that fits", href: "/motion?g=words", tag: "Motion" },
+      { k: "blastMaths", title: "Maths Meteors", sub: "Grades 7 to 10, before it lands", href: "/motion?g=maths", tag: "Motion" },
+      { k: "blastPhrase", title: "Phrase Meteors", sub: "French, Spanish, Hindi and more", href: "/motion?g=phrase", tag: "Motion" },
     ] },
   ];
-  const QUEST_GO = { duel: "v-duel", tm: "g-tm", pairs: "g-pairs", safe: "b-safe", run: "b-run", lights: "b-lights" };
-  const QUEST_HREF = { chess: "/chess", tiles: "/tiles" };
+  const QUEST_GO = { duel: "v-duel", safe: "b-safe", run: "b-run", lights: "b-lights" };
+  const QUEST_HREF = { chess: "/chess", tiles: "/tiles", tm: "/motion?g=warp", pairs: "/motion?g=dash" };
 
   function quick() {
     const b = (read("robodad.langProgress") || {}).brain || {}, no = safeNo();

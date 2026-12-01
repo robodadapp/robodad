@@ -39,6 +39,8 @@ jobs:
         run: node scripts/test_safe.js
       - name: RoboDad XP (levels, quests, weekly challenge, backfill)
         run: node scripts/test_robo_xp.js
+      - name: Motion games (every deck has one right answer per question)
+        run: node scripts/test_motion.js
       - name: Link previews, sitemap and the page-not-found screen
         run: python scripts/test_seo.py
       - name: O.T.T.O (own home and address, redirects; RoboDad unchanged)
