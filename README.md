@@ -441,3 +441,21 @@ create table if not exists public.clicks (id bigint generated always as identity
   created_at timestamptz not null default now(), kind text not null, name text not null);
 alter table public.clicks enable row level security;
 ```
+
+## RoboDad XP and the Play hub (v1.84)
+
+One progression across every game, kept on the device like the rest of RoboDad's progress.
+
+- **`static/robo-xp.js`** (`window.RoboXP`): XP, levels (each needs 40 more XP than the last: 100, 140, 180…), titles from Rookie to Dad's Equal,
+  a play streak, three daily quests and a weekly challenge picked from the date (so everyone gets the same ones), a daily chest, unlockable
+  player-card styles, the XP toast, the level-up celebration and the shared end-of-round reward card (`RoboXP.results`).
+  Stored in localStorage `robodad.xp`. The first run counts past games (Brain Teasers points, Vocab Duel and grammar XP, Tile Talk games,
+  chess boards, lessons) so returning players don't start at zero.
+- **Games report in with one call:** `RoboXP.award(game, xp, { finished, events, quiet })` or `RoboXP.track(event)`.
+  Chess and Tile Talk call it once at game end; Brain Teasers calls it quietly from its own `award()`; Vocab Duel and the grammar games at the end of a round;
+  the Daily Dad Challenge feeds the family quest.
+- **`static/play-hub.js`** (`window.PlayHub`) draws the Play sheet: player card, quests, chest, weekly challenge, then every game by category
+  (Quick Play, Brain & Logic, Word Adventures, Play with your real dad), each with a drawn SVG card. Buttons use `data-go`, routed by `GO` in
+  `index.html` (`b-*` Brain Teasers games via `BrainGame.go()`, `g-*` grammar rounds via `GrammarGame.play()`, `v-duel`).
+- `node scripts/test_robo_xp.js` checks levels, quest picking, the weekly challenge, the chest, the streak and the backfill.
+
