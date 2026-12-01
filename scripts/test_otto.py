@@ -59,6 +59,11 @@ r = client.post("/api/code", json={"code": "press start", "hunt": 0}, headers=OT
 j = r.json() if r.status_code == 200 else {}
 check("hunt starts on otto.robodad.app", j.get("kind") == "hunt" and j.get("chapter") == 1, r.text[:80])
 
+# the old RoboDad offline worker removes itself on the Otto address, so it can't keep showing RoboDad
+r = client.get("/sw.js", headers=OTTO)
+check("sw.js is served on otto.robodad.app", r.status_code == 200 and "no-cache" in r.headers.get("cache-control", ""))
+check("sw.js steps aside on the Otto address", "OTTO_HOST" in r.text and "registration.unregister()" in r.text)
+
 # robodad.app is still RoboDad
 r = client.get("/", headers=APP)
 check("robodad.app / is still RoboDad", r.status_code == 200 and "otto.js" not in r.text)
