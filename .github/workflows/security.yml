@@ -35,6 +35,8 @@ jobs:
           python scripts/test_tiles_api.py
       - name: Brain teaser answer key
         run: node scripts/check_brain.js
+      - name: Crack Dad's Safe (daily safes, difficulty ramp, Master Vault)
+        run: node scripts/test_safe.js
       - name: RoboDad XP (levels, quests, weekly challenge, backfill)
         run: node scripts/test_robo_xp.js
       - name: Link previews, sitemap and the page-not-found screen
