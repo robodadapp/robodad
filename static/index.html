@@ -287,6 +287,8 @@ button,textarea{font:inherit;color:inherit}
   background:radial-gradient(circle, rgba(255,255,255,.9) 0 1.6px, transparent 2.2px) 0 0 / 70px 70px, radial-gradient(circle, rgba(255,255,255,.6) 0 1.2px, transparent 1.8px) 35px 20px / 50px 50px;
   animation:snowfall 14s linear infinite; opacity:.7}
 @keyframes snowfall{to{background-position:20px 700px, 55px 520px}}
+/* the snow sits above everything, so it fades out while a game or sheet is open: no flakes over the words you're reading */
+:root[data-look="winter"] body:has(.overlay:not([hidden]):not(#gate))::after{opacity:0; transition:opacity .3s}
 :root[data-look="winter"] .top{background:rgba(14,31,58,.92); border-bottom:1px solid #2A436B}
 :root[data-look="winter"] .hello h2{color:#fff; text-shadow:0 2px 0 #E84855, 0 0 16px rgba(191,227,255,.4); line-height:1.12}
 :root[data-look="winter"] .hello::after{content:""; position:absolute; z-index:-1; left:-24px; right:-24px; bottom:-30px; height:40px;
@@ -1295,6 +1297,58 @@ input[type=range]{width:100%; accent-color:var(--mustard)}
 .g-replies .g-msg.out.sent{outline:3px solid rgba(255,255,255,.7)}
 .g-scene{margin:0; align-self:center; padding:4px 12px; border-radius:12px; background:rgba(0,0,0,.07); color:#3B4560; font-weight:800; font-size:.85rem; text-align:center}
 .g-ask{margin:2px 0; font-weight:900; color:#1C2438} .g-ask span{display:block; font-weight:700; font-size:.8rem; color:#5A6785}
+/* the chat panel is always light, so beat ".card p" (muted, pale on dark looks) */
+.card .g-chat .g-ask, .card .g-chat .g-msg p{color:#1C2438} .card .g-chat .g-scene{color:#3B4560}
+/* ---------- Silly Sentence Time Machine: an illustrated machine instead of a text quiz ---------- */
+.tm{--tc:#5EEA9A; flex:none; position:relative; overflow:hidden; margin:4px 0 8px; padding:12px; border-radius:22px; color:#EAF6FF;
+  background:radial-gradient(120% 80% at 80% 10%, color-mix(in srgb, var(--tc) 30%, transparent), transparent 60%), linear-gradient(160deg, #1B1F3B, #0E1124);
+  border:2px solid color-mix(in srgb, var(--tc) 55%, #2A2F55); box-shadow:inset 0 0 0 4px rgba(255,255,255,.04), 0 10px 24px rgba(0,0,0,.25)}
+.tm-past, .tm-neg, .tm-question{--tc:#F5B04A} .tm-neg{--tc:#FF6B6B} .tm-perfect{--tc:#B48CFF} .tm-now{--tc:#5EEA9A} .tm-future{--tc:#4FD8FF}
+.tm-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+.tm-dest{font-weight:900; font-size:.82rem; letter-spacing:.04em; padding:5px 10px; border-radius:999px; background:color-mix(in srgb, var(--tc) 22%, transparent); border:1px solid color-mix(in srgb, var(--tc) 60%, transparent)}
+.tm-fuel{display:flex; gap:3px} .tm-fuel i{width:9px; height:16px; border-radius:3px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18)}
+.tm-fuel i.on{background:var(--tc); box-shadow:0 0 8px var(--tc)} .tm-fuel i.off{background:#5A2333} .tm-fuel i.pop{animation:tm-cell .5s ease-out}
+.tm-body{display:grid; grid-template-columns:1fr 104px; gap:8px; align-items:center}
+.tm-left{display:flex; flex-direction:column; align-items:center} .tm-dial{width:100%; max-width:190px; color:#C9D6F2}
+.tm-needle{transform-origin:70px 76px; transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.tm-era{font:900 .8rem/1 var(--display, Nunito), Nunito, sans-serif; letter-spacing:.12em; color:var(--tc); text-shadow:0 0 10px var(--tc)}
+.tm-portal{position:relative; width:96px; height:96px; display:grid; place-items:center}
+.tm-portal i{position:absolute; inset:0; border-radius:50%; border:3px solid var(--tc); opacity:.75; border-left-color:transparent; border-bottom-color:transparent; animation:tm-spin 2.4s linear infinite}
+.tm-portal i:nth-child(2){inset:12px; animation-duration:1.7s; animation-direction:reverse; opacity:.55} .tm-portal i:nth-child(3){inset:24px; animation-duration:1.1s; opacity:.4}
+.tm-portal span{font-size:30px; filter:drop-shadow(0 0 10px var(--tc)); animation:tm-bob 2s ease-in-out infinite}
+.tm-screen{margin-top:8px; padding:10px 12px; border-radius:14px; background:#060914; border:2px solid #2C3460; box-shadow:inset 0 0 18px rgba(0,0,0,.6);
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px)}
+.tm-screen small{display:block; font:800 .62rem/1 ui-monospace, Menlo, monospace; letter-spacing:.14em; color:color-mix(in srgb, var(--tc) 80%, #fff); opacity:.85}
+.card .tm-screen p{margin:4px 0 8px; color:#EAF6FF; font-weight:800; line-height:1.35}
+.card .tm-screen .tm-in{color:#9AA6C8; font-weight:700; text-decoration:line-through; text-decoration-color:rgba(255,255,255,.25)} .card .tm-screen .tm-out{margin-bottom:2px; font-size:1.05rem}
+.tm-slot{display:inline-block; min-width:4.5em; padding:1px 8px; border-radius:8px; text-align:center; color:var(--tc); background:color-mix(in srgb, var(--tc) 14%, transparent);
+  border:2px dashed var(--tc); animation:tm-blink 1.2s ease-in-out infinite} .tm-slot.wide{display:block; text-align:left}
+.tm-slot.ok{border-style:solid; color:#0B1A10; background:var(--tc); animation:tm-land .5s cubic-bezier(.2,1.6,.4,1)}
+.tm-slot.bad{border-style:solid; border-color:#FF6B6B; color:#fff; background:rgba(255,107,107,.18); animation:none} .tm-slot s{opacity:.7; margin-right:4px}
+.tm-stamp{position:absolute; left:50%; top:42%; transform:translate(-50%, -50%) rotate(-8deg) scale(0); padding:6px 14px; border-radius:10px; pointer-events:none;
+  font:900 1.3rem/1 var(--display, Nunito), Nunito, sans-serif; letter-spacing:.04em; white-space:nowrap; color:#0B1A10; background:var(--tc); box-shadow:0 0 0 4px rgba(0,0,0,.25), 0 0 30px var(--tc)}
+.tm.glitch .tm-stamp{background:#FF5A6E; color:#fff; box-shadow:0 0 0 4px rgba(0,0,0,.25), 0 0 30px #FF5A6E}
+.tm.warp .tm-stamp, .tm.glitch .tm-stamp{animation:tm-stamp 1.6s cubic-bezier(.2,1.5,.4,1) forwards}
+.tm-burst{position:absolute; left:calc(100% - 64px); top:96px; width:0; height:0; pointer-events:none}
+.tm-burst i{position:absolute; width:6px; height:6px; margin:-3px; border-radius:50%; background:var(--tc); box-shadow:0 0 8px var(--tc); opacity:0}
+.tm.warp .tm-burst i{animation:tm-ray .8s ease-out forwards}
+.tm.warp{animation:tm-flash .7s ease-out} .tm.warp .tm-portal i{animation-duration:.4s} .tm.warp .tm-portal span{animation:tm-zoom .8s ease-in-out}
+.tm.glitch{animation:tm-shake .5s linear} .tm.glitch .tm-screen{animation:tm-rgb .5s steps(2) 2}
+.tm-opts{display:grid; grid-template-columns:1fr 1fr; gap:8px} .tm-opts.wide{grid-template-columns:1fr}
+.tm-opt{display:flex; align-items:center; gap:8px; padding:12px; border-radius:14px; font:inherit; font-weight:900; text-align:left; cursor:pointer; color:var(--ink);
+  background:linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 88%, var(--ink))); border:2px solid var(--line); box-shadow:0 3px 0 var(--line); transition:transform .12s}
+.tm-opt span{flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:8px; background:color-mix(in srgb, var(--mustard) 30%, transparent); font-size:14px}
+.tm-opt:hover:not(:disabled){transform:translateY(-2px)} .tm-opt:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--line)}
+.tm-opt.ok{background:var(--ok); color:#fff; border-color:var(--ok)} .tm-opt.bad{background:var(--alert); color:#fff; border-color:var(--alert)} .tm-opt:disabled:not(.ok):not(.bad){opacity:.5}
+@keyframes tm-spin{to{transform:rotate(360deg)}} @keyframes tm-bob{50%{transform:translateY(-5px) scale(1.06)}}
+@keyframes tm-blink{50%{opacity:.55}} @keyframes tm-land{from{transform:scale(1.6); opacity:0}} @keyframes tm-cell{50%{transform:scaleY(1.5)}}
+@keyframes tm-stamp{0%{transform:translate(-50%, -50%) rotate(-8deg) scale(0)} 25%{transform:translate(-50%, -50%) rotate(-8deg) scale(1.15)} 35%,80%{transform:translate(-50%, -50%) rotate(-8deg) scale(1); opacity:1} 100%{transform:translate(-50%, -50%) rotate(-8deg) scale(1); opacity:0}}
+@keyframes tm-ray{0%{opacity:1; transform:rotate(var(--a)) translateX(0)} 100%{opacity:0; transform:rotate(var(--a)) translateX(90px)}}
+@keyframes tm-flash{0%{box-shadow:inset 0 0 0 999px rgba(255,255,255,.35)} 100%{box-shadow:inset 0 0 0 4px rgba(255,255,255,.04)}}
+@keyframes tm-zoom{40%{transform:scale(2.2) rotate(20deg); opacity:.2} 100%{transform:none}}
+@keyframes tm-shake{20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+@keyframes tm-rgb{50%{filter:drop-shadow(3px 0 0 #FF2D55) drop-shadow(-3px 0 0 #00E5FF)}}
+@media (prefers-reduced-motion: reduce){ .tm *, .tm{animation:none !important; transition:none !important} .tm.warp .tm-stamp, .tm.glitch .tm-stamp{transform:translate(-50%, -50%); opacity:1} }
 .g-react{display:flex; flex-direction:column; animation:g-pop .3s ease-out} .g-react:empty{display:none}
 @keyframes g-pop{from{transform:translateY(8px); opacity:0}}
 .g-belt{position:relative; padding:18px 10px; border-radius:14px; background:repeating-linear-gradient(90deg, #3A3F52 0 18px, #2F3345 18px 36px); border-bottom:6px solid #1E2030; touch-action:none}
@@ -1368,6 +1422,14 @@ svg.rd-no{animation:rd-no .5s ease-in-out}
 .duel-heart{color:#FF5C7A; text-shadow:0 2px 0 rgba(0,0,0,.35)} .duel-heart.lost{color:#4B4670; text-shadow:none; transform:scale(.8)}
 .duel-vs{font-weight:900; font-size:1.3rem; letter-spacing:.06em; color:#FFD866; text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .duel-face{width:52px; height:52px} .duel-face svg{width:100%; height:100%; display:block}
+.duel-side{position:relative} .duel-face{position:relative}
+.duel-dmg{position:absolute; left:50%; top:-6px; z-index:4; transform:translateX(-50%); pointer-events:none; white-space:nowrap; font:900 1.15rem/1 var(--display, Nunito), Nunito, sans-serif;
+  color:#FFE066; text-shadow:0 2px 0 #7A2E00, 0 0 12px rgba(255,200,0,.7); animation:duel-dmg 1.05s ease-out forwards}
+.duel-dmg.crit{color:#FF6BD6; font-size:1.3rem; text-shadow:0 2px 0 #5A0040, 0 0 14px rgba(255,80,200,.8)} .duel-dmg.miss{color:#FF8A8A; text-shadow:0 2px 0 #5A0000}
+@keyframes duel-dmg{0%{opacity:0; transform:translate(-50%, 6px) scale(.6)} 20%{opacity:1; transform:translate(-50%, -10px) scale(1.2)} 100%{opacity:0; transform:translate(-50%, -42px) scale(1)}}
+.duel-arena.crit{animation:duel-crit .4s linear}
+@keyframes duel-crit{25%{transform:translate(-4px, 2px)} 50%{transform:translate(4px, -2px)} 75%{transform:translate(-2px, 1px)}}
+@media (prefers-reduced-motion: reduce){ .duel-dmg, .duel-arena.crit{animation:none} .duel-dmg{display:none} }
 .duel-hp{position:relative; width:100%; max-width:150px; height:12px; border-radius:8px; background:#17142E; border:2px solid #0B0A18; overflow:visible}
 .duel-hp i{display:block; height:100%; border-radius:6px; background:linear-gradient(#6BE08C, #2FA85A); transition:width .35s ease}
 .duel-hp u{position:absolute; top:-3px; bottom:-3px; width:2px; background:#FFD866; opacity:.8}
@@ -2317,17 +2379,20 @@ textarea::placeholder{color:var(--muted)}
 <div class="overlay sheet" id="playDlg" role="dialog" aria-modal="true" aria-labelledby="playTitle" hidden>
   <div class="card">
     <div class="sheet-head"><h2 id="playTitle">Play</h2><button class="ghost" type="button" data-sheet-close>Close</button></div>
-    <div class="tiles">
-      <a class="tile" href="/chess"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-chess"/></svg></span><b>Beat Dad at chess</b><small>Nine dads, beginner to boss</small></a>
-      <a class="tile" href="/tiles"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-tiles"/></svg></span><b>Tile Talk</b><small>Beat Dad at words</small></a>
-      <button class="tile" type="button" data-go="brain"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-brain"/></svg></span><b>Brain teasers</b><small>Puzzles and an escape room</small></button>
-      <a class="tile" href="/otto" id="playOtto" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-cart"/></svg></span><b>Hunt and arcade moved</b><small>Your progress is waiting in O.T.T.O</small></a>
+    <!-- static/play-hub.js draws the hub here: player card, quests, and every game by category. These tiles are the fallback. -->
+    <div id="playHub">
+      <div class="tiles">
+        <a class="tile" href="/chess"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-chess"/></svg></span><b>Beat Dad at chess</b><small>Nine dads, beginner to boss</small></a>
+        <a class="tile" href="/tiles"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-tiles"/></svg></span><b>Tile Talk</b><small>Beat Dad at words</small></a>
+        <button class="tile" type="button" data-go="brain"><span class="t-ico" aria-hidden="true"><svg><use href="#ic-brain"/></svg></span><b>Brain teasers</b><small>Puzzles and an escape room</small></button>
+      </div>
     </div>
     <section class="challenge sheet-ch" aria-label="Daily Dad Challenge">
       <span class="ch-tag">Daily Dad Challenge</span>
       <p class="ch-text"></p>
       <div class="ch-row"><button class="primary ch-done" type="button">Done it!</button><small class="ch-count"></small></div>
     </section>
+    <div class="tiles"><a class="tile" href="/otto" id="playOtto" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-cart"/></svg></span><b>Hunt and arcade moved</b><small>Your progress is waiting in O.T.T.O</small></a></div>
   </div>
 </div>
 
@@ -2590,16 +2655,18 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
 <script src="/static/brainteasers.js?v=7"></script>
-<script src="/static/brain.js?v=17"></script>
+<script src="/static/brain.js?v=18"></script>
 <script src="/static/words.js?v=1"></script>
 <script src="/static/vocab.js?v=2"></script>
-<script src="/static/grammar.js?v=5"></script>
+<script src="/static/grammar.js?v=6"></script>
 <script src="/static/tiles-badges.js?v=3"></script>
 <script src="/static/radio.js?v=48"></script>
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/sleep.js?v=1"></script>
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/dad-clips.js?v=3"></script>
+<script src="/static/robo-xp.js?v=1"></script>
+<script src="/static/play-hub.js?v=1"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -3404,6 +3471,13 @@ textarea::placeholder{color:var(--muted)}
     const arena = vocabBody.querySelector(".duel-arena");
     if (arena) { const tmp = document.createElement("div"); tmp.innerHTML = duelArena(); arena.replaceWith(tmp.firstElementChild); }
     duelReact(right ? "flinch" : "taunt");
+    { const face = vocabBody.querySelector(".duel-side.dad .duel-face"), you = vocabBody.querySelector(".duel-side.you");
+      const pop = document.createElement("span");
+      pop.className = "duel-dmg" + (right ? (fast ? " crit" : "") : " miss"); pop.setAttribute("aria-hidden", "true");
+      pop.textContent = right ? (fast ? "CRIT! −1" : "−1") : (k < 0 ? "TIME!" : "−♥");
+      (right ? face : you)?.append(pop); setTimeout(() => pop.remove(), 1100);
+      if (right && fast) { const ar = vocabBody.querySelector(".duel-arena"); ar?.classList.add("crit"); setTimeout(() => ar?.classList.remove("crit"), 450); } }
+    if (right && D.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
     answerMoment(vocabBody, right, `<span>Question ${D.n + 1} of ${D.qs.length}</span><span>✅ ${D.score}</span><span>🔥 ${D.streak}</span><span>⭐ +${D.xp}</span>`);
     $("vDuelMsg").textContent = (right ? (fast ? "Lightning fast! " : "Right! ") : k < 0 ? "Time's up. " : "Not quite. ") + q.why;
     const last = D.over || D.n + 1 >= D.qs.length;
@@ -3420,6 +3494,22 @@ textarea::placeholder{color:var(--muted)}
     if (won) window.RDClips?.play("did");
     vbump(p => { p.beaten = d.beaten.slice(); if (D.score === 8) p.perfect = true; });
     const next = V.DUEL[D.i + 1];
+    if (window.RoboXP) {
+      const xp = D.xp + (won ? 25 : 0);
+      RoboXP.award("duel", xp, { quiet:true, finished:true, events:["duel"].concat(won ? ["duel_win", "beat_dad"] : []) });
+      const lines = [`Best streak this duel: ${D.top}${won ? " · +25 XP win bonus" : ""}`];
+      if (!won) lines.push(`${D.over ? "Three misses ends a duel early. " : ""}You need 6 to win. The words get easier the second time.`);
+      else if (first && next) lines.push(next.secret ? "Something's stirring in the ladder… a secret challenger has appeared." : `🔓 <b>${esc(next.name)}</b> is unlocked.`);
+      if (won && L.id === "grandpa") lines.push(`<b>Robo-Grandpa says:</b> ${esc(V.GRANDPA_SECRET)}`);
+      vocabBody.innerHTML = "";
+      RoboXP.results(vocabBody, {
+        title: won ? `You beat ${L.name}!` : `${L.name} wins this one`, score: D.score, total: 8, xp, won,
+        stars: !won ? 0 : D.score === 8 ? 3 : D.score >= 7 ? 2 : 1, dad: L.av, say: duelLine(L, won ? "win" : "lose"), lines,
+        buttons: `<button class="primary" type="button" data-vlevel="${D.i}">Rematch</button>${won && next ? `<button class="primary" type="button" data-vlevel="${D.i + 1}">Take on ${esc(next.secret && first ? "the challenger" : next.name)}</button>` : ""}<button class="ghost" type="button" data-vact="duel-quit">Ladder</button>`,
+      });
+      vocabBody.querySelector(".rxp-res button")?.focus();
+      return;
+    }
     let msg = `<div class="duel-end"><div class="duel-face ${won ? "flinch" : "taunt"}">${avSvg(L.av)}</div><p class="duel-say"><b>${esc(L.name)}:</b> ${esc(duelLine(L, won ? "win" : "lose"))}</p></div>
       <p class="brain-q">${won ? `You beat ${esc(L.name)}! ${D.score}/8` : `${esc(L.name)} wins this one. ${D.score}/8`}</p>
       <p>+${D.xp + (won ? 25 : 0)} XP${won ? " (including a 25 XP win bonus)" : ""} · best streak this duel: ${D.top}</p>`;
@@ -5113,8 +5203,11 @@ const PLAYERS = {
     if (getPref("robodad.hunt") || getPref("robodad.otto") || getPref("robodad.egg.dadquest")) return true;
     try { return (JSON.parse(getPref("robodad.arcade") || "{}").lifetime || 0) > 0; } catch { return false; }
   };
+  // what the Play hub needs from this page: your dad's face and your nickname
+  window.RDPlay = { avatar: () => AV?.AVATARS?.[avKind]?.svg || "", name: () => (getPref("robodad.nickname") || "").trim() };
   function refreshSheets(){
     $("playOtto").hidden = !ottoPlayer();
+    try { window.PlayHub?.render(); } catch (e) { console.warn("Play hub", e); }
     $("meName").textContent = nickname ? `RoboDad calls you ${nickname}` : "What RoboDad calls you";
   }
   const playBar = $("playBar");
@@ -5138,6 +5231,10 @@ const PLAYERS = {
   const GO = {
     brain: () => openBrain(), vault: () => openVault(), joke: () => { playBar.hidden = false; submit("Tell me a dad joke"); },
     vocab: () => openVocab(), grammar: () => openGrammar(),
+    // straight into one game from the Play hub (static/play-hub.js)
+    ...Object.fromEntries(["run", "safe", "daily", "hands", "escape", "blitz", "lights", "lock", "river", "tiles"].map(k => ["b-" + k, () => { openBrain(); window.BrainGame?.go?.(k); }])),
+    ...Object.fromEntries(["tm", "pairs", "spot", "finish"].map(k => ["g-" + k, () => { openGrammar(); window.GrammarGame?.play?.(k); }])),
+    "v-duel": () => { vTab = "duel"; openVocab(); },
     mind: () => openMind(),
     looks: () => openMenu(false), badges: () => openBelt(),
     tour: () => startTour(), feedback: () => openFeedback(),
@@ -5399,6 +5496,7 @@ const PLAYERS = {
     if (chDone.includes(todayKey())) return;
     const before = isEarned(BADGES.challenge);
     chDone.push(todayKey()); setPref(CH_KEY, JSON.stringify(chDone)); renderChallenge(); updateBeltMini();
+    try { window.RoboXP?.award("family", 30, { label:"Daily Dad Challenge", icon:"👨‍👦", events:["family"] }); } catch {}
     { const sn = challengeStreak().n; if ([3, 7, 14, 30].includes(sn)) { ping("streak_" + sn); toast(`🔥 ${sn}-day streak. That's real habit-building.`); window.RDClips?.play("did"); } }
     nod(); bubbleWord(pick(["Proud of you!", "That's my kid!", "Atta kid!", "Nailed it!"]));
     if (!before && isEarned(BADGES.challenge)) { revealReturn = document.activeElement; revealQ.push("challenge"); if ($("reveal").hidden) showReveal(); }

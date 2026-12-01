@@ -322,6 +322,7 @@ img,svg{-webkit-user-drag:none; user-drag:none}
 <p class="foot"><b>Bonuses:</b> play a Glow-Up word (a classier word for an everyday one) for +10, and the day's Power Word for double points. Cover a ✦ Simile Square, play a verb, or every few turns, and Dad gives you a quick bonus round: a simile, a Tense Twist or a sentence.</p>
 
 <script src="/static/radio.js?v=48"></script>
+<script src="/static/robo-xp.js?v=1"></script>
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/words.js"></script>
@@ -1192,6 +1193,11 @@ img,svg{-webkit-user-drag:none; user-drag:none}
       st.record[tierKey] = r;
     });
     store.del(GAME_KEY);
+    // RoboDad XP (static/robo-xp.js)
+    try {
+      window.RoboXP?.award("tiles", o.resigned ? 5 : o.winner === 0 ? 70 : o.winner === 1 ? 20 : 40, { icon: "🔤", finished: true,
+        label: o.winner === 0 ? `Beat ${dadName()} at Tile Talk!` : o.winner === 1 ? "Tile Talk: good game" : "Tile Talk: a tie!", events: ["tiles"].concat(o.winner === 0 ? ["beat_dad"] : []) });
+    } catch {}
     const won = o.winner === 0;
     const fresh = checkBadges(won);
     const bossOpened = bossWasLocked && !isLocked("bookworm");
