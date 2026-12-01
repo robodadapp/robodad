@@ -17,6 +17,33 @@ android {
         versionName System.getenv("ANDROID_VERSION_NAME") ?: "1.2.0"
     }
 
+    buildFeatures { buildConfig true }
+
+    // Two apps from one project. Each flavor sets the app's Play package (permanent once
+    // uploaded), its name, where it opens, which addresses stay inside the app, and the
+    // address its verified links claim. Everything else (MainActivity, the bridge for voice
+    // and sharing) is shared, so a fix lands in both.
+    flavorDimensions "app"
+    productFlavors {
+        robodad {
+            dimension "app"
+            applicationId "app.robodad"
+            buildConfigField "String", "START_URL", '"https://robodad.app/?source=android"'
+            buildConfigField "String", "OUR_HOSTS", '"robodad.app,www.robodad.app,robodad.onrender.com,robodad.ca,www.robodad.ca,robodad.online,www.robodad.online"'
+            manifestPlaceholders = [linkHost: "robodad.app"]
+        }
+        // O.T.T.O: Otto's Puzzle Hunt. It opens otto.robodad.app (the same service, Otto's
+        // own home). RoboDad pages (chat, learn, chess, ...) leave the app and open in RoboDad.
+        otto {
+            dimension "app"
+            applicationId "app.robodad.otto"
+            versionName System.getenv("OTTO_VERSION_NAME") ?: "1.0.0"
+            buildConfigField "String", "START_URL", '"https://otto.robodad.app/?source=android"'
+            buildConfigField "String", "OUR_HOSTS", '"otto.robodad.app"'
+            manifestPlaceholders = [linkHost: "otto.robodad.app"]
+        }
+    }
+
     signingConfigs {
         if (hasKey) {
             upload {
