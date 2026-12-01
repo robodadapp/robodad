@@ -126,6 +126,25 @@
     { id: "question", label: "Make it a QUESTION (past)", full: true },
   ];
 
+  // The Time Machine's look for each destination: dial angle, colour, and what's on the other side of the portal
+  const TM_LOOK = {
+    past:     { deg: -62, icon: "🦕", era: "THE PAST", short: "PAST" },
+    neg:      { deg: -62, icon: "🚫", era: "THE PAST (NOT!)", short: "PAST" },
+    question: { deg: -62, icon: "❓", era: "THE PAST?", short: "PAST" },
+    perfect:  { deg: -22, icon: "⏪", era: "BEFORE NOW", short: "BEFORE NOW" },
+    now:      { deg: 20, icon: "⏱️", era: "RIGHT NOW", short: "NOW" },
+    future:   { deg: 62, icon: "🚀", era: "THE FUTURE", short: "FUTURE" },
+  };
+  let tmDeg = 0;
+  const TM_DIAL = `<svg class="tm-dial" viewBox="0 0 140 84" aria-hidden="true">
+      <path d="M14 76 A56 56 0 0 1 126 76" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
+      <path d="M14 76 A56 56 0 0 1 126 76" fill="none" stroke="url(#tmArc)" stroke-width="4" stroke-linecap="round"/>
+      <defs><linearGradient id="tmArc"><stop offset="0" stop-color="#F5B04A"/><stop offset=".5" stop-color="#5EEA9A"/><stop offset="1" stop-color="#4FD8FF"/></linearGradient></defs>
+      <text x="16" y="40" font-size="8" font-weight="900" fill="currentColor">PAST</text><text x="70" y="13" text-anchor="middle" font-size="8" font-weight="900" fill="currentColor">NOW</text>
+      <text x="124" y="40" text-anchor="end" font-size="8" font-weight="900" fill="currentColor">FUTURE</text>
+      <g class="tm-needle"><path d="M70 76 L67 30 L70 22 L73 30Z" fill="#FF5A6E"/><circle cx="70" cy="76" r="7" fill="#fff"/><circle cx="70" cy="76" r="3" fill="#FF5A6E"/></g></svg>`;
+  const TM_KIND = { tm: "Time Machine", pairs: "Tense Trouble", spot: "Simile, metaphor or analogy?", finish: "Finish the analogy" };
+
   // ======================= the game =======================
   const KEY = "robodad.grammar";
   const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); return { xp: d.xp || 0, bestStreak: d.bestStreak || 0, best: d.best || {} }; } catch { return { xp: 0, bestStreak: 0, best: {} }; } };
@@ -179,12 +198,13 @@
       const base = `${cap(subj)} ${V[1]} ${obj}.`;
       if (T.full) {
         const ok = `Did ${subj} ${V[0]} ${obj}?`;
-        return { head: `${T.label}: "${base}"`, prompt: "Pick the right question:", ok, sentences: true,
+        return { head: `${T.label}: "${base}"`, prompt: "Pick the right question:", ok, sentences: true, view: "tm", target: T.id, label: T.label, base, full: true,
           opts: shuffle([ok, `Did ${subj} ${V[2]} ${obj}?`, `${cap(V[2].split(" ")[0])} ${subj}${V[2].includes(" ") ? " " + V[2].split(" ").slice(1).join(" ") : ""} ${obj}?`, `Does ${subj} ${V[2]} ${obj}?`]),
           why: `Past questions start with "Did", then the base verb: "Did ${subj} ${V[0]}…?" "Did" already carries the past.` };
       }
       const m = T.make(V);
-      return { head: `${T.label}: "${base}"`, prompt: `${T.cue} ${subj} ___ ${obj}.`, ok: m.ok, opts: shuffle([m.ok, ...m.no]), why: T.why(V) };
+      return { head: `${T.label}: "${base}"`, prompt: `${T.cue} ${subj} ___ ${obj}.`, ok: m.ok, opts: shuffle([m.ok, ...m.no]), why: T.why(V),
+        view: "tm", target: T.id, label: T.label, base, cue: T.cue, subj, obj };
     });
   }
   function startRound(kind){ round = { kind, qs: questions(kind), n: 0, score: 0, streak: 0, top: 0, xp: 0, done: false }; ask(); }
@@ -210,6 +230,31 @@
         <p class="g-hintline">Drag the sentence into a bin, or tap a bin.</p>
         <div class="g-bins">${q.opts.map((o, k) => `<button type="button" class="g-bin g-bin-${o.toLowerCase()}" data-gpick="${k}"><span class="g-bin-ic" aria-hidden="true">${o === "Simile" ? "≈" : o === "Metaphor" ? "=" : "⚙"}</span><b>${o}</b><small>${BIN_HINT[o]}</small></button>`).join("")}</div>${foot}`;
       wireDrag();
+    } else if (q.view === "tm") {
+      const T = TM_LOOK[q.target] || TM_LOOK.now, from = tmDeg;
+      const fuel = Array.from({ length: R.qs.length }, (_, i) => `<i class="${i < R.score ? "on" : i < R.n ? "off" : ""}"></i>`).join("");
+      const out = q.full ? `<span class="tm-slot wide" id="tmSlot">? ? ?</span>`
+        : `${esc(q.cue)} ${esc(q.subj)} <span class="tm-slot" id="tmSlot">? ? ?</span> ${esc(q.obj)}.`;
+      box.innerHTML = `${stats}
+        <div class="tm tm-${q.target}" id="tmBox">
+          <div class="tm-head"><span class="tm-dest">${T.icon} ${esc(q.label)}</span>
+            <span class="tm-fuel" role="img" aria-label="Fuel: ${R.score} of ${R.qs.length} jumps landed">${fuel}</span></div>
+          <div class="tm-body">
+            <div class="tm-left">${TM_DIAL}<b class="tm-era">${T.era}</b></div>
+            <div class="tm-portal" aria-hidden="true"><i></i><i></i><i></i><span>${T.icon}</span></div>
+          </div>
+          <div class="tm-screen">
+            <small>INPUT</small><p class="tm-in">${esc(q.base)}</p>
+            <small>OUTPUT · ${T.short}</small><p class="tm-out">${out}</p>
+          </div>
+          <div class="tm-stamp" id="tmStamp" aria-hidden="true"></div>
+          <div class="tm-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 360 / 14}deg"></i>`).join("")}</div>
+        </div>
+        <p class="g-hintline">${q.full ? "Pick the question that works." : "Pick the verb that fits the gap."} Load it into the machine.</p>
+        <div class="tm-opts${q.full ? " wide" : ""}">${q.opts.map((o, k) => `<button type="button" class="tm-opt" data-gpick="${k}"><span aria-hidden="true">⚡</span>${esc(o)}</button>`).join("")}</div>${foot}`;
+      const needle = box.querySelector(".tm-needle");
+      if (needle) { needle.style.transform = `rotate(${from}deg)`; requestAnimationFrame(() => requestAnimationFrame(() => { needle.style.transform = `rotate(${T.deg}deg)`; })); }
+      tmDeg = T.deg;
     } else {
       box.innerHTML = `${stats}
         <p class="g-head">${esc(q.head)}</p><p class="brain-q">${esc(q.prompt)}</p>
@@ -245,6 +290,16 @@
       const r = box.querySelector("#gReact");
       if (r) r.innerHTML = `<div class="g-msg in"><small>${esc(name)}</small><p>${esc(pick(right ? ["Got it, thanks! 👍", "Perfect, that's what I needed to know.", "Ahh, that makes sense."] : ["Wait... that's not what I meant. 🤨", "Hmm. That changes things.", "Um. Did you read my message?"]))}</p></div>`;
     } else if (q.view === "bins") box.querySelector("#gCard")?.classList.add(right ? "in-ok" : "in-bad");
+    else if (q.view === "tm") {
+      const tm = box.querySelector("#tmBox"), slot = box.querySelector("#tmSlot"), stamp = box.querySelector("#tmStamp");
+      if (slot) slot.innerHTML = right ? esc(q.ok) : `<s>${esc(q.opts[k])}</s> ${esc(q.ok)}`;
+      slot?.classList.add(right ? "ok" : "bad");
+      if (stamp) stamp.textContent = right ? pick(["TIME JUMP!", "NAILED THE LANDING!", "HISTORY: INTACT", "WHOOSH!"]) : pick(["PARADOX!", "TIMELINE GLITCH!", "WRONG CENTURY!"]);
+      if (tm) { tm.classList.remove("warp", "glitch"); void tm.offsetWidth; tm.classList.add(right ? "warp" : "glitch"); }
+      const cells = box.querySelectorAll(".tm-fuel i"); if (cells[R.n]) cells[R.n].className = right ? "on pop" : "off";
+      if (right) window.RoboSfx?.play("boatGo"); else window.RoboSfx?.play("zombie");
+    }
+    if (right && R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
     box.querySelector("#gMsg").textContent = `${pick(right ? SAY.right : SAY.wrong)} ${q.why}`;
     const last = R.n + 1 >= R.qs.length;
     box.querySelector("#gNext").innerHTML = `<button class="primary" type="button" data-gact="next">${last ? "See results" : "Next"}</button>
@@ -253,10 +308,26 @@
   }
   function finish(){
     const R = round, d = load();
+    const firstBest = R.score > (d.best[R.kind] || 0);
     d.xp += R.xp; d.bestStreak = Math.max(d.bestStreak, R.top); d.best[R.kind] = Math.max(d.best[R.kind] || 0, R.score); save(d);
     bridge.record?.("round", R.kind, R.score);
     bridge.arcade?.(R.score === 8 ? 10 : R.score >= 6 ? 6 : 2);
     const verdict = R.score === 8 ? "Perfect round! Your English teacher would frame this." : R.score >= 6 ? "Strong round. Dad's impressed." : R.score >= 4 ? "Not bad. One more round and it'll click." : "Tricky one. Read the time map, then try again.";
+    if (window.RoboXP) {
+      const bonus = 10 + (R.score === 8 ? 20 : 0);
+      const ev = ["gram"]; if (R.kind === "tm") ev.push("tm"); if (R.score >= 6) ev.push("gram_good");
+      window.RoboXP.award("grammar", R.xp + bonus, { quiet: true, finished: true, events: ev });
+      box.innerHTML = "";
+      window.RoboXP.results(box, {
+        title: R.score === 8 ? "Perfect round!" : R.score >= 6 ? "Strong round!" : R.score >= 4 ? "Round complete" : "Tricky one!",
+        score: R.score, total: R.qs.length, xp: R.xp + bonus, won: R.score >= 4, dad: "professor", say: verdict,
+        lines: [`${esc(TM_KIND[R.kind] || "Grammar")} · best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.score}/8` : `Your best here: ${d.best[R.kind]}/8`, `+${bonus} XP round bonus${R.score === 8 ? " (perfect!)" : ""}`],
+        buttons: `<button class="primary" type="button" data-gact="again">Play again</button><button class="ghost" type="button" data-gact="quit">Back</button>`,
+      });
+      round = { kind: R.kind, over: true };
+      box.querySelector("[data-gact=again]")?.focus();
+      return;
+    }
     box.innerHTML = `${stats()}<div class="v-card"><p class="brain-q">${R.score}/8 · +${R.xp} XP</p><p>${verdict}</p><p>Best streak this round: ${R.top} · your best here: ${d.best[R.kind]}/8</p></div>
       <div class="row"><button class="primary" type="button" data-gact="again">Play again</button><button class="ghost" type="button" data-gact="quit">Back</button></div>`;
     round = { kind: R.kind, over: true };
@@ -282,5 +353,7 @@
       box = container; bridge = br; render();
     },
     tab(name){ tab = name; render(); },
+    // straight into a round from the Play hub: tm, pairs, spot or finish
+    play(kind){ if (!box || !["tm", "pairs", "spot", "finish"].includes(kind)) return; tab = kind === "tm" || kind === "pairs" ? "tense" : "compare"; render(); startRound(kind); },
   };
 })();
