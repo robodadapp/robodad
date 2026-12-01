@@ -9,13 +9,32 @@ const SHELL = ["/", "/privacy", "/changelog", "/manifest.webmanifest", "/static/
 const PAGES = ["/", "/otto", "/privacy", "/terms", "/testers", "/changelog", "/parents", "/learn", "/quest", "/attic", "/chess", "/tiles", "/stack", "/remote"];
 const WAIT_MS = 3500;   // how long to wait for the network before using the saved copy
 
+// O.T.T.O's own address (otto.robodad.app) doesn't use this worker. Anyone who opened that address
+// before the split got RoboDad's worker there, and its saved copy of "/" is the RoboDad home, which
+// it would keep showing while the free server wakes up. On that address the worker clears its saved
+// copies, removes itself and reloads open tabs so they get the O.T.T.O home from the server.
+const OTTO_HOST = /^otto\./i.test(self.location.hostname);
+if (OTTO_HOST) {
+  self.addEventListener("install", () => self.skipWaiting());
+  self.addEventListener("activate", (e) => {
+    e.waitUntil((async () => {
+      await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+      await self.registration.unregister();
+      const tabs = await self.clients.matchAll({ type: "window" });
+      tabs.forEach((c) => c.navigate(c.url).catch(() => {}));
+    })());
+  });
+}
+
 self.addEventListener("install", (e) => {
+  if (OTTO_HOST) return;
   e.waitUntil(caches.open(CACHE)
     .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" }))))
     .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
+  if (OTTO_HOST) return;
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
@@ -24,6 +43,7 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+  if (OTTO_HOST) return;                                             // straight to the network
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET") return;                                   // chat, feedback
