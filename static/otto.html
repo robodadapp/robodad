@@ -22,17 +22,37 @@ a{color:var(--eye)}
 .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 main{max-width:720px; margin:0 auto; padding:max(18px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:18px}
 
-/* header: Otto and the wordmark */
-.hero{display:flex; align-items:center; gap:16px; padding-top:6px}
-.hero svg{flex:0 0 auto; width:104px; height:104px; overflow:visible}
-.hero h1{margin:0; font:900 clamp(2.1rem, 9vw, 3rem)/1 ui-monospace, "Courier New", monospace; letter-spacing:.14em}
-.hero .sub{margin:2px 0 0; font:900 .86rem/1.2 ui-monospace, "Courier New", monospace; letter-spacing:.34em; color:var(--eye)}
+/* header: hero Otto (static/otto-hero.js) and the wordmark */
+.hero{display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; margin:0 -16px; padding-top:4px}
+.oh-stage{position:relative; width:100%; display:grid; place-items:center; padding:64px 16px 4px; overflow:hidden; isolation:isolate;
+  background:radial-gradient(55% 60% at 50% 45%, rgba(79,179,255,.20), transparent 70%), radial-gradient(40% 35% at 50% 70%, rgba(108,92,255,.13), transparent 70%)}
+.oh-floor{position:absolute; left:-50%; right:-50%; bottom:0; height:42%; z-index:-1; transform:perspective(320px) rotateX(62deg); transform-origin:50% 100%;
+  background-image:linear-gradient(rgba(143,220,255,.26) 1px, transparent 1px), linear-gradient(90deg, rgba(143,220,255,.2) 1px, transparent 1px); background-size:48px 48px;
+  -webkit-mask-image:linear-gradient(transparent, #000 45%); mask-image:linear-gradient(transparent, #000 45%)}
+.oh-wrap{position:relative; width:min(70vw, 300px)}
+#ohSvg{display:block; width:100%; height:auto; overflow:visible; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+#ohSvg:focus{outline:none} #ohSvg.kb:focus-visible{outline:3px solid var(--eye); outline-offset:6px; border-radius:24px}
+.oh-bubble{position:absolute; left:50%; bottom:calc(100% - 14%); z-index:3; width:max-content; max-width:min(86vw, 320px); padding:10px 14px; border-radius:16px;
+  background:#F3F7FC; color:#10131A; font-weight:800; font-size:.98rem; line-height:1.35; text-align:left; box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(143,220,255,.3);
+  opacity:0; transform:translate(-50%, 8px) scale(.96); transition:opacity .25s, transform .35s cubic-bezier(.2,1.6,.4,1); pointer-events:none}
+.oh-bubble.on{opacity:1; transform:translate(-50%, 0) scale(1)}
+.oh-bubble::after{content:""; position:absolute; left:50%; top:100%; border:9px solid transparent; border-top-color:#F3F7FC; transform:translateX(-50%)}
+.oh-wake{position:absolute; left:50%; bottom:-4px; transform:translateX(-50%); margin:0; padding:8px 14px; border-radius:999px; border:1px solid rgba(143,220,255,.4);
+  background:rgba(11,11,15,.7); color:var(--eye); font-weight:800; font-size:.86rem; white-space:nowrap; pointer-events:none; animation:ohPulse 2s ease-in-out infinite}
+@keyframes ohPulse{50%{opacity:.45}}
+.oh-zz{position:absolute; left:62%; top:14%; font:900 1.3rem ui-monospace, monospace; color:var(--eye); opacity:0; pointer-events:none}
+.oh-spark{position:absolute; width:8px; height:8px; border-radius:2px; pointer-events:none}
+.oh-title{padding:0 16px}
+.hero h1{margin:6px 0 0; font:900 clamp(2.1rem, 9vw, 3rem)/1 ui-monospace, "Courier New", monospace; letter-spacing:.14em}
+.hero .sub{margin:4px 0 0; font:900 .86rem/1.2 ui-monospace, "Courier New", monospace; letter-spacing:.34em; color:var(--eye)}
 .hero .makers{margin:6px 0 0; font-size:.82rem; color:var(--muted)}
-.promise{margin:0; font-size:1.08rem; font-weight:800}
-.eyes .eye{animation:blink 6s infinite} .eyes .eye + .eye{animation-delay:.05s}
-@keyframes blink{0%,96%,100%{transform:scaleY(1)} 98%{transform:scaleY(.1)}}
-.eyes .eye{transform-origin:center; transform-box:fill-box}
-@media (prefers-reduced-motion:reduce){ .eyes .eye{animation:none} }
+.oh-music{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px}
+.oh-music .ghost{min-height:44px; border-radius:999px; font-size:.9rem}
+.oh-music .ghost[aria-pressed="true"]{border-color:var(--eye); background:color-mix(in srgb, var(--eye) 14%, transparent)}
+.oh-eq{display:inline-flex; gap:3px; align-items:flex-end; height:16px; margin-right:4px}
+.oh-eq b{width:3px; height:3px; border-radius:2px; background:var(--eye); transition:height .08s}
+.promise{margin:0; font-size:1.08rem; font-weight:800; text-align:center}
+@media (prefers-reduced-motion:reduce){ .oh-wake{animation:none} }
 body.hunt-glitch .hero h1{animation:hglitch 6s infinite steps(1)}
 @keyframes hglitch{0%,93%,100%{transform:none; text-shadow:none} 94%{transform:translateX(2px); text-shadow:-2px 0 #FF4D6D, 2px 0 var(--eye)} 96%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){ body.hunt-glitch .hero h1{animation:none} }
@@ -141,36 +161,71 @@ footer a{color:var(--muted)}
 </head>
 <body>
 <main id="home" hidden>
-  <header class="hero">
-    <svg viewBox="150 130 500 510" aria-hidden="true"><defs>
-<radialGradient id="oGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2DA9D8" stop-opacity=".55"/><stop offset="1" stop-color="#2DA9D8" stop-opacity="0"/></radialGradient>
-<linearGradient id="oBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9AA3AF"/><stop offset=".18" stop-color="#E9EDF2"/><stop offset=".5" stop-color="#F7F9FB"/><stop offset=".82" stop-color="#E3E8EE"/><stop offset="1" stop-color="#8E97A4"/></linearGradient>
-<linearGradient id="oShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-<radialGradient id="oDome" cx="50%" cy="25%" r="80%"><stop offset="0" stop-color="#D8F4FF"/><stop offset=".35" stop-color="#5CC8FF"/><stop offset="1" stop-color="#1A7FD6"/></radialGradient>
-<linearGradient id="oScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A38"/><stop offset="1" stop-color="#0A0F16"/></linearGradient>
-<filter id="oBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-</defs>
-<circle cx="400" cy="200" r="230" fill="url(#oGlow)"/>
-<path d="M346 212a54 54 0 0 1 108 0z" fill="url(#oDome)"/>
-<ellipse cx="392" cy="176" rx="22" ry="9" fill="#fff" opacity=".55"/>
-<rect x="336" y="207" width="128" height="21" rx="8" fill="#C9D0D8"/>
-<rect x="227" y="598" width="86" height="28" rx="12" fill="#3A4250"/>
-<rect x="487" y="598" width="86" height="28" rx="12" fill="#3A4250"/>
-<path d="M262 218h276c34 0 55 18 60 50l40 280c4 32-14 60-50 60H212c-36 0-54-28-50-60l40-280c5-32 26-50 60-50z" fill="url(#oBody)"/>
-<path d="M262 218h276c34 0 55 18 60 50l40 280c4 32-14 60-50 60H212c-36 0-54-28-50-60l40-280c5-32 26-50 60-50z" fill="url(#oShade)"/>
-<path d="M276 267h248c30 0 46 16 48 44l6 158c1 28-14 46-44 46H270c-30 0-45-18-44-46l6-158c2-28 18-44 44-44z" fill="url(#oScreen)"/>
-<path d="M286 284c40-8 90-11 134-11" stroke="#fff" stroke-opacity=".14" stroke-width="12" stroke-linecap="round" fill="none"/>
-<g fill="#3A4656"><rect x="343" y="341" width="115" height="13" rx="6"/><rect x="372" y="345" width="13" height="69" rx="6"/><rect x="415" y="345" width="13" height="69" rx="6"/><circle cx="356" cy="407" r="6.5"/><circle cx="400" cy="407" r="6.5"/><circle cx="444" cy="407" r="6.5"/></g>
-<g class="eyes"><g class="eye"><circle cx="304" cy="377" r="34" fill="none" stroke="#8FD8FF" stroke-width="14" filter="url(#oBlur)"/><circle cx="304" cy="377" r="30" fill="none" stroke="#9FDFFF" stroke-width="12"/><circle cx="312" cy="370" r="7" fill="#fff"/></g>
-<g class="eye"><circle cx="496" cy="377" r="34" fill="none" stroke="#8FD8FF" stroke-width="14" filter="url(#oBlur)"/><circle cx="496" cy="377" r="30" fill="none" stroke="#9FDFFF" stroke-width="12"/><circle cx="503" cy="370" r="7" fill="#fff"/></g></g>
-<rect x="335" y="537" width="130" height="45" rx="7" fill="#C3CAD3" stroke="#8A94A2" stroke-width="2.5"/>
-<circle cx="346" cy="559" r="3.5" fill="#8A94A2"/><circle cx="454" cy="559" r="3.5" fill="#8A94A2"/>
-<text x="400" y="570" text-anchor="middle" font-family="ui-monospace, 'Courier New', monospace" font-size="25" font-weight="700" fill="#4A5462" letter-spacing="3">1 OF 1</text>
-</svg>
-    <div>
+  <header class="hero" id="ottoHero">
+    <div class="oh-stage">
+      <div class="oh-floor" id="ohFloor" aria-hidden="true"></div>
+      <div class="oh-wrap" id="ohWrap">
+        <div class="oh-bubble" id="ohBubble" role="status" aria-live="polite"></div>
+        <svg id="ohSvg" viewBox="0 0 300 300" role="button" tabindex="0" aria-label="Otto is asleep. Tap him to wake him up.">
+          <defs>
+            <linearGradient id="ohBodyH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9C0CB"/><stop offset=".22" stop-color="#EEF1F5"/><stop offset=".55" stop-color="#E4E8EE"/><stop offset=".85" stop-color="#C3C9D3"/><stop offset="1" stop-color="#8F98A6"/></linearGradient>
+            <linearGradient id="ohBodyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5E6878" stop-opacity=".3"/></linearGradient>
+            <linearGradient id="ohVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2B3E"/><stop offset=".5" stop-color="#111827"/><stop offset="1" stop-color="#0A0E15"/></linearGradient>
+            <radialGradient id="ohDome" cx=".45" cy=".25" r=".85"><stop offset="0" stop-color="#D8F2FF"/><stop offset=".35" stop-color="#7CC8FA"/><stop offset="1" stop-color="#2F8EE0"/></radialGradient>
+            <linearGradient id="ohToastG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3C98A"/><stop offset="1" stop-color="#D9A15A"/></linearGradient>
+            <filter id="ohBlur18" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18"/></filter>
+            <filter id="ohBlur3" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
+          </defs>
+          <ellipse id="ohShadow" cx="150" cy="284" rx="112" ry="10" fill="#000" opacity=".6"/>
+          <g id="ohHover"><g id="ohBody">
+            <ellipse id="ohDomeGlow" cx="150" cy="74" rx="78" ry="60" fill="#1F7C96" filter="url(#ohBlur18)" opacity=".2"/>
+            <g id="ohToast" opacity="0">
+              <rect x="176" y="94" width="46" height="56" rx="12" fill="url(#ohToastG)" stroke="#B9793A" stroke-width="3"/>
+              <text x="199" y="121" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="11" fill="#6B3D12">HINT</text>
+            </g>
+            <rect x="60" y="250" width="44" height="22" rx="6" fill="#2A303B"/>
+            <rect x="196" y="250" width="44" height="22" rx="6" fill="#2A303B"/>
+            <rect x="122" y="80" width="56" height="10" rx="5" fill="#C9D0DA"/>
+            <path d="M127 83 A23 21 0 0 1 173 83 Z" fill="url(#ohDome)"/>
+            <ellipse cx="146" cy="70" rx="9" ry="4" fill="#fff" opacity=".55"/>
+            <path d="M100 88 H200 Q228 88 234 114 L262 234 Q268 262 238 262 H62 Q32 262 38 234 L66 114 Q72 88 100 88 Z" fill="url(#ohBodyH)"/>
+            <path d="M100 88 H200 Q228 88 234 114 L262 234 Q268 262 238 262 H62 Q32 262 38 234 L66 114 Q72 88 100 88 Z" fill="url(#ohBodyV)" stroke="#AEB6C2" stroke-width="1.5"/>
+            <path d="M96 107 H204 Q223 107 225 126 L231 192 Q233 214 212 214 H88 Q67 214 69 192 L75 126 Q77 107 96 107 Z" fill="url(#ohVisor)"/>
+            <path d="M90 121 Q118 115 168 117" stroke="#fff" stroke-opacity=".13" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <g fill="#2A3545"><rect x="135" y="139" width="30" height="4.5" rx="2.25"/><rect x="141" y="139" width="4.5" height="27" rx="2.25"/><rect x="155" y="139" width="4.5" height="27" rx="2.25"/><circle cx="133" cy="164" r="2.8"/><circle cx="150.3" cy="164" r="2.8"/><circle cx="167.5" cy="164" r="2.8"/></g>
+            <g class="eye" id="ohEyeL" transform="translate(106 154)">
+              <circle class="glow" r="19" fill="none" stroke="#7FD8FF" stroke-width="10" filter="url(#ohBlur3)" opacity=".6"/>
+              <circle class="ring" r="18.5" fill="#1A2A44" stroke="#7FD8FF" stroke-width="5.5"/>
+              <circle class="load" r="18.5" fill="none" stroke="#E4F6FF" stroke-width="5.5" stroke-dasharray="20 100" stroke-linecap="round" opacity="0"/>
+              <g class="pupil"><circle r="8.6" fill="#05080E"/><circle cx="2.9" cy="-3.1" r="3.4" fill="#fff"/><circle cx="-3" cy="3.2" r="1.4" fill="#fff" opacity=".85"/></g>
+              <path class="happy" d="M-16 5 Q0 -13 16 5" fill="none" stroke="#7FD8FF" stroke-width="5.5" stroke-linecap="round" opacity="0"/>
+              <path class="sleep" d="M-15 -3 Q0 12 15 -3" fill="none" stroke="#7FD8FF" stroke-width="5.5" stroke-linecap="round" opacity="0"/>
+            </g>
+            <g class="eye" id="ohEyeR" transform="translate(194 154)">
+              <circle class="glow" r="19" fill="none" stroke="#7FD8FF" stroke-width="10" filter="url(#ohBlur3)" opacity=".6"/>
+              <circle class="ring" r="18.5" fill="#1A2A44" stroke="#7FD8FF" stroke-width="5.5"/>
+              <circle class="load" r="18.5" fill="none" stroke="#E4F6FF" stroke-width="5.5" stroke-dasharray="20 100" stroke-linecap="round" opacity="0"/>
+              <g class="pupil"><circle r="8.6" fill="#05080E"/><circle cx="2.9" cy="-3.1" r="3.4" fill="#fff"/><circle cx="-3" cy="3.2" r="1.4" fill="#fff" opacity=".85"/></g>
+              <path class="happy" d="M-16 5 Q0 -13 16 5" fill="none" stroke="#7FD8FF" stroke-width="5.5" stroke-linecap="round" opacity="0"/>
+              <path class="sleep" d="M-15 -3 Q0 12 15 -3" fill="none" stroke="#7FD8FF" stroke-width="5.5" stroke-linecap="round" opacity="0"/>
+            </g>
+            <rect id="ohMouth" x="140" y="196" width="20" height="3" rx="1.5" fill="#7FD8FF" opacity="0"/>
+            <rect x="121" y="225" width="58" height="18" rx="4" fill="#D8DDE5" stroke="#A7AFBC" stroke-width="1.5"/>
+            <circle cx="126.5" cy="234" r="1.6" fill="#8A93A3"/><circle cx="173.5" cy="234" r="1.6" fill="#8A93A3"/>
+            <text x="150" y="238" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="10.5" letter-spacing="1" fill="#3E4655">1 OF 1</text>
+          </g></g>
+        </svg>
+        <p class="oh-wake" id="ohWake" aria-hidden="true">Tap Otto to wake him up</p>
+      </div>
+    </div>
+    <div class="oh-title">
       <h1 aria-label="O.T.T.O">O.T.T.O</h1>
       <p class="sub">PUZZLE HUNT</p>
       <p class="makers">From the makers of <a href="https://robodad.app" id="rdLink">RoboDad</a></p>
+      <div class="oh-music">
+        <button class="ghost" id="ohMusic" type="button" aria-pressed="false"><span class="oh-eq" id="ohEq" aria-hidden="true"><b></b><b></b><b></b><b></b></span><span id="ohMusicLbl">Music off</span></button>
+        <button class="ghost" id="ohTrack" type="button">Track: Midnight Hunt</button>
+      </div>
     </div>
   </header>
   <p class="promise">Solve the hunt. Win the arcade. Unlock DAD QUEST.</p>
@@ -346,6 +401,7 @@ footer a{color:var(--muted)}
 <script src="/static/brainteasers.js?v=7"></script>
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/arcade.js?v=7"></script>
-<script src="/static/otto.js?v=1"></script>
+<script src="/static/otto-hero.js?v=1"></script>
+<script src="/static/otto.js?v=2"></script>
 </body>
 </html>
