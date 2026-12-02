@@ -2012,10 +2012,10 @@
   @media (max-width:380px){.bz-dchip b{font-size:.66rem} .bz-rival i{display:none}}
   @media (prefers-reduced-motion:reduce){.bz-stat.hot b,.bz-rival.lost .bz-av{animation:none}}
   /* ---------- every game screen, full screen (v1.92): the dialog's own header goes, the card fills the phone ---------- */
-  #brainDlg:has(.bz-play){padding:0}
+  #brainDlg.overlay:has(.bz-play){padding:0}
   #brainDlg .card:has(.bz-play){width:min(560px, 100%); height:100dvh; max-height:100dvh; border-radius:0;
     padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
-  @media (min-width:600px) and (min-height:720px){ #brainDlg:has(.bz-play){padding:16px} #brainDlg .card:has(.bz-play){height:min(calc(100dvh - 32px), 940px); border-radius:22px} }
+  @media (min-width:600px) and (min-height:720px){ #brainDlg.overlay:has(.bz-play){padding:16px} #brainDlg .card:has(.bz-play){height:min(calc(100dvh - 32px), 940px); border-radius:22px} }
   #brainDlg .card:has(.bz-play) > #brainBody{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
   .bz-play{flex:1 1 auto; min-height:0}
   .bz-play > .bz-scene{flex:1 1 auto; min-height:0; justify-content:space-between}
