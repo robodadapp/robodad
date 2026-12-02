@@ -1588,6 +1588,57 @@
     },
   });
 
+
+  // ---------------------------------------------------------------- Brain teaser loops
+  // Quiet loops for Brain Teasers with Dad: thinking music that never fights a puzzle. Hidden, played by key:
+  // RoboRadio.play("brain-hands"). They read `energy` too (your puzzle streak). All original, made live.
+  const brain = (key, def) => { STATIONS["brain-" + key] = Object.assign({ hidden: true }, def); };
+
+  // Hands-on games and Dad's Safe: "Tinker Time", a mellow marimba groove in F (Fmaj7-Dm7-Bbmaj7-C).
+  brain("hands", {
+    name: "Brain: Tinker Time", bpm: 96,
+    bars: [[41, [65, 69, 72, 76]], [38, [62, 65, 69, 72]], [46, [62, 65, 69, 70]], [36, [60, 64, 67, 70]]],
+    tune: [[81, 79, 77, 76], [77, 76, 74, 72], [74, 76, 77, 79], [79, 77, 76, 72]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      [0, 1, 2, 3, 2, 1, 0, 2].forEach((a, e) => pluck(ch[a], t + e * b / 2, { type: "triangle", level: 0.05, decay: 0.45, cutoff: 3000 }));
+      bass(r, t, b * 1.6, { level: 0.11, cutoff: 300 }); bass(r + 7, t + 2 * b, b * 1.2, { level: 0.08, cutoff: 300 });
+      softKick(t, 0.12); softKick(t + 2.5 * b, 0.08); brush(t + b, 0.04); brush(t + 3 * b, 0.045);
+      if (energy > 0.4) for (let e = 1; e < 8; e += 2) hat(t + e * b / 2, 0.012);
+      if (k >= 4 && energy > 0.55) this.tune[k % 4].forEach((n, j) => pluck(n, t + j * b + b / 2, { type: "sine", level: 0.045, decay: 0.9, cutoff: 4000, echo: true }));
+    },
+  });
+
+  // Puzzles, the daily and Puzzle Run: "Thinking Cap", slow lo-fi on a ii-V-I in C with a soft kick.
+  brain("puzzle", {
+    name: "Brain: Thinking Cap", bpm: 76,
+    bars: [[38, [60, 65, 69, 72]], [43, [59, 64, 65, 69]], [36, [59, 64, 67, 71]], [45, [60, 64, 67, 72]]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      ch.forEach((n, j) => epiano(n, t + j * 0.015, b * 3.6, 0.6));
+      ch.slice(2).forEach((n, j) => epiano(n + 12, t + 2.5 * b + j * 0.02, b * 1.2, 0.3));
+      bass(r, t, b * 2.6, { level: 0.1, cutoff: 260 }); bass(r + 7, t + 3 * b, b * 0.8, { level: 0.07, cutoff: 260 });
+      softKick(t, 0.11); softKick(t + 1.75 * b, 0.07); softKick(t + 2.5 * b, 0.09);
+      brush(t + b, 0.035); brush(t + 3 * b, 0.04);
+      if (energy > 0.45) for (let e = 0; e < 8; e++) hat(t + e * b / 2 + (e % 2) * b * 0.08, e % 2 ? 0.008 : 0.012);   // a lazy swing
+      if (energy > 0.65 && k % 2) pluck(ch[3] + 12, t + 3.5 * b, { type: "sine", level: 0.04, decay: 1.2, echo: true });
+    },
+  });
+
+  // Blackout Blitz: "Beat the Clock", a ticking, pulsing chase in E minor.
+  brain("blitz", {
+    name: "Brain: Beat the Clock", bpm: 128,
+    roots: [40, 40, 36, 38],
+    play(i, t, b) {
+      const k = i % 8, r = this.roots[k % 4];
+      for (let e = 0; e < 8; e++) bass(r + (e % 4 === 3 ? 12 : 0), t + e * b / 2, b * 0.36, { type: "sawtooth", level: 0.08, cutoff: 480 });
+      for (let e = 0; e < 8; e++) hit(t + e * b / 2, { type: "bandpass", freq: e % 2 ? 1500 : 2100, q: 9, level: 0.05, decay: 0.05 });   // tick, tock
+      kick(t, 0.17); kick(t + 2 * b, 0.15); snare(t + b, 0.05); snare(t + 3 * b, 0.055);
+      [0, 3, 7, 12].forEach((iv, j) => blip(r + 36 + iv, t + j * b, { type: "square", level: 0.016, dur: b * 0.3 }));
+      if (energy > 0.5 || k >= 6) for (let e = 0; e < 16; e++) hat(t + e * b / 4, 0.009 + (k >= 6 ? 0.004 : 0));
+    },
+  });
+
   const api = {
     stations: Object.fromEntries(Object.entries(STATIONS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, v.name])),
     names: Object.fromEntries(Object.entries(STATIONS).map(([k, v]) => [k, v.name])),   // every loop, the hidden game ones included
@@ -1647,6 +1698,7 @@
     },
     // How busy the game loops are, 0 (calm) to 1 (on fire). Loops that read it add or drop layers from the next bar.
     setEnergy(v) { energy = Math.min(1, Math.max(0, +v || 0)); },
+    get volume() { return volume; },
     get energy() { return energy; },
     duck(on) {
       ducked = !!on;
