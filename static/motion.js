@@ -207,7 +207,7 @@
     R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0 };
     window.RoboSfx?.resetRun?.();
     parts.length = 0; floats.length = 0;
-    ov.hidden = true; state = "play";
+    ov.hidden = true; ov.classList.remove("full"); state = "play";
     mech = MECH[def.mech](def);
     mech.resize?.();
     hud(); next(true);
@@ -245,6 +245,7 @@
     ov.hidden = false;
     ov.innerHTML = `<div class="card why" role="alertdialog" aria-labelledby="whyV" aria-describedby="whyE">
       <p class="verdict" id="whyV">${verdict}${R.hearts <= 0 ? " Out of hearts." : ""}</p>
+      ${q.card ? `<p class="ex">“${esc(q.card)}”</p>` : ""}
       ${picked >= 0 ? `<p class="how">You picked: <s>${esc(q.opts[picked])}</s></p>` : ""}
       <span class="right">${esc(q.opts[q.ok])}</span>
       <p class="ex" id="whyE">${esc(q.why)}</p>
@@ -269,7 +270,7 @@
     try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
     sfx(R.hearts > 0 ? "roundDone" : "lose");
     const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
-    ov.hidden = false; ov.innerHTML = `<div class="res" id="resBox"></div>`;
+    ov.hidden = false; ov.classList.add("full"); ov.innerHTML = `<div class="res" id="resBox"></div>`;
     const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
     const lines = [`Best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.right}/${total}` : `Your best here: ${d.best[key]}/${total}`, `+${bonus} XP run bonus${perfect ? " (perfect!)" : ""}`];
     if (window.RoboXP && rx) {
