@@ -138,7 +138,7 @@
     <path d="M6 34 h52" stroke="#F59E0B" stroke-width="4"/><g class="lid" ${open ? 'transform="rotate(-28 6 26)"' : ""}><path d="M6 26 v-8 a14 14 0 0 1 14-14 h24 a14 14 0 0 1 14 14 v8z" fill="#D97706" stroke="#5A2A02" stroke-width="2.5"/><path d="M6 20 h52" stroke="#F59E0B" stroke-width="4"/></g>
     <rect x="27" y="24" width="10" height="14" rx="2" fill="#FDE68A" stroke="#5A2A02" stroke-width="2"/></svg>`;
 
-  let root = null, picker = false, chestAnim = false;
+  let root = null, picker = false, chestAnim = false, questsOpen = false;   // quests fold away so the games come first
   function render() {
     root = document.getElementById("playHub");
     if (!root || !window.RoboXP) return;
@@ -162,8 +162,12 @@
       </button>
       ${picker ? `<div class="ph-cards" role="group" aria-label="Player card styles">${I.cards.map((c) => `<button type="button" class="ph-cs c-${c.id}${c.id === I.card ? " on" : ""}" data-ph-card="${c.id}" ${c.open ? "" : "disabled"} aria-pressed="${c.id === I.card}"><span>${c.open ? esc(c.name) : "🔒 Lv " + c.lv}</span></button>`).join("")}</div>` : ""}
 
-      <section class="ph-today" aria-labelledby="phQuestsH">
-        <div class="ph-h2"><h3 id="phQuestsH">Daily quests</h3><small>${doneN} of 3 · new ones at midnight</small></div>
+      <details class="ph-today"${questsOpen || chestState === "ready" ? " open" : ""}>
+        <summary class="ph-qsum"><span class="ph-qsic" aria-hidden="true">🎯</span>
+          <span class="ph-qstx"><b id="phQuestsH">Daily quests</b><small>${doneN} of 3 done${chestState === "ready" ? " · chest ready!" : chestState === "opened" ? " · chest opened" : ""} · weekly ${Math.min(W.prog, W.n)}/${W.n}</small></span>
+          <span class="ph-pips" aria-hidden="true">${I.quests.map((q) => `<i class="${q.done ? "on" : ""}"></i>`).join("")}<span class="ph-minichest ${chestState}">${CHEST(chestState === "opened")}</span></span>
+          <span class="ph-caret" aria-hidden="true">▾</span></summary>
+        <small class="ph-qnote">New quests at midnight. Finish all 3 to open the chest.</small>
         <ul class="ph-qs">${I.quests.map(questRow).join("")}</ul>
         <div class="ph-chest ${chestState}">
           <button type="button" class="ph-chestbtn" data-ph="chest" ${chestState === "ready" ? "" : "disabled"} aria-label="${chestState === "ready" ? "Open the daily chest" : chestState === "opened" ? "Daily chest opened" : "Daily chest: finish all three quests to open it"}">${CHEST(chestState === "opened")}</button>
@@ -173,13 +177,14 @@
           <span class="ph-qtx"><small class="ph-wk">WEEKLY CHALLENGE · ${W.done ? "complete!" : W.daysLeft + (W.daysLeft === 1 ? " day" : " days") + " left"}</small><b>${esc(W.text)}</b>
           <span class="ph-qbar" role="progressbar" aria-valuemin="0" aria-valuemax="${W.n}" aria-valuenow="${Math.min(W.prog, W.n)}" aria-label="Weekly challenge"><i style="width:${wpct}%"></i></span>
           <small>${Math.min(W.prog, W.n)} / ${W.n} · <b>+${W.xp} XP</b></small></span></div>
-      </section>
+      </details>
 
       <div class="ph-h2"><h3>⚡ Quick Play</h3><small>Daily boards and 1-minute games</small></div>
       <div class="ph-rail">${quick().map((g) => card(g, "mini")).join("")}</div>
       ${CATS.map((c) => `<div class="ph-h2"><h3>${c.icon} ${esc(c.name)}</h3><small>${esc(c.blurb)}</small></div>
         <div class="ph-grid">${c.games.map((g) => card(g)).join("")}</div>`).join("")}
       <div class="ph-h2"><h3>👨‍👦 Play with your real dad</h3><small>Do it together, off the screen</small></div>`;
+    root.querySelector("details.ph-today")?.addEventListener("toggle", (e) => { questsOpen = e.target.open; window.RoboSfx?.play?.("toggle"); });
   }
 
   function onClick(e) {
@@ -233,7 +238,18 @@
 .ph-cards{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:-4px}
 .ph-cs{height:46px; border:2px solid transparent; border-radius:12px; color:#fff; font:800 .68rem/1.1 Nunito, sans-serif; cursor:pointer; padding:4px} .ph-cs span{text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ph-cs.on{border-color:var(--ink)} .ph-cs:disabled{filter:grayscale(.85) brightness(.7); cursor:not-allowed}
-.ph-today{display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:20px; background:var(--surface); border:1px solid var(--line)}
+.ph-today{display:flex; flex-direction:column; gap:10px; padding:8px 12px; border-radius:18px; background:var(--surface); border:1px solid var(--line)}
+.ph-today[open]{padding-bottom:12px}
+.ph-qsum{display:grid; grid-template-columns:32px 1fr auto auto; gap:10px; align-items:center; cursor:pointer; list-style:none; min-height:44px}
+.ph-qsum::-webkit-details-marker{display:none}
+.ph-qsic{width:32px; height:32px; display:grid; place-items:center; border-radius:10px; font-size:17px; background:color-mix(in srgb, var(--mustard) 25%, transparent)}
+.ph-qstx{display:flex; flex-direction:column; min-width:0} .ph-qstx b{font-size:.92rem; color:var(--ink)} .ph-qstx small{font-size:.72rem; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ph-pips{display:flex; align-items:center; gap:4px} .ph-pips i{width:10px; height:10px; border-radius:50%; background:color-mix(in srgb, var(--ink) 15%, transparent)} .ph-pips i.on{background:var(--ok)}
+.ph-minichest{width:26px; height:22px; margin-left:4px} .ph-minichest svg{width:100%; height:100%} .ph-minichest.locked svg{filter:grayscale(.7) opacity(.7)} .ph-minichest.ready{animation:ph-wiggle 1.4s ease-in-out infinite}
+.ph-caret{color:var(--muted); transition:transform .2s} .ph-today[open] .ph-caret{transform:rotate(180deg)}
+.ph-qnote{color:var(--muted); font-weight:700; font-size:.72rem; margin-top:-4px}
+.ph-me{padding:8px 12px; grid-template-columns:48px 1fr auto; gap:10px; border-radius:18px} .ph-me .ph-av{width:48px; height:48px; font-size:26px} .ph-me .ph-av svg{width:44px; height:44px}
+.ph-me .ph-metx b{font-size:1.15rem} .ph-me .ph-chips{flex-direction:row}
 .ph-today .ph-h2{margin:0}
 #playHub .ph-qs{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px} #playHub .ph-qs li{margin:0}
 .ph-q, .ph-week{display:grid; grid-template-columns:36px 1fr auto; gap:10px; align-items:center; padding:8px 10px; border-radius:14px; background:color-mix(in srgb, var(--ink) 5%, var(--surface)); border:1px solid var(--line)}
