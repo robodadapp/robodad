@@ -99,27 +99,30 @@
 
   // ======================= the games =======================
   const GAMES = {
-    sort: { music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    sort: { art: "spot", music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
-    lanes: { music: "lanes", mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    lanes: { art: "finish", music: "lanes", mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    warp: { music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
+    warp: { art: "tm", music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    dash: { music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    dash: { art: "pairs", music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the message and the question. Two replies fly at you: one tiny tense change, a totally different meaning. Fly through the right one.", classic: "/?go=grammar" },
-    words: { music: "blast", mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
+    words: { art: "blastWords", music: "blast", mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
       how: "Word meteors are falling. Tap the one that matches before it hits the ground. Keys 1 to 4 work too.", classic: "/?go=vocab",
       pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
-    maths: { music: "blast", mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
+    maths: { art: "blastMaths", music: "blast", mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
       how: "Work it out, then tap the meteor with the right answer before it lands. Keys 1 to 4 work too.",
       pick: { key: "maths", label: "Grade", opts: [["all", "All"], ["7", "Gr 7"], ["8", "Gr 8"], ["910", "Gr 9–10"]] } },
-    phrase: { music: "blast", mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
+    phrase: { art: "blastPhrase", music: "blast", mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
       how: "Dad says it in English. Blast the meteor that says the same thing in your language. Get it right and you'll hear it out loud.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
   };
   const ORDER = ["sort", "lanes", "warp", "dash", "words", "maths", "phrase"];
   const S0 = store();
   const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced, music: true }, S0.opt || {});
+
+  // the Play hub's drawing for this game (static/play-hub.js), so the menu and the intro match the card you tapped
+  const artFor = (g) => { const a = window.PlayHub?.ART?.[g.art]; return a ? a.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ') : ""; };
 
   // ======================= music: one loop per mechanic (radio.js "motion-*"), on by default, ♪ in the top bar =======================
   const RADIO = window.RoboRadio;
@@ -726,18 +729,24 @@
     state = "menu"; $("game").style.display = "none"; $("title").textContent = "Motion games";
     const m = $("menu"); m.hidden = false;
     const best = store().best || {};
-    m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p><div class="menu" id="menu">${ORDER.map((k) => {
-      const g = GAMES[k];
-      return `<a href="/motion?g=${k}"><span aria-hidden="true">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.sub)}${best[k] ? ` · best ${best[k]}/${g.n}` : ""}</small></a>`;
-    }).join("")}</div>`;
+    const cardOf = (k) => {
+      const g = GAMES[k], art = artFor(g);
+      return `<a href="/motion?g=${k}">${art ? `<span class="art" aria-hidden="true">${art}</span>` : `<span aria-hidden="true">${g.icon}</span>`}<span class="tx"><b>${esc(g.title)}</b><small>${esc(g.sub)}${best[k] ? ` · best ${best[k]}/${g.n}` : ""}</small></span></a>`;
+    };
+    const sec = (h, sub, keys, first) => `<div class="menu-sec"><h2>${h}</h2><small>${sub}</small></div><div class="menu"${first ? ' id="menu"' : ""}>${keys.map(cardOf).join("")}</div>`;
+    m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p>`
+      + sec("📚 Word games", "Grammar, steering and swiping", ["sort", "lanes", "warp", "dash"], true)
+      + sec("☄️ Blast games", "Vocab, maths and languages", ["words", "maths", "phrase"]);
   }
   function intro() {
     state = "intro";
     const best = (store().best || {})[key];
     const pk = def.pick;
     ov.hidden = false;
+    const art = artFor(def);
     ov.innerHTML = `<div class="card">
-      <h2>${def.icon} ${esc(def.title)}</h2>
+      ${art ? `<div class="art" aria-hidden="true">${art}</div>` : ""}
+      <h2>${art ? "" : def.icon + " "}${esc(def.title)}</h2>
       <p class="how">${esc(def.how)}</p>
       ${pk ? `<div class="chips" role="group" aria-label="${esc(pk.label)}">${pk.opts.map(([v, l]) => `<button type="button" data-opt="${pk.key}=${v}" aria-pressed="${opt[pk.key] === v}">${esc(l)}</button>`).join("")}</div>` : ""}
       <p class="best">${best ? `Your best: ${best}/${def.n}` : `${def.n} questions · 3 hearts`}</p>
