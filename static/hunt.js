@@ -42,9 +42,9 @@ window.HUNT = {
     },
     5: {
       name: "The Label", kicker: "Chapter 5 of 5", who: "@ottopuzzlehunt's latest post",
-      story: "Found the box! The label's torn, four letters missing. I posted a photo of it. The last piece is hiding in plain sight. Classic Dev.",
-      puzzle: `<figure class="hunt-post"><div class="hp-img"><span>████LAND</span><small>for K. · 12·21</small></div>
-        <figcaption><b>ottopuzzlehunt</b> Found this in a box in the attic. Four letters torn off. Still works? 👀<br>
+      story: "Found the box! The label's torn, the first half missing. I posted a photo of it. The last piece is hiding in plain sight. Classic Dev.",
+      puzzle: `<figure class="hunt-post"><div class="hp-img"><span>█████LAND</span><small>for K. · 12·21</small></div>
+        <figcaption><b>ottopuzzlehunt</b> Found this in a box in the attic. Half the label's torn off. Still works? 👀<br>
         <span class="tags">#Later #Arcade #Tapes #Eighties #Rewind #Lost #Attic #Nostalgia #DadLife</span></figcaption></figure>`,
       hints: ["Word clue: an acrostic hides a message in the first letters of lines or words. Robo-Grandpa would spot it in a second.", "Look at the first letter of each hashtag.", "Nine letters. Two words joined. Half of it is the thing he always said."],
       solved: "",
