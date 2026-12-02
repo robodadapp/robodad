@@ -38,6 +38,27 @@
   // ---------- sound: little synth blips made on the spot, no files. The switch lives on every Hands-on screen. ----------
   let ac = null;
   const sfxOn = () => !S().sfxOff && !window.RoboSfx?.muted;   // the app-wide "Game sound effects" switch mutes these too
+  // ---------- music: quiet thinking loops (radio.js "brain-hands", "brain-puzzle", "brain-blitz") on every game screen ----------
+  // Like the Vocab Duel loops: they never cut in over music you're already playing, and they hand the volume back afterwards.
+  const musicOn = () => !S().musicOff;
+  let ourTune = null, wantTune = null, volBefore = null;
+  function music(which){
+    const R = window.RoboRadio; if (!R) return;
+    wantTune = which || null;
+    const open = root && root.isConnected && !root.closest(".overlay")?.hidden;
+    const want = which && musicOn() && open && !document.hidden ? "brain-" + which : null;
+    if (!want) {
+      if (ourTune) { if (R.playing && R.station === ourTune) R.stop(); R.setTempo(1); if (volBefore != null) R.setVolume(volBefore); ourTune = null; volBefore = null; }
+      return;
+    }
+    if (R.playing && R.station !== ourTune) return;            // your own Radio station wins
+    R.setEnergy(Math.min(1, 0.3 + (S().streak || 0) * 0.1));
+    if (ourTune === want && R.playing) return;
+    if (volBefore == null) volBefore = R.volume;
+    R.setVolume(0.2); R.setTempo(1); ourTune = want;
+    Promise.resolve(R.play(want)).catch(() => {});
+  }
+  document.addEventListener?.("visibilitychange", () => music(wantTune));
   function audio(){
     if (!sfxOn()) return null;
     try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; } catch { return null; }
@@ -202,7 +223,30 @@
     root.replaceChildren(...nodes.filter(n => n != null && n !== false));
     // a new screen starts at the top (so its Back button is in view); redrawing the same screen keeps the scroll
     if (view !== paintedView) { paintedView = view; root.closest(".card")?.scrollTo?.(0, 0); }
+    music(!root.querySelector(".bz-play") ? null : ctx?.mode === "blitz" ? "blitz" : ctx?.p ? "puzzle" : "hands");
   }
+  // the one-screen top bar every game screen uses: back, title, sound and trash talk, close. No level bar: the game gets the room.
+  function fitTop(label, back, redraw){
+    return h("div", { class:"bz-topfit" + (redraw ? " tools" : "") }, btn("← " + (back?.label || "Menu"), "ghost bz-back", back?.fn || (() => hub())), h("span", { class:"bz-label" }, label || ""),
+      redraw ? btn(sfxOn() ? "🔊" : "🔇", "ghost bz-x", () => { const s = S(); s.sfxOff = !s.sfxOff; save(); if (!s.sfxOff) sfx("tap"); redraw(); }, { "aria-pressed":String(sfxOn()), "aria-label":sfxOn() ? "Sound on" : "Sound off", "data-fk":"snd" }) : null,
+      redraw ? btn("♪", "ghost bz-x" + (musicOn() ? "" : " off"), () => { const s = S(); s.musicOff = !s.musicOff; save(); redraw(); }, { "aria-pressed":String(musicOn()), "aria-label":musicOn() ? "Music on" : "Music off", "data-fk":"mus" }) : null,
+      redraw && ctx?.kind ? btn("💬", "ghost bz-x" + (talkOn() ? "" : " off"), () => { const s = S(); s.talkOff = !s.talkOff; save(); redraw(); }, { "aria-pressed":String(talkOn()), "aria-label":talkOn() ? "Trash talk on" : "Trash talk off", "data-fk":"talk" }) : null,
+      btn("✕", "ghost bz-x", () => document.getElementById("brainClose")?.click(), { "aria-label":"Close brain teasers" }));
+  }
+  // Game screens fill the screen and never scroll: if the board doesn't fit what's left after the bars, shrink just the board.
+  const FIT_BOARD = ".bz-house, .bz-cross, .bz-puz";
+  let fitT = 0;
+  function fitBoard(){
+    const play = root.querySelector(".bz-play"), scene = play?.querySelector(".bz-scene"), b = scene?.querySelector(FIT_BOARD);
+    if (!b) return;
+    // scale (not zoom): zoom can't shrink a board whose width comes from its container, like the Scramble grid
+    b.style.transform = b.style.marginBottom = ""; delete b.dataset.k;
+    const over = scene.scrollHeight - scene.clientHeight;
+    if (over <= 1) return;
+    const hgt = b.offsetHeight, k = Math.max(0.55, (hgt - over - 2) / hgt);
+    b.style.transformOrigin = "50% 0"; b.style.transform = `scale(${k.toFixed(3)})`; b.style.marginBottom = `${-Math.ceil(hgt * (1 - k))}px`; b.dataset.k = k.toFixed(3);
+  }
+  window.addEventListener?.("resize", () => { if (root?.isConnected && root.querySelector(".bz-play")) fitBoard(); });
   function focusFirst(sel){ (root.querySelector(sel || ".bz-focus") || root.querySelector("button"))?.focus(); }
 
   // ---------- hub ----------
@@ -359,8 +403,8 @@
   }
   function renderPuzzle(){
     const c = ctx, p = c.p;
-    const nodes = [topBar(c.mode === "daily" ? "Today's puzzle" : c.mode === "escape" ? D.escape.rooms[c.room].name : c.mode === "notebook" ? "Dev's Notebook" : "Puzzle Run", backFor()), c.mode === "run" ? runBar() : null, bubble(c.say)];
-    nodes.push(puzzleCard(p, c), puzzleBoard(c));
+    const head = [fitTop(c.mode === "daily" ? "Today's puzzle" : c.mode === "escape" ? D.escape.rooms[c.room].name : c.mode === "notebook" ? "Dev's Notebook" : "Puzzle Run", backFor(), renderPuzzle), c.mode === "run" ? runBar() : null, bubble(c.say)];
+    const nodes = [puzzleCard(p, c), puzzleBoard(c)];
     p.hints.slice(0, c.hints).forEach((t, i) => nodes.push(h("p", { class:"bz-hint" }, `Hint ${i + 1}: ${t}`)));
     if (c.msg) nodes.push(h("p", { class:"bz-msg" + (c.done ? " ok" : "") }, c.msg));
     if (!c.done) {
@@ -368,12 +412,12 @@
         const inp = h("input", { class:"bz-input", type:"text", autocomplete:"off", autocapitalize:"off", spellcheck:"false", "aria-label":"Your answer", placeholder:"Type your answer" });
         const go = () => { if (inp.value.trim()) answer(inp.value); };
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-        nodes.push(h("div", { class:"bz-row" }, inp, btn("Check", "primary", go)));
+        nodes.push(h("div", { class:"bz-row bz-typerow" }, inp, btn("Check", "primary", go)));
       } else {
         nodes.push(h("div", { class:"bz-opts" }, c.options.map(o => btn(o, "bz-opt" + (c.tried?.includes(o) ? " no" : ""), () => answer(o), { disabled: c.tried?.includes(o) }))));
       }
       const left = p.hints.length - c.hints;
-      nodes.push(h("div", { class:"bz-row" },
+      nodes.push(h("div", { class:"bz-row bz-rowfit bz-tools" },
         left > 0 ? btn(`💡 Hint (${left} left)`, "ghost", () => { c.hints++; c.say = pick(SAY.hint); c.msg = ""; renderPuzzle(); window.RDClips?.play("trick"); }) : null,
         btn("Ask Dad", "ghost", () => bridge?.coach(p.id)),
         challengeBtn(p),
@@ -384,14 +428,16 @@
           renderPuzzle();
         })));
     } else {
-      nodes.push(h("div", { class:"bz-row" }, c.mode === "escape" ? btn("Back to the room →", "primary bz-focus", () => escapeStepDone())
+      nodes.push(h("div", { class:"bz-row bz-rowfit" }, c.mode === "escape" ? btn("Back to the room →", "primary bz-focus", () => escapeStepDone())
         : c.mode === "daily" ? btn("Back to the menu", "primary bz-focus", () => hub())
         : c.mode === "notebook" ? btn("Back to the notebook →", "primary bz-focus", () => notebookMenu())
         : btn(runNextLabel(), "primary bz-focus", runAdvance)));
       if (c.mode === "run") nodes[nodes.length - 1].append(btn("Menu", "ghost", () => hub()));
       const ch = challengeBtn(p); if (ch) nodes[nodes.length - 1].append(ch);
     }
-    paint(...nodes);
+    // the last row (hints and help, or what's next) stays pinned at the bottom; everything else sits in the middle
+    const foot = nodes.pop();
+    paint(h("div", { class:"bz-fit bz-play bz-pplay" }, ...head.filter(Boolean), h("div", { class:"bz-pbody" }, ...nodes.filter(n => n != null && n !== false)), foot));
   }
   function answer(val){
     const c = ctx, p = c.p;
@@ -550,9 +596,9 @@
     const label = c.mode === "escape" ? D.escape.rooms[c.room].name : c.mode === "daily" ? `${DAILY_NAME[c.kind]} #${c.no}` : c.mode === "blitz" ? "Blackout Blitz" : H.name;
     const home = c.from === "menu" ? handsMenu : () => hub();
     const back = c.mode === "hands" || c.mode === "blitz" ? { label:"Hands-on", fn: handsMenu } : c.mode === "daily" ? { label: c.from === "menu" ? "Hands-on" : "Menu", fn: home } : backFor();
-    const nodes = [topBar(label, back), c.mode === "run" ? runBar() : null, bubble(c.say, "gamer")];
+    const nodes = [fitTop(label, back, renderHands), c.mode === "run" ? runBar() : null, bubble(c.say, "gamer")];
     const curLook = handsLook(S());
-    nodes.push(h("div", { class:"bz-scene bz-s-" + c.kind, ...(curLook !== "classic" ? { "data-handslook":curLook } : {}) }, rivalBar(c), ({ lights:drawLights, lock:drawLock, river:drawRiver, tiles:drawTiles })[c.kind]()));
+    nodes.push(h("div", { class:"bz-scene bz-s-" + c.kind, ...(curLook !== "classic" ? { "data-handslook":curLook } : {}) }, rivalBar(c), ({ lights:drawLights, river:drawRiver, tiles:drawTiles })[c.kind]()));
     const row = h("div", { class:"bz-row" }), over = c.won || c.lost;
     if (c.mode === "daily") {
       // one board a day: no "new puzzle" here, just share it or go back
@@ -578,7 +624,10 @@
     }
     // count what people do after a hands-on win: replay after 3 stars, retry after fewer, or go to the next crossing
     if (c.won && c.mode === "hands") row.firstChild.addEventListener("click", () => ping(c.kind === "river" && c.level + 1 < CROSSINGS.length ? "hands_next" : c.stars < 3 ? "hands_retry" : "hands_again"));
-    nodes.push(row, c.mode === "daily" && over ? (c.kind === "lock" ? safeFoot() : dailyFoot()) : null, toggles(renderHands)); paint(...nodes);
+    row.classList.add("bz-rowfit");
+    nodes.push(row.childNodes.length ? row : null, c.mode === "daily" && over ? (c.kind === "lock" ? safeFoot() : dailyFoot()) : null);
+    paint(h("div", { class:"bz-fit bz-play" }, ...nodes.filter(n => n != null && n !== false))); fitBoard();
+    clearTimeout(fitT); fitT = setTimeout(fitBoard, 400);   // again once fonts, stars and the bubble have settled
     if (fk) { const el = root.querySelector(`[data-fk="${fk}"]`); if (el && !el.disabled) el.focus(); else focusFirst(".bz-sbtn:not(:disabled)"); }
   }
 
@@ -753,6 +802,7 @@
       const sec = Math.ceil(left / 1000);
       if (sec !== lastSec) { lastSec = sec; if (sec <= 5) sfx("tick"); }
       if (c.clockEl && c.clockEl.isConnected) { c.clockEl.textContent = (left / 1000).toFixed(1); c.clockEl.parentElement.classList.toggle("hot", left < 10000); }
+      if (ourTune === "brain-blitz") window.RoboRadio?.setTempo(left < 10000 ? 1.15 : 1);
     }, 100);
   }
 
@@ -1252,7 +1302,7 @@
       if (c.mode === "hands") row.append(btn("🏦 Vault", "ghost", () => startHands("lock", { mode:"vault", from:"menu" })), btn("Menu", "ghost", () => hub()));
     } else if (c.lost) row.append(...[btn("New safe", "primary bz-focus", () => startHands("lock", { mode:c.mode, room:c.room, step:c.step })), replayBtn()].filter(Boolean));
     if (c.won && c.mode === "hands" && row.firstChild) row.firstChild.addEventListener("click", () => ping(c.stars < 3 ? "hands_retry" : "hands_again"));
-    paint(h("div", { class:"bz-fit" }, top, c.mode === "run" ? runBar() : null, bubble(c.say, c.owner.id), scene,
+    paint(h("div", { class:"bz-fit bz-play bz-safeplay" }, top, c.mode === "run" ? runBar() : null, bubble(c.say, c.owner.id), scene,
       row.childNodes.length ? row : null, c.mode === "daily" && over ? safeFoot() : null));
     if (fk) { const el = root.querySelector(`[data-fk="${fk}"]`); if (el && !el.disabled) el.focus(); }
   }
@@ -1744,6 +1794,7 @@
   .bz-phead b{font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; font-weight:900; line-height:1.2}
   .bz-part{width:64px; flex:none} .bz-part svg{display:block; width:100%; height:auto}
   .bz-paper{margin:0 10px 10px; padding:12px 14px; border-radius:10px; background:#FFF7DC; color:#2A1B14; box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+  #brainBody .bz-paper{color:#2A1B14}   /* dark looks recolour paragraphs; the paper stays paper */
   .bz-pk-number .bz-paper{font-family:ui-monospace,"Courier New",monospace; background:#F1F5E8}
   .bz-pk-riddle .bz-paper{font-style:italic}
   .bz-pcard.daily{border-color:#E9B949} .bz-pcard.daily .bz-phead{background:linear-gradient(90deg, rgba(233,185,73,.35), transparent)}
@@ -1984,6 +2035,34 @@
   .bz-toggles{justify-content:center} .bz-toggles .ghost{font-size:.85rem; padding:6px 12px}
   @media (max-width:380px){.bz-dchip b{font-size:.66rem} .bz-rival i{display:none}}
   @media (prefers-reduced-motion:reduce){.bz-stat.hot b,.bz-rival.lost .bz-av{animation:none}}
+  /* ---------- every game screen, full screen (v1.92): the dialog's own header goes, the card fills the phone ---------- */
+  #brainDlg.overlay:has(.bz-play){padding:0}
+  #brainDlg .card:has(.bz-play){width:min(560px, 100%); height:100dvh; max-height:100dvh; border-radius:0;
+    padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+  @media (min-width:600px) and (min-height:720px){ #brainDlg.overlay:has(.bz-play){padding:16px} #brainDlg .card:has(.bz-play){height:min(calc(100dvh - 32px), 940px); border-radius:22px} }
+  #brainDlg .card:has(.bz-play) > #brainBody{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
+  .bz-play{flex:1 1 auto; min-height:0}
+  .bz-play > .bz-scene{flex:1 1 auto; min-height:0; justify-content:space-between}
+  .bz-safeplay > .bz-scene{justify-content:space-evenly}
+  .bz-play .bz-rival i{display:none}
+  .bz-play .bz-rival{width:100%; box-sizing:border-box; padding:4px 10px 4px 4px} .bz-play .bz-rival .bz-av svg{width:34px; height:34px}
+  .bz-play .bz-levels{width:100%} .bz-play .bz-lvl{min-height:34px; padding:2px} .bz-play .bz-lvl small{font-size:.62rem}
+  .bz-play .bz-hud{width:100%; gap:6px} .bz-play .bz-stat{min-height:44px; padding:2px 4px}
+  .bz-play .bz-ctl{width:100%; gap:6px} .bz-play .bz-sbtn{min-height:44px}
+  .bz-play .bz-house, .bz-play .bz-cross, .bz-play .bz-puz{flex:none; margin:auto 0}
+  .bz-play .bz-goal{width:100%}
+  .bz-play .bz-rule{margin:0; font-size:.8rem; text-align:center}
+  .bz-play .bz-foot{margin:0; font-size:.78rem}
+  .bz-topfit.tools{grid-template-columns:auto 1fr repeat(4, auto); gap:6px}
+  .bz-topfit.tools:not(:has(> :nth-child(6))){grid-template-columns:auto 1fr repeat(3, auto)}
+  .bz-topfit .bz-label{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center}
+  .bz-x.off{opacity:.45}
+  .bz-pbody{flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px; overscroll-behavior:contain}
+  .bz-pbody > *{margin-top:0; margin-bottom:0}
+  .bz-pbody .bz-opts{margin:0}
+  .bz-pplay .bz-rowfit{margin:0; justify-content:center; gap:6px} .bz-pplay .bz-tools > button{flex:0 1 auto; min-height:40px; padding:6px 12px; font-size:.85rem}
+  @media (max-width:400px){ .bz-topfit.tools .bz-back{font-size:0; min-width:40px; padding:0} .bz-topfit.tools .bz-back::before{content:"←"; font-size:1.05rem} }
+  @media (max-height:700px){ .bz-play .bz-rival{display:none} .bz-play .bz-lvl{min-height:30px} .bz-play .bz-stat{min-height:38px} .bz-play .bz-sbtn{min-height:40px} }
   /* ---------- Crack Dad's Safe, one screen (v1.85): no scrolling on a phone ---------- */
   #brainDlg:has(.bz-fit){padding:8px}
   #brainDlg .card:has(.bz-fit){padding:10px 12px 12px; gap:0; overflow:hidden}
@@ -2076,7 +2155,11 @@
   function addCSS(){ if (document.getElementById("bz-css")) return; const st = document.createElement("style"); st.id = "bz-css"; st.textContent = css; document.head.append(st); }
 
   window.BrainGame = {
-    open(el, br){ bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub(); },
+    open(el, br){
+      bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub();
+      const dlg = el.closest(".overlay");
+      if (dlg && !dlg.dataset.bzMusic) { dlg.dataset.bzMusic = "1"; new MutationObserver(() => music(dlg.hidden ? null : wantTune)).observe(dlg, { attributes:true, attributeFilter:["hidden"] }); }
+    },
     // deep links from the Play hub: run, safe, daily, hands, lights, lock, river, tiles, blitz, escape
     go(what){
       if (!root) return;

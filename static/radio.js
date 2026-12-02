@@ -19,6 +19,7 @@
  *   RoboRadio.stop()
  *   RoboRadio.setVolume(0..1)
  *   RoboRadio.duck(true|false)     // quieter while RoboDad reads a reply aloud
+ *   RoboRadio.setEnergy(0..1)      // game loops add layers as the energy rises
  *   RoboRadio.onchange = (state) => { ... }
  */
 (function () {
@@ -38,7 +39,7 @@
   // Android WebView) has this long before the music runs dry.
   const LOOKAHEAD = 1.2;
   let timer = null, current = null, bar = 0, nextBarTime = 0;
-  let volume = 0.35, ducked = false, tempoMul = 1, playToken = 0;
+  let volume = 0.35, ducked = false, tempoMul = 1, playToken = 0, energy = 0.5;
 
   function impulse(seconds, decay) {
     const len = ctx.sampleRate * seconds, buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -1507,6 +1508,137 @@
     },
   };
 
+
+  // ---------------------------------------------------------------- Motion game loops
+  // One original loop per mechanic for the motion games (/motion): Sort It!, Analogy Lanes, Time Warp and Tense Dash,
+  // and the three Blast games. Hidden from the picker, played by key: RoboRadio.play("motion-sort").
+  // Eight-bar cycles. Each reads `energy` (0 calm .. 1 on fire, RoboRadio.setEnergy) to add or drop layers, so a hot
+  // streak sounds busier than a shaky start. All original, made live from oscillators.
+  const motion = (key, def) => { STATIONS["motion-" + key] = Object.assign({ hidden: true }, def); };
+  const woodblock = (t, level = 0.03, freq = 1700) => hit(t, { type: "bandpass", freq, q: 9, level, decay: 0.06 });
+
+  // Sort It!: "Conveyor Belt", a mechanical funk vamp in E minor. Clav on the sixteenths, a clanking belt on the off-beats.
+  motion("sort", {
+    name: "Motion: Conveyor Belt", bpm: 104,
+    bars: [[40, [64, 67, 71, 74]], [40, [64, 67, 71, 74]], [45, [61, 64, 67]], [45, [61, 64, 67]],
+           [40, [64, 67, 71, 74]], [40, [64, 67, 71, 74]], [48, [60, 64, 67, 71]], [47, [59, 63, 66, 69]]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k], s = b / 4;
+      [0, 3, 6, 8, 11, 14].forEach((p, j) => ch.slice(j % 2, j % 2 + 3).forEach((n) => clav(n, t + p * s, 0.034)));
+      [[0, 0, 0.9], [1.5, 12, 0.4], [2.5, 0, 0.5], [3.5, 10, 0.4]].forEach(([at, iv, d]) => bass(r + iv, t + at * b, b * d, { type: "sawtooth", level: 0.153, cutoff: 520 }));
+      kick(t, 0.272); kick(t + 2 * b, 0.238); if (k % 2) kick(t + 2.75 * b, 0.153);
+      snare(t + b, 0.085); snare(t + 3 * b, 0.093);
+      for (let e = 0; e < 8; e++) hat(t + e * b / 2, e % 2 ? 0.012 : 0.018);
+      if (energy > 0.35) for (let e = 1; e < 8; e += 2) woodblock(t + e * b / 2, 0.044, 900);   // the belt clanking along
+      if (energy > 0.65) { [0.75, 1.75, 2.75, 3.75].forEach((at) => hat(t + at * b, 0.017)); if (k === 7) brass([71, 74, 78], t + 3 * b, b * 0.8, 0.051); }
+    },
+  });
+
+  // Analogy Lanes: "Sunset Highway", a driving synth-pop cruise in D (D-A-Bm-G) with an echoing arpeggio.
+  motion("lanes", {
+    name: "Motion: Sunset Highway", bpm: 122,
+    bars: [[38, [62, 66, 69]], [45, [61, 64, 69]], [47, [62, 66, 71]], [43, [62, 67, 71]]],
+    lead: [[78, 76, 74, 76], [76, 73, 69, 73], [74, 76, 78, 81], [79, 78, 76, 74]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      pad(ch, t, 4 * b, { type: "sawtooth", cutoff: 1100, level: 0.031 });
+      for (let e = 0; e < 8; e++) bass(e % 2 ? r + 12 : r, t + e * b / 2, b * 0.42, { type: "sawtooth", level: 0.105, cutoff: 600 });
+      const arp = [0, 1, 2, 1, 0, 1, 2, 1];
+      arp.forEach((a, e) => pluck(ch[a] + 12, t + e * b / 2, { type: "triangle", level: 0.042, decay: 0.35, cutoff: 3200, echo: true }));
+      for (let q = 0; q < 4; q++) kick(t + q * b, 0.21);
+      snare(t + b, 0.063); snare(t + 3 * b, 0.07);
+      if (energy > 0.3) for (let e = 1; e < 8; e += 2) hat(t + e * b / 2, 0.022, true);
+      if (k >= 4 && energy > 0.45) this.lead[k % 4].forEach((n, j) => pluck(n, t + j * b, { type: "square", level: 0.028, decay: 0.6, cutoff: 2600, echo: true }));
+      if (energy > 0.75) for (let e = 0; e < 16; e++) hat(t + e * b / 4, 0.011);
+    },
+  });
+
+  // Time Warp and Tense Dash: "Clockwork Nebula", spacey synthwave in A minor. A ticking clock, pulsing bass,
+  // a sixteenth-note arpeggio in the echo, and a rising sweep into every eighth bar.
+  motion("warp", {
+    name: "Motion: Clockwork Nebula", bpm: 112,
+    bars: [[45, [69, 72, 76]], [41, [69, 72, 77]], [43, [67, 71, 74]], [40, [67, 71, 76]]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      pad(ch.map((n) => n - 12), t, 4 * b, { type: "sawtooth", cutoff: 800, level: 0.042 });
+      for (let e = 0; e < 8; e++) bass(r, t + e * b / 2, b * 0.38, { type: "sawtooth", level: 0.105, cutoff: 420 + (e % 2) * 160 });
+      for (let e = 0; e < 8; e++) woodblock(t + e * b / 2, e % 2 ? 0.012 : 0.02, e % 2 ? 1500 : 2100);   // tick, tock
+      if (energy > 0.3) for (let e = 0; e < 16; e++) blip(ch[e % 3] + (e % 6 < 3 ? 12 : 24), t + e * b / 4, { type: "square", level: 0.017, dur: 0.06 });
+      kick(t, 0.21); kick(t + 2 * b, 0.195);
+      if (energy > 0.5) { snare(t + b, 0.06, 220); snare(t + 3 * b, 0.068, 220); }
+      if (k === 7) blip(57, t + 2 * b, { type: "sawtooth", level: 0.027, dur: 2 * b, to: 93 });     // the warp
+      if (energy > 0.75 && k % 2) brass(ch, t + 3.5 * b, b * 0.4, 0.038);
+    },
+  });
+
+  // Word Blaster, Maths Meteors, Phrase Meteors: "Meteor Shower", fast chiptune in C minor (Cm-Ab-Bb-G).
+  motion("blast", {
+    name: "Motion: Meteor Shower", bpm: 138,
+    bars: [[36, [60, 63, 67]], [44, [60, 63, 68]], [46, [62, 65, 70]], [43, [62, 67, 71]]],
+    lead: [[72, 75, 79, 77, 75, 72, 70, 72], [68, 72, 75, 77, 75, 72, 68, 67], [70, 74, 77, 79, 77, 74, 72, 70], [71, 74, 79, 77, 74, 71, 74, 79]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      for (let e = 0; e < 8; e++) blip(r + (e % 2 ? 12 : 0), t + e * b / 2, { type: "triangle", level: 0.126, dur: b * 0.4, echo: false });
+      for (let e = 0; e < 16; e++) blip(ch[e % 3] + 12, t + e * b / 4, { type: "square", level: 0.019, dur: 0.05, echo: false });
+      kick(t, 0.315); kick(t + 1.5 * b, 0.21); kick(t + 2 * b, 0.315);
+      hit(t + b, { type: "bandpass", freq: 1800, q: 0.8, level: 0.105, decay: 0.12 }); hit(t + 3 * b, { type: "bandpass", freq: 1800, q: 0.8, level: 0.116, decay: 0.12 });
+      for (let e = 0; e < 8; e++) hat(t + e * b / 2, 0.025);
+      if (energy > 0.4 && k >= 2) this.lead[k % 4].forEach((n, j) => blip(n, t + j * b / 2, { type: "square", level: 0.038, dur: b * 0.42 }));
+      if (energy > 0.75) { blip(ch[2] + 24, t + 3.5 * b, { type: "square", level: 0.029, dur: b * 0.5, to: ch[2] + 31 }); for (let e = 1; e < 16; e += 2) hat(t + e * b / 4, 0.015); }
+    },
+  });
+
+
+  // ---------------------------------------------------------------- Brain teaser loops
+  // Quiet loops for Brain Teasers with Dad: thinking music that never fights a puzzle. Hidden, played by key:
+  // RoboRadio.play("brain-hands"). They read `energy` too (your puzzle streak). All original, made live.
+  const brain = (key, def) => { STATIONS["brain-" + key] = Object.assign({ hidden: true }, def); };
+
+  // Hands-on games and Dad's Safe: "Tinker Time", a mellow marimba groove in F (Fmaj7-Dm7-Bbmaj7-C).
+  brain("hands", {
+    name: "Brain: Tinker Time", bpm: 96,
+    bars: [[41, [65, 69, 72, 76]], [38, [62, 65, 69, 72]], [46, [62, 65, 69, 70]], [36, [60, 64, 67, 70]]],
+    tune: [[81, 79, 77, 76], [77, 76, 74, 72], [74, 76, 77, 79], [79, 77, 76, 72]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      [0, 1, 2, 3, 2, 1, 0, 2].forEach((a, e) => pluck(ch[a], t + e * b / 2, { type: "triangle", level: 0.05, decay: 0.45, cutoff: 3000 }));
+      bass(r, t, b * 1.6, { level: 0.11, cutoff: 300 }); bass(r + 7, t + 2 * b, b * 1.2, { level: 0.08, cutoff: 300 });
+      softKick(t, 0.12); softKick(t + 2.5 * b, 0.08); brush(t + b, 0.04); brush(t + 3 * b, 0.045);
+      if (energy > 0.4) for (let e = 1; e < 8; e += 2) hat(t + e * b / 2, 0.012);
+      if (k >= 4 && energy > 0.55) this.tune[k % 4].forEach((n, j) => pluck(n, t + j * b + b / 2, { type: "sine", level: 0.045, decay: 0.9, cutoff: 4000, echo: true }));
+    },
+  });
+
+  // Puzzles, the daily and Puzzle Run: "Thinking Cap", slow lo-fi on a ii-V-I in C with a soft kick.
+  brain("puzzle", {
+    name: "Brain: Thinking Cap", bpm: 76,
+    bars: [[38, [60, 65, 69, 72]], [43, [59, 64, 65, 69]], [36, [59, 64, 67, 71]], [45, [60, 64, 67, 72]]],
+    play(i, t, b) {
+      const k = i % 8, [r, ch] = this.bars[k % 4];
+      ch.forEach((n, j) => epiano(n, t + j * 0.015, b * 3.6, 0.6));
+      ch.slice(2).forEach((n, j) => epiano(n + 12, t + 2.5 * b + j * 0.02, b * 1.2, 0.3));
+      bass(r, t, b * 2.6, { level: 0.1, cutoff: 260 }); bass(r + 7, t + 3 * b, b * 0.8, { level: 0.07, cutoff: 260 });
+      softKick(t, 0.11); softKick(t + 1.75 * b, 0.07); softKick(t + 2.5 * b, 0.09);
+      brush(t + b, 0.035); brush(t + 3 * b, 0.04);
+      if (energy > 0.45) for (let e = 0; e < 8; e++) hat(t + e * b / 2 + (e % 2) * b * 0.08, e % 2 ? 0.008 : 0.012);   // a lazy swing
+      if (energy > 0.65 && k % 2) pluck(ch[3] + 12, t + 3.5 * b, { type: "sine", level: 0.04, decay: 1.2, echo: true });
+    },
+  });
+
+  // Blackout Blitz: "Beat the Clock", a ticking, pulsing chase in E minor.
+  brain("blitz", {
+    name: "Brain: Beat the Clock", bpm: 128,
+    roots: [40, 40, 36, 38],
+    play(i, t, b) {
+      const k = i % 8, r = this.roots[k % 4];
+      for (let e = 0; e < 8; e++) bass(r + (e % 4 === 3 ? 12 : 0), t + e * b / 2, b * 0.36, { type: "sawtooth", level: 0.08, cutoff: 480 });
+      for (let e = 0; e < 8; e++) hit(t + e * b / 2, { type: "bandpass", freq: e % 2 ? 1500 : 2100, q: 9, level: 0.05, decay: 0.05 });   // tick, tock
+      kick(t, 0.17); kick(t + 2 * b, 0.15); snare(t + b, 0.05); snare(t + 3 * b, 0.055);
+      [0, 3, 7, 12].forEach((iv, j) => blip(r + 36 + iv, t + j * b, { type: "square", level: 0.016, dur: b * 0.3 }));
+      if (energy > 0.5 || k >= 6) for (let e = 0; e < 16; e++) hat(t + e * b / 4, 0.009 + (k >= 6 ? 0.004 : 0));
+    },
+  });
+
   const api = {
     stations: Object.fromEntries(Object.entries(STATIONS).filter(([, v]) => !v.hidden).map(([k, v]) => [k, v.name])),
     names: Object.fromEntries(Object.entries(STATIONS).map(([k, v]) => [k, v.name])),   // every loop, the hidden game ones included
@@ -1564,6 +1696,10 @@
       tempoMul = Math.min(1.5, Math.max(0.75, +mul || 1));
       if (ctx && timer && STATIONS[current]) delayNode.delayTime.setTargetAtTime((60 / (STATIONS[current].bpm * tempoMul)) * 0.75, ctx.currentTime, 0.5);
     },
+    // How busy the game loops are, 0 (calm) to 1 (on fire). Loops that read it add or drop layers from the next bar.
+    setEnergy(v) { energy = Math.min(1, Math.max(0, +v || 0)); },
+    get volume() { return volume; },
+    get energy() { return energy; },
     duck(on) {
       ducked = !!on;
       if (ctx && timer) master.gain.setTargetAtTime(targetGain(), ctx.currentTime, 0.25);

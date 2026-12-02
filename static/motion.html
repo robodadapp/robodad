@@ -21,6 +21,8 @@ button{font:inherit; color:inherit}
 .top{width:100%; max-width:460px; display:flex; justify-content:space-between; align-items:center; gap:8px}
 .top a,.top button{min-height:40px; display:inline-flex; align-items:center; gap:6px; color:var(--ink); background:transparent; border:2px solid var(--edge); border-radius:12px; padding:0 12px; font-size:14px; font-weight:800; text-decoration:none; cursor:pointer}
 .top a:hover,.top button:hover{border-color:var(--gold)}
+.top .tools{display:flex; gap:6px} .top .tools button{min-width:40px; justify-content:center; padding:0 10px}
+#musicBtn{font-size:18px} #musicBtn.off{opacity:.5; text-decoration:line-through} #musicBtn[hidden]{display:none}
 h1{margin:0; font-size:1.1rem; font-weight:900; text-align:center; font-family:var(--lookfont, inherit)}
 :focus-visible{outline:3px solid #4C80B8; outline-offset:2px}
 
@@ -66,12 +68,30 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .why .right{display:inline-block; margin:6px 0; padding:6px 12px; border-radius:12px; background:rgba(94,234,154,.14); border:2px solid var(--ok); color:var(--ok); font-weight:900}
 .why .ex{font-weight:700; color:var(--ink)}
 .res{width:100%; max-width:380px}
+/* the results screen gets the whole page, not just the stage, so the reward card never clips or scrolls */
+.ov{align-items:safe center} .ov > *{margin:auto}
+.ov.full{position:fixed; z-index:40; padding:max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background:rgba(7,7,14,.9)}
+/* the shared reward card (robo-xp.js) reads the host page's colour tokens: give it this page's dark ones */
+.res{--surface:#1E1B38; --line:var(--edge); --mustard:var(--gold); --denim:#4C80B8; --ink:#FFF6D6; --muted:#B4ADD2}
+.res .rxp-res .dad{width:72px; height:72px}
+.res .rxp-res .row{display:flex; flex-direction:column; align-items:center; gap:2px}
+/* no tab bar here: XP and quest toasts drop in from the top instead of covering "Play again" */
+body #rxp-toasts{bottom:auto; top:calc(8px + env(safe-area-inset-top))}
 
 /* the menu, when no game is picked */
 .menu{width:100%; max-width:460px; display:grid; grid-template-columns:1fr 1fr; gap:10px}
-.menu a{display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:16px; border:2px solid var(--edge); background:var(--panel); color:var(--ink); text-decoration:none}
-.menu a:hover{border-color:var(--gold)}
-.menu a span{font-size:28px}
+.menu a{display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:16px; border:2px solid var(--edge); background:var(--panel); color:var(--ink); text-decoration:none; overflow:hidden; transition:transform .15s, border-color .15s}
+.menu a:hover{border-color:var(--gold); transform:translateY(-2px)}
+.menu a > span[aria-hidden]{font-size:28px}
+.menu a:has(.art){padding:0}
+.menu .art{display:block; aspect-ratio:5 / 3; overflow:hidden; background:#1B2547} .menu .art svg{display:block; width:100%; height:100%; transition:transform .4s}
+.menu a:hover .art svg{transform:scale(1.06)}
+.menu .tx{display:flex; flex-direction:column; gap:2px; padding:8px 10px 10px}
+.menu a:last-child:nth-child(odd){grid-column:1 / -1; flex-direction:row; align-items:stretch} .menu a:last-child:nth-child(odd) .art{flex:0 0 50%} .menu a:last-child:nth-child(odd) .tx{justify-content:center}
+.menu-sec{width:100%; max-width:460px; margin:8px 0 -2px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.menu-sec h2{margin:0; font-size:1.05rem; font-weight:900} .menu-sec small{color:var(--muted); font-weight:700; font-size:13px}
+.card .art{margin:-16px -16px 10px; height:120px; overflow:hidden; border-radius:16px 16px 0 0; background:#1B2547} .card .art svg{display:block; width:100%; height:100%}
+@media (max-height:700px){ .card .art{height:84px} }
 .menu a b{font-weight:900}
 .menu a small{color:var(--muted); font-weight:700; font-size:13px}
 .menu-h{width:100%; max-width:460px; margin:4px 0 0; color:var(--muted); font-size:14px; text-align:center}
@@ -83,7 +103,7 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   <div class="top">
     <a href="/?tab=play" id="exitBtn" aria-label="Exit to Play">← Play</a>
     <h1 id="title">Motion games</h1>
-    <button id="muteBtn" type="button" aria-pressed="false">🔊</button>
+    <span class="tools"><button id="musicBtn" type="button" aria-pressed="true" hidden>♪</button><button id="muteBtn" type="button" aria-pressed="false">🔊</button></span>
   </div>
   <div id="menu" hidden></div>
   <div id="game" style="display:none">
@@ -102,10 +122,12 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   <script src="/static/sfx.js?v=3"></script>
   <script src="/static/avatars.js?v=52"></script>
   <script src="/static/robo-xp.js?v=2"></script>
+  <script src="/static/radio.js?v=50"></script>
   <script src="/static/grammar.js?v=6"></script>
   <script src="/static/vocab.js"></script>
   <script src="/static/maths.js"></script>
   <script src="/static/lessons.js"></script>
-  <script src="/static/motion.js?v=1"></script>
+  <script src="/static/play-hub.js?v=3"></script>
+  <script src="/static/motion.js?v=6"></script>
 </body>
 </html>
