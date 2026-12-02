@@ -234,13 +234,35 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   .top a,.top .btn{padding:6px 8px; font-size:13px; white-space:nowrap}
   .opp{padding:6px 10px}
   .opp svg{width:40px; height:40px}
-  .key,.skin-row{order:1}
-  .log,.tiers,.foot{order:2}
+  .key{order:1}
+  .log{order:2}
   .dock{position:sticky; bottom:0; z-index:6; padding:10px 0 calc(6px + env(safe-area-inset-bottom));
     background:linear-gradient(to bottom, transparent, var(--bg) 12px)}
   #dockArt{display:block}
   .dock .status{max-height:5.4em; overflow:auto; padding:8px 10px; font-size:.92rem; min-height:0}
 }
+/* ---- the setup screen and the action bar (v1.95) ---- */
+.setup{width:100%; max-width:600px; display:flex; flex-direction:column; gap:12px} .setup[hidden]{display:none}
+.setup-head{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.setup h2{margin:0; font-size:1.25rem; font-weight:900; color:var(--ink)}
+.setup-note{margin:0; padding:8px 12px; border-radius:12px; background:var(--panel); border:2px dashed var(--gold); font-size:.9rem}
+.setup .tier-grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr))}
+.setup .tier{min-height:56px}
+.setup .tier[aria-checked="true"]{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold) inset}
+.setup-opts{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
+.setup-opts .skin-row{margin:0}
+.setup-go{min-height:54px; font-size:1.1rem !important; border-radius:14px !important}
+.howto{background:var(--panel); border:2px solid var(--edge); border-radius:14px; padding:8px 12px}
+.howto summary{cursor:pointer; font-weight:900; color:var(--muted)}
+.howto .foot{text-align:left; margin:8px 0}
+body.setting .opp, body.setting .score, body.setting .power, body.setting .board, body.setting .key, body.setting .dock,
+body.setting .bonus, body.setting .explain, body.setting .log{display:none !important}
+.controls{display:grid; grid-template-columns:1.4fr 1fr 1fr auto; gap:6px; width:100%}
+.controls .btn{min-height:44px; padding:6px 8px}
+.more-btn{white-space:nowrap}
+.more-row{grid-column:1 / -1; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px}
+.more-row[hidden]{display:none}
+@media (max-width:420px){ .more-row{grid-template-columns:1fr 1fr} .controls .btn{font-size:13px} }
 </style>
 <script src="/static/game-look.js?v=1"></script>
 </head>
@@ -253,6 +275,26 @@ img,svg{-webkit-user-drag:none; user-drag:none}
     <button class="btn" id="talkBtn" type="button" aria-pressed="true" aria-label="Trash talk">Talk: on</button>
   </div>
 </div>
+
+<section class="setup" id="setup" aria-labelledby="pickTitle" hidden>
+  <div class="setup-head"><h2 id="pickTitle">Who are you playing?</h2><button class="btn" id="setupBack" type="button" hidden>Back to your game →</button></div>
+  <p class="setup-note" id="setupNote" hidden></p>
+  <div class="tier-grid" id="tierGrid" role="radiogroup" aria-label="Opponent"></div>
+  <div class="setup-opts">
+    <div class="skin-row">
+      <label for="skinSel">Board</label>
+      <select id="skinSel"></select>
+      <span id="skinNote"></span>
+    </div>
+    <button class="btn" id="setupClock" type="button" aria-pressed="true">⏱ Clock: on</button>
+  </div>
+  <button class="btn primary setup-go" id="setupPlay" type="button">Play</button>
+  <details class="howto"><summary>How to play</summary>
+  <p class="foot"><b>Three ways to place tiles:</b> drag a tile onto a square; or tap a tile, then a square; or tap an empty square first (tap it again to switch ▶ across / ▼ down) and then tap your letters in order. Drag tiles along your rack to reorder them, or hit 🔀 to shuffle and spot new words. Tap a tile on the board to take it back. All your tiles go in one line, across or down, and join up with what's already there. The first word covers the star. Use all seven tiles in one go for a Full House: 50 extra points.</p>
+<p class="foot"><b>The clock:</b> your thinking time is capped for the whole game, and the tougher the dad, the less you get (15 minutes against Tier 1 down to 6 against the boss). It only runs on your turn. If it hits zero, the game ends and the higher score wins. Tap the clock to turn it off for a relaxed game.</p>
+<p class="foot"><b>Bonuses:</b> play a Glow-Up word (a classier word for an everyday one) for +10, and the day's Power Word for double points. Cover a ✦ Simile Square, play a verb, or every few turns, and Dad gives you a quick bonus round: a simile, a Tense Twist or a sentence.</p>
+  </details>
+</section>
 
 <section class="opp" aria-label="Your opponent">
   <div id="oppArt" class="bot"></div>
@@ -279,11 +321,6 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   <span style="--c:var(--dl)">2L double letter</span><span style="--c:var(--tl)">3L triple letter</span>
   <span style="--c:var(--dw)">2W double word</span><span style="--c:var(--tw)">3W triple word</span><span style="--c:var(--sim)">✦ Simile Square</span>
 </div>
-<div class="skin-row">
-  <label for="skinSel">Board</label>
-  <select id="skinSel"></select>
-  <span id="skinNote"></span>
-</div>
 
 <div class="dock" id="dock">
 <div class="rackbar">
@@ -291,19 +328,22 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   <button class="iconbtn" id="shuffleBtn" type="button" aria-label="Shuffle your tiles" title="Shuffle"><span aria-hidden="true">🔀</span></button>
 </div>
 <div class="dock-say"><div id="dockArt" class="bot" aria-hidden="true"></div><div class="status" id="status" aria-live="polite"><span class="loading">Dad is unpacking the dictionary<span class="dots" aria-hidden="true"></span></span></div></div>
+<div class="controls" id="controls">
+  <button class="btn primary" id="playBtn" type="button">Play word</button>
+  <button class="btn" id="recallBtn" type="button">Take back</button>
+  <button class="btn" id="hintBtn" type="button">Hint (3 left)</button>
+  <button class="btn more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreRow">⋯ More</button>
+  <div class="more-row" id="moreRow" hidden>
+    <button class="btn" id="swapBtn" type="button">Swap tiles</button>
+    <button class="btn" id="passBtn" type="button">Pass</button>
+    <button class="btn" id="resignBtn" type="button">Resign</button>
+    <button class="btn" id="newBtn" type="button">New game</button>
+  </div>
+</div>
 </div>
 
 <section class="bonus" id="bonus" aria-live="polite" hidden></section>
 
-<div class="controls">
-  <button class="btn primary" id="playBtn" type="button">Play word</button>
-  <button class="btn" id="recallBtn" type="button">Take back tiles</button>
-  <button class="btn" id="hintBtn" type="button">Hint (3 left)</button>
-  <button class="btn" id="swapBtn" type="button">Swap tiles</button>
-  <button class="btn" id="passBtn" type="button">Pass</button>
-  <button class="btn" id="resignBtn" type="button">Resign</button>
-  <button class="btn" id="newBtn" type="button">New game</button>
-</div>
 
 <section class="explain" id="explain" aria-live="polite" hidden></section>
 
@@ -312,14 +352,6 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   <ol id="log"></ol>
 </section>
 
-<section class="tiers" aria-labelledby="pickTitle">
-  <h2 id="pickTitle">Pick your dad</h2>
-  <div class="tier-grid" id="tierGrid" role="radiogroup" aria-label="Opponent"></div>
-</section>
-
-<p class="foot"><b>Three ways to place tiles:</b> drag a tile onto a square; or tap a tile, then a square; or tap an empty square first (tap it again to switch ▶ across / ▼ down) and then tap your letters in order. Drag tiles along your rack to reorder them, or hit 🔀 to shuffle and spot new words. Tap a tile on the board to take it back. All your tiles go in one line, across or down, and join up with what's already there. The first word covers the star. Use all seven tiles in one go for a Full House: 50 extra points.</p>
-<p class="foot"><b>The clock:</b> your thinking time is capped for the whole game, and the tougher the dad, the less you get (15 minutes against Tier 1 down to 6 against the boss). It only runs on your turn. If it hits zero, the game ends and the higher score wins. Tap the clock to turn it off for a relaxed game.</p>
-<p class="foot"><b>Bonuses:</b> play a Glow-Up word (a classier word for an everyday one) for +10, and the day's Power Word for double points. Cover a ✦ Simile Square, play a verb, or every few turns, and Dad gives you a quick bonus round: a simile, a Tense Twist or a sentence.</p>
 
 <script src="/static/radio.js?v=49"></script>
 <script src="/static/robo-xp.js?v=2"></script>
@@ -695,7 +727,7 @@ img,svg{-webkit-user-drag:none; user-drag:none}
     $("recallBtn").disabled = !mine || !pending.length;
     $("shuffleBtn").disabled = !mine || swapMode;
     $("hintBtn").disabled = !mine || swapMode || hintsLeft <= 0;
-    $("hintBtn").textContent = `Hint (${hintsLeft} left)`;
+    $("hintBtn").textContent = `Hint (${hintsLeft})`;
     $("swapBtn").disabled = !mine || (s && s.bag.length < T.RACK);
     $("swapBtn").textContent = swapMode ? (swapSel.size ? `Swap ${swapSel.size} tile${swapSel.size === 1 ? "" : "s"}` : "Cancel swap") : "Swap tiles";
     $("passBtn").disabled = !mine || swapMode;
@@ -705,7 +737,7 @@ img,svg{-webkit-user-drag:none; user-drag:none}
     $("resignBtn").textContent = confirmResign ? "Tap again to resign" : "Resign";
     const mid = !!inProgress();
     $("tierGrid").classList.toggle("midgame", mid);
-    $("pickTitle").textContent = mid ? `Pick your dad (after you finish with ${dadName()})` : "Pick your dad";
+    $("moreRow").classList.toggle("swapping", swapMode); if (swapMode) $("moreRow").hidden = false;
   }
 
   function renderAll() { renderBoard(); renderRack(); renderScore(); renderLog(); renderButtons(); }
@@ -1445,6 +1477,38 @@ img,svg{-webkit-user-drag:none; user-drag:none}
 
   // You tried to pick another dad in the middle of a game. The one you're playing calls it out
   // and points you at Exit (the game is saved, so you can always come back to it).
+  // ---------------------------------------------------------------- the setup screen: pick a dad, a board and the clock, then Play
+  let dictReady = false, startWhenReady = false;
+  function showSetup() {
+    document.body.classList.add("setting"); $("setup").hidden = false;
+    const mid = !!inProgress();
+    $("setupBack").hidden = !mid;
+    $("setupNote").hidden = !mid;
+    if (mid) $("setupNote").textContent = `You're in the middle of a game with ${dadName()}. Finish it or resign before you take on another dad, or start over against him.`;
+    renderSetup();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  function hideSetup() { document.body.classList.remove("setting"); $("setup").hidden = true; }
+  function renderSetup() {
+    $("setupPlay").textContent = !dictReady && startWhenReady ? "Loading the dictionary…" : inProgress() ? `Start over against ${dadName()}` : `Play ${dadName()}`;
+    $("setupClock").textContent = timerOn ? `⏱ Clock: ${CLOCK_MIN[tierKey] || 10} min` : "⏱ Clock: off";
+    $("setupClock").setAttribute("aria-pressed", String(timerOn));
+  }
+  $("setupPlay").addEventListener("click", () => {
+    if (!dictReady) { startWhenReady = true; renderSetup(); return; }
+    hideSetup(); startGame(); gestured = true; syncMusic();
+  });
+  $("setupBack").addEventListener("click", () => { hideSetup(); renderAll(); });
+  $("setupClock").addEventListener("click", () => {
+    if (timerOn && inProgress()) { toast(`The clock stays on for this game. Switch it off before your next one.`); return; }
+    timerOn = !timerOn; store.set(CLOCK_KEY, timerOn ? "1" : "0");
+    if (timerOn) { clockMs = capMs(); warned = false; }
+    renderClock(); renderPicker(); renderSetup(); save();
+  });
+  $("moreBtn").addEventListener("click", () => {
+    const r = $("moreRow"); r.hidden = !r.hidden; $("moreBtn").setAttribute("aria-expanded", String(!r.hidden));
+  });
+
   function runaway() {
     const l = DAD().lines.runaway;
     $("say").textContent = talkOn && l ? pick(l) : `Finish this game first. Need a break? Tap ← Exit: your game is saved.`;
@@ -1648,16 +1712,16 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   $("resignBtn").addEventListener("click", resign);
   $("newBtn").addEventListener("click", () => {
     if (busy) return;
-    if (inProgress() && !confirmNew) { confirmNew = true; renderButtons(); setTimeout(() => { confirmNew = false; renderButtons(); }, 3000); return; }
-    startGame();
+    if (inProgress()) { showSetup(); return; }      // starting over (or not) happens on the setup screen
+    showSetup();
   });
   $("tierGrid").addEventListener("click", (e) => {
     const b = e.target.closest(".tier");
     if (!b || b.disabled || busy) return;
-    if (b.dataset.k === tierKey && inProgress()) return;
-    if (inProgress()) { runaway(); return; }          // one dad at a time: no jumping ship mid-game
-    tierKey = b.dataset.k;
-    startGame();
+    if (b.dataset.k === tierKey) return;
+    if (inProgress()) { $("setupNote").hidden = false; const n = $("setupNote"); n.animate?.([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "none" }], { duration: 240 }); return; }   // one dad at a time
+    tierKey = b.dataset.k; store.set(TIER_KEY, tierKey);
+    setOpponent(); renderSetup(); window.RoboSfx?.play?.("select");
   });
   $("talkBtn").addEventListener("click", () => {
     talkOn = !talkOn;
@@ -1688,16 +1752,18 @@ img,svg{-webkit-user-drag:none; user-drag:none}
   const resumed = load();
   if (!resumed) { s = T.newGame(); clockMs = capMs(); }
   setOpponent(); renderAll();
+  if (!resumed) showSetup();
   Promise.all([fetch("/static/tiles-words.txt").then((r) => { if (!r.ok) throw 0; return r.text(); }),
                fetch("/static/tiles-common.txt").then((r) => { if (!r.ok) throw 0; return r.text(); })])
     .then(([all, everyday]) => {
       dict = T.buildDict(all);
       common = new Set(everyday.split("\n").filter(Boolean));
+      dictReady = true;
       if (resumed) {
         setStatus("Welcome back. Your game is right where you left it.");
         if (s.turn === 1) dadTurn();
-      } else startGame();
-      renderAll();
+      } else if (startWhenReady) { hideSetup(); startGame(); }
+      renderAll(); renderSetup();
     })
     .catch(() => setStatus("Couldn't load the dictionary. Check your connection and reload the page."));
 })();
