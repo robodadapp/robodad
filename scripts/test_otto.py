@@ -10,6 +10,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# open every hunt chapter, so the finale's answers can be checked
+os.environ.setdefault("ARG_START", "2020-01-01")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -43,7 +45,7 @@ for icon in m.get("icons", []):
     check(f"icon {icon['src']} exists", client.get(icon["src"], headers=OTTO).status_code == 200)
 
 # shared game pages stay on the Otto address
-for path in ("/quest", "/stack", "/remote", "/attic", "/privacy", "/terms"):
+for path in ("/cartridge", "/stack", "/remote", "/attic", "/privacy", "/terms"):
     check(f"otto {path} is served", client.get(path, headers=OTTO, follow_redirects=False).status_code == 200)
 
 # RoboDad-only pages go back to robodad.app, query kept, never off-site
@@ -58,6 +60,26 @@ check("otto redirects stay on robodad.app", r.headers.get("location", "").starts
 r = client.post("/api/code", json={"code": "press start", "hunt": 0}, headers=OTTO)
 j = r.json() if r.status_code == 200 else {}
 check("hunt starts on otto.robodad.app", j.get("kind") == "hunt" and j.get("chapter") == 1, r.text[:80])
+
+# LATERLAND (the cartridge game, formerly DAD QUEST): new address, old address forwards, query kept
+for label, headers in (("otto.robodad.app", OTTO), ("robodad.app", APP)):
+    r = client.get("/quest?from=x", headers=headers, follow_redirects=False)
+    check(f"{label}/quest forwards to /cartridge", r.status_code == 302 and r.headers.get("location") == "/cartridge?from=x", r.headers.get("location", ""))
+    r = client.get("/cartridge", headers=headers)
+    check(f"{label}/cartridge is the game", r.status_code == 200 and "quest.js" in r.text)
+    check(f"{label}/cartridge doesn't name the game in its page text", "LATERLAND" not in r.text and "DAD QUEST" not in r.text)
+
+# the finale: LATERLAND opens it, and the old answer still works as an alias for now
+for code in ("LATERLAND", "later land", "dad quest"):
+    r = client.post("/api/code", json={"code": code, "hunt": 5}, headers=OTTO)
+    j = r.json() if r.status_code == 200 else {}
+    check(f"finale answer {code!r} opens chapter 6", j.get("kind") == "hunt" and j.get("chapter") == 6, r.text[:80])
+
+# the public listing and install file never name the secret game
+m = client.get("/otto.webmanifest", headers=OTTO).text
+check("install file doesn't name the game", "LATERLAND" not in m and "DAD QUEST" not in m)
+home = client.get("/otto", headers=APP).text
+check("O.T.T.O home page text doesn't name the game", "LATERLAND" not in home and "DAD QUEST" not in home)
 
 # robodad.app is still RoboDad
 r = client.get("/", headers=APP)

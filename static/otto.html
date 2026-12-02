@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>O.T.T.O: Otto's Puzzle Hunt</title>
-<meta name="description" content="O.T.T.O: Otto's Puzzle Hunt. Find the lost cartridge, play the Mall Arcade, and unlock DAD QUEST. From the makers of RoboDad. For teens 13+, no ads.">
+<meta name="description" content="O.T.T.O: Otto's Puzzle Hunt. Find the lost cartridge, play the Mall Arcade, and find what's on the cartridge. From the makers of RoboDad. For teens 13+, no ads.">
 <meta name="theme-color" content="#0B0B0F">
 <link rel="icon" href="/static/otto-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/otto-icon-192.png">
@@ -89,6 +89,11 @@ button{font:inherit}
 .tile b{font-size:1.02rem; line-height:1.2} .tile small{color:var(--muted); font-size:.84rem; line-height:1.3}
 .tile[hidden]{display:none}
 .tile.locked{border-style:dashed} .tile.locked .ic{filter:grayscale(1) opacity(.45)}
+/* the dark cabinet in the back row: the first clue to the cartridge game. Masking tape in Dev's capitals, LATER until the cartridge is found, then NOW */
+.tile.cab-dark{background:linear-gradient(180deg, #0d0d14, #15151f); overflow:hidden}
+.cab-tape{position:absolute; top:12px; right:-6px; padding:3px 14px 3px 10px; transform:rotate(6deg); background:#e9dfc4; color:#2a2418; font:800 .78rem/1 ui-monospace, "Courier New", monospace; letter-spacing:.14em; box-shadow:0 1px 3px rgba(0,0,0,.4); opacity:.92}
+.tile.cab-dark.now .cab-tape{background:#f5c518}
+.tile.cab-dark.now{border-color:var(--eye); box-shadow:0 0 0 1px var(--eye) inset}
 .arc-2x{align-self:flex-start; margin-top:2px; padding:1px 8px; border-radius:999px; background:var(--mustard); color:var(--mustard-ink); font-size:11px; font-weight:900}
 #arcadeFloor{display:flex; flex-direction:column; gap:10px}
 
@@ -234,14 +239,14 @@ footer a{color:var(--muted)}
       </div>
     </div>
   </header>
-  <p class="promise">Solve the hunt. Win the arcade. Unlock DAD QUEST.</p>
+  <p class="promise">Solve the hunt. Win the arcade. Find what's on the cartridge.</p>
 
   <section class="block" aria-labelledby="huntHead">
     <h2 id="huntHead">The hunt</h2>
     <div class="panel season">
       <p class="tag">SEASON 1</p>
       <h3>The Lost Cartridge</h3>
-      <p id="huntState">Dad hid his favourite cartridge and scrambled the password. Five chapters. One cartridge. Help him find it.</p>
+      <p id="huntState">Dev left one cartridge in Otto's care. Then a power surge scrambled Otto's memory. Five chapters. One cartridge. Help Otto find it.</p>
       <div class="meter" aria-hidden="true"><i id="huntMeterHome"></i></div>
       <div class="row"><button class="primary" id="huntGoBtn" type="button">Start the hunt</button><button class="ghost" id="codeBtn" type="button">Enter a code</button></div>
     </div>
@@ -257,7 +262,7 @@ footer a{color:var(--muted)}
     <p class="marcus" id="marcusLine" hidden></p>
     <div id="arcadeFloor"></div>
     <div class="tiles" id="cabinets">
-      <a class="tile" href="/quest" id="questTile"><span class="ic" aria-hidden="true">🕹️</span><b>DAD QUEST</b><small id="questSub">The 8-bit prize at the end of the hunt</small></a>
+      <a class="tile cab-dark" href="/cartridge" id="questTile"><span class="cab-tape" id="questTape" aria-hidden="true">LATER</span><span class="ic" aria-hidden="true">🕹️</span><b id="questName">Out of order</b><small id="questSub">Maybe later.</small></a>
       <a class="tile" href="/stack"><span class="ic" aria-hidden="true">📦</span><b>Garage Stack</b><small>Stack Dad's shelves</small></a>
       <a class="tile" href="/remote"><span class="ic" aria-hidden="true">📺</span><b>Remote Hunt</b><small>Dad lost the remote again</small></a>
       <a class="tile" href="/attic" id="atticTile" hidden><span class="ic" aria-hidden="true">🔦</span><b>Dad's Attic</b><small>Boxes, receipts, clues</small></a>
@@ -415,11 +420,11 @@ footer a{color:var(--muted)}
   </div>
 </div>
 
-<script src="/static/hunt.js?v=3"></script>
+<script src="/static/hunt.js?v=4"></script>
 <script src="/static/brainteasers.js?v=7"></script>
 <script src="/static/sfx.js?v=3"></script>
-<script src="/static/arcade.js?v=7"></script>
+<script src="/static/arcade.js?v=8"></script>
 <script src="/static/otto-hero.js?v=1"></script>
-<script src="/static/otto.js?v=2"></script>
+<script src="/static/otto.js?v=3"></script>
 </body>
 </html>
