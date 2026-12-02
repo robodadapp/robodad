@@ -99,27 +99,48 @@
 
   // ======================= the games =======================
   const GAMES = {
-    sort: { mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    sort: { music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
-    lanes: { mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    lanes: { music: "lanes", mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    warp: { mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
+    warp: { music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    dash: { mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    dash: { music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the message and the question. Two replies fly at you: one tiny tense change, a totally different meaning. Fly through the right one.", classic: "/?go=grammar" },
-    words: { mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
+    words: { music: "blast", mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
       how: "Word meteors are falling. Tap the one that matches before it hits the ground. Keys 1 to 4 work too.", classic: "/?go=vocab",
       pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
-    maths: { mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
+    maths: { music: "blast", mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
       how: "Work it out, then tap the meteor with the right answer before it lands. Keys 1 to 4 work too.",
       pick: { key: "maths", label: "Grade", opts: [["all", "All"], ["7", "Gr 7"], ["8", "Gr 8"], ["910", "Gr 9–10"]] } },
-    phrase: { mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
+    phrase: { music: "blast", mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
       how: "Dad says it in English. Blast the meteor that says the same thing in your language. Get it right and you'll hear it out loud.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
   };
   const ORDER = ["sort", "lanes", "warp", "dash", "words", "maths", "phrase"];
   const S0 = store();
-  const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced }, S0.opt || {});
+  const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced, music: true }, S0.opt || {});
+
+  // ======================= music: one loop per mechanic (radio.js "motion-*"), on by default, ♪ in the top bar =======================
+  const RADIO = window.RoboRadio;
+  let gestured = false;
+  const JINGLE = { professor: "professor", bookworm: "modern", labdad: "lab", modern: "modern" };
+  function musicSync() {
+    if (!RADIO || !def) return;
+    const on = opt.music && gestured && !document.hidden && (state === "play" || state === "why");
+    if (!on) { if (RADIO.playing) RADIO.stop(); return; }
+    RADIO.setVolume(0.22);
+    RADIO.duck(state === "why");                 // quieter while you read why
+    Promise.resolve(RADIO.play("motion-" + def.music)).catch(() => {});
+  }
+  function syncMusicBtn() {
+    const b = $("musicBtn"); if (!b) return;
+    b.hidden = !RADIO || !def;
+    b.textContent = "♪";
+    b.classList.toggle("off", !opt.music);
+    b.setAttribute("aria-pressed", String(!!opt.music));
+    b.setAttribute("aria-label", opt.music ? "Music on. Turn music off" : "Music off. Turn music on");
+  }
 
   // ======================= stage, canvas and shared effects =======================
   const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), ov = $("ov");
@@ -211,6 +232,7 @@
     mech = MECH[def.mech](def);
     mech.resize?.();
     hud(); next(true);
+    gestured = true; musicSync();
     try { cv.focus({ preventScroll: true }); } catch {}
   }
   function next(first) {
@@ -236,6 +258,7 @@
       R.streak = 0; R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
       hud();
       whyCard(q, picked);
+      musicSync();
     }
   }
   function whyCard(q, picked) {
@@ -257,6 +280,7 @@
     if (state !== "why") return;
     ov.hidden = true; state = "play";
     mech.clear?.();
+    musicSync();
     next();
   }
   function finish() {
@@ -268,7 +292,9 @@
     const ev = def.ev.slice(); if (def.xpGame === "grammar" && R.right >= 6) ev.push("gram_good");
     let rx = null;
     try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
-    sfx(R.hearts > 0 ? "roundDone" : "lose");
+    musicSync();
+    if (RADIO && opt.music && gestured && R.hearts > 0 && RADIO.jingle) RADIO.jingle(perfect ? "boss" : JINGLE[def.dad] || "modern", 0.5).catch?.(() => {});
+    else sfx(R.hearts > 0 ? "roundDone" : "lose");
     const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
     ov.hidden = false; ov.classList.add("full"); ov.innerHTML = `<div class="res" id="resBox"></div>`;
     const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
@@ -288,6 +314,7 @@
       const u = new SpeechSynthesisUtterance(s.text); u.lang = s.lang; u.rate = 0.9;
       const v = speechSynthesis.getVoices().find((x) => x.lang === s.lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(s.lang.split("-")[0]));
       if (v) u.voice = v;
+      if (RADIO?.playing) { RADIO.duck(true); u.onend = u.onerror = () => { if (state === "play") RADIO.duck(false); }; }
       speechSynthesis.speak(u);
     } catch {}
   }
@@ -687,11 +714,11 @@
   function persistOpt() { const d = store(); d.opt = opt; saveStore(d); }
   function pause() {
     if (state !== "play") return;
-    state = "paused"; ov.hidden = false;
+    state = "paused"; ov.hidden = false; musicSync();
     ov.innerHTML = `<div class="card"><h2>Paused</h2><p class="how">Take a breath. Your run is waiting.</p><button class="go" type="button" data-a="resume">Keep playing</button></div>`;
     setTimeout(() => ov.querySelector("[data-a=resume]")?.focus(), 30);
   }
-  function resume() { if (state !== "paused") return; ov.hidden = true; state = "play"; }
+  function resume() { if (state !== "paused") return; ov.hidden = true; state = "play"; musicSync(); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // ======================= screens: menu and intro =======================
@@ -743,6 +770,8 @@
   const syncMute = () => { const m = !!window.RoboSfx?.muted; mute.textContent = m ? "🔇" : "🔊"; mute.setAttribute("aria-pressed", String(m)); mute.setAttribute("aria-label", m ? "Sound off. Turn sound on" : "Sound on. Turn sound off"); };
   mute.addEventListener("click", () => { if (window.RoboSfx) window.RoboSfx.muted = !window.RoboSfx.muted; syncMute(); });
   syncMute();
+  $("musicBtn")?.addEventListener("click", () => { opt.music = !opt.music; gestured = true; persistOpt(); syncMusicBtn(); musicSync(); });
+  window.addEventListener?.("pagehide", () => { if (RADIO?.playing) RADIO.stop(); });
 
   key = new URLSearchParams(location.search).get("g") || "";
   def = GAMES[key];
@@ -757,6 +786,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage); else addEventListener("resize", resize);
     intro();
   }
+  syncMusicBtn();
   requestAnimationFrame(frame);
 
   // read-only peek for the tests
