@@ -188,6 +188,28 @@ h1{margin:0; font-size:1.6rem; font-weight:900; letter-spacing:-.01em}
 .status{width:100%; max-width:640px; background:var(--panel); border:2px solid var(--edge); border-radius:14px; padding:10px 12px; min-height:3.2em; font-size:.98rem}
 .status strong{color:var(--gold)}
 .controls{width:100%; max-width:640px; display:flex; flex-wrap:wrap; gap:8px}
+/* ---- the setup screen and the action bar (v1.95) ---- */
+.setup{width:100%; max-width:640px; display:flex; flex-direction:column; gap:12px} .setup[hidden]{display:none}
+.setup-head{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.setup h2{margin:0; font-size:1.25rem; font-weight:900; color:var(--ink)}
+.setup-note{margin:0; padding:8px 12px; border-radius:12px; background:var(--panel); border:2px dashed var(--gold); font-size:.9rem}
+.setup .tier[aria-checked="true"]{border-color:var(--gold); box-shadow:0 0 0 2px var(--gold) inset}
+.setup-opts{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
+.setup-opts .skin-row{width:auto; flex:1 1 220px}
+.setup-go{min-height:54px; font-size:1.1rem !important; border-radius:14px !important}
+.setup-daily{align-self:center}
+.howto{background:var(--panel); border:2px solid var(--edge); border-radius:14px; padding:8px 12px}
+.howto summary{cursor:pointer; font-weight:900; color:var(--muted)}
+.howto .foot{text-align:left; margin:8px 0}
+body.setting .opp, body.setting .clocks, body.setting .board, body.setting .status, body.setting .actbar,
+body.setting .daily, body.setting .moves{display:none !important}
+.actbar{width:100%; max-width:640px; display:flex; flex-direction:column; gap:6px; position:sticky; bottom:0; z-index:6;
+  padding:8px 0 calc(6px + env(safe-area-inset-bottom)); background:linear-gradient(to bottom, transparent, var(--bg) 10px)}
+.actbar .controls{display:grid; grid-template-columns:1fr 1fr auto; gap:6px} .actbar .controls .btn{min-height:44px; padding:6px 8px}
+.actbar .controls:has(#shareBtn:not([hidden])){grid-template-columns:1fr 1fr 1fr auto}
+.more-btn{white-space:nowrap}
+.more-row{display:grid; grid-template-columns:repeat(3, 1fr); gap:6px} .more-row[hidden]{display:none} .more-row .btn{min-height:42px; padding:6px 8px}
+@media (max-width:420px){ .actbar .btn{font-size:13px} }
 button.btn{background:transparent; color:var(--ink); border:2px solid var(--edge); border-radius:10px; padding:8px 12px; font:inherit; font-size:14px; cursor:pointer}
 button.btn:hover:not(:disabled){border-color:var(--gold)}
 button.btn:disabled{opacity:.45; cursor:default}
@@ -242,6 +264,25 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   <button class="btn" id="talkBtn" type="button" aria-pressed="true">Trash talk: on</button>
 </div>
 
+<section class="setup" id="setup" aria-labelledby="pickTitle" hidden>
+  <div class="setup-head"><h2 id="pickTitle">Who are you playing?</h2><button class="btn" id="setupBack" type="button" hidden>Back to your game →</button></div>
+  <p class="setup-note" id="setupNote" hidden>This game isn't saved. Starting a new one ends it.</p>
+  <div class="tier-grid" id="tierGrid" role="radiogroup" aria-label="Opponent"></div>
+  <div class="setup-opts">
+    <div class="skin-row">
+      <label for="skinSel">Board</label>
+      <select id="skinSel"></select>
+      <span id="skinNote"></span>
+    </div>
+    <button class="btn" id="clockBtn" type="button" aria-pressed="true">Clock: on</button>
+  </div>
+  <button class="btn primary setup-go" id="setupPlay" type="button">Play</button>
+  <button class="btn setup-daily" id="setupDaily" type="button">Or try today's Daily Board puzzle</button>
+  <details class="howto"><summary>How to play</summary>
+  <p class="foot">Tap a piece, then tap where it goes. When a pawn reaches the far side you pick what it becomes. Every dad plays on a clock set by how tough he is. It starts after your first move, and the Clock button turns it off for a relaxed game. Lower dads play in your browser; Professor Dad and Robo-Grandpa need a connection.</p>
+  </details>
+</section>
+
 <section class="opp" aria-label="Your opponent">
   <div id="oppArt" class="bot"></div>
   <div>
@@ -259,24 +300,23 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
 
 <div class="board" id="board" role="group" aria-label="Chess board"></div>
 
-<div class="skin-row">
-  <label for="skinSel">Board</label>
-  <select id="skinSel"></select>
-  <span id="skinNote"></span>
-  <button class="btn" id="musicBtn" type="button" aria-pressed="true" style="margin-left:auto">Music: on</button>
-  <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
-</div>
 
 <div class="status" id="status" aria-live="polite">You play white. Your move.</div>
 
-<div class="controls">
-  <button class="btn primary" id="newBtn" type="button">New game</button>
-  <button class="btn" id="undoBtn" type="button">Take back a move (1 left)</button>
-  <button class="btn" id="resignBtn" type="button">Resign</button>
-  <button class="btn" id="hintBtn" type="button">Hint (3 left)</button>
-  <button class="btn" id="clockBtn" type="button" aria-pressed="true">Clock: on</button>
-  <button class="btn" id="dailyBtn" type="button">Daily Board</button>
-  <button class="btn" id="shareBtn" type="button" hidden>Share your win</button>
+<div class="actbar" id="actbar">
+  <div class="controls">
+    <button class="btn" id="hintBtn" type="button">Hint (3 left)</button>
+    <button class="btn" id="undoBtn" type="button">Take back (1)</button>
+    <button class="btn primary" id="shareBtn" type="button" hidden>Share your win</button>
+    <button class="btn more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreRow">⋯ More</button>
+  </div>
+  <div class="more-row" id="moreRow" hidden>
+    <button class="btn" id="newBtn" type="button">New game</button>
+    <button class="btn" id="resignBtn" type="button">Resign</button>
+    <button class="btn" id="dailyBtn" type="button">Daily Board</button>
+    <button class="btn" id="musicBtn" type="button" aria-pressed="true">Music: on</button>
+    <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+  </div>
 </div>
 
 <section class="daily" id="dailyBox" hidden aria-live="polite">
@@ -287,12 +327,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
 
 <div class="moves" id="moves" aria-label="Move list"></div>
 
-<section class="tiers" aria-labelledby="pickTitle">
-  <h2 id="pickTitle">Pick your dad</h2>
-  <div class="tier-grid" id="tierGrid" role="radiogroup" aria-label="Opponent"></div>
-</section>
 
-<p class="foot">Tap a piece, then tap where it goes. When a pawn reaches the far side you pick what it becomes. Every dad plays on a clock set by how tough he is. It starts after your first move, and the Clock button turns it off for a relaxed game. Lower dads play in your browser; Professor Dad and Robo-Grandpa need a connection.</p>
 
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/radio.js?v=49"></script>
@@ -435,7 +470,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   const trackFor = (key) => (TUNES[key] && TUNES[key][tunePick[key] || 0]) || "chess-" + key;
   function musicSync() {
     const r = window.RoboRadio; if (!r) return;
-    if (!musicOn || daily || over || document.hidden) { r.stop(); return; }
+    if (!musicOn || daily || over || document.hidden || document.body.classList.contains("setting")) { r.stop(); return; }
     r.setVolume(0.22);
     r.setTempo(tense ? 1.12 : 1);
     Promise.resolve(r.play(trackFor(tierKey))).catch(() => {});   // starts on your first tap if the browser is still waiting for one
@@ -939,9 +974,9 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   }
 
   function syncControls() {
-    $("undoBtn").textContent = `Take back a move (${undoLeft} left)`;
+    $("undoBtn").textContent = `Take back (${undoLeft})`;
     $("undoBtn").disabled = !!daily || !!busy || undoLeft <= 0 || states.length < 3 || cur().turn !== human || !!over;
-    $("hintBtn").textContent = `Hint (${hintsLeft} left)`;
+    $("hintBtn").textContent = `Hint (${hintsLeft})`;
     $("hintBtn").disabled = !!daily || !!busy || !!hinting || hintsLeft <= 0 || cur().turn !== human || !!over;
     $("clockBtn").disabled = inProgress();       // no pausing your own clock in the middle of a game
     $("resignBtn").hidden = !!daily;
@@ -1398,12 +1433,26 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
       if (btn) { e.preventDefault(); onSquare(+btn.dataset.i); }
     }
   });
+  // ---- the setup screen: pick a dad, a board and the clock, then Play ----
+  function showSetup() {
+    document.body.classList.add("setting"); $("setup").hidden = false;
+    const mid = inProgress();
+    $("setupBack").hidden = !mid; $("setupNote").hidden = !mid;
+    renderSetup(); musicSync(); window.scrollTo({ top: 0, behavior: "auto" });
+  }
+  function hideSetup() { document.body.classList.remove("setting"); $("setup").hidden = true; }
+  function renderSetup() { $("setupPlay").textContent = `Play ${C.TIERS[tierKey].name}`; }
   $("tierGrid").addEventListener("click", (e) => {
     const b = e.target.closest(".tier");
-    if (!b || b.disabled) return;
-    if (!twice(b.dataset.k, `This game isn't saved. Tap <strong>${C.TIERS[b.dataset.k].name}</strong> again to start over.`)) return;
+    if (!b || b.disabled || b.dataset.k === tierKey) return;
     tierKey = b.dataset.k;
-    startGame();
+    setOpponent(); renderSetup();
+  });
+  $("setupPlay").addEventListener("click", () => { hideSetup(); startGame(); });
+  $("setupBack").addEventListener("click", () => { hideSetup(); musicSync(); });
+  $("setupDaily").addEventListener("click", () => { hideSetup(); startDaily(); });
+  $("moreBtn").addEventListener("click", () => {
+    const r = $("moreRow"); r.hidden = !r.hidden; $("moreBtn").setAttribute("aria-expanded", String(!r.hidden));
   });
   $("status").addEventListener("click", (e) => {
     const b = e.target.closest("[data-promo]");
@@ -1460,11 +1509,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   });
   window.addEventListener("pagehide", () => { if (window.RoboRadio) RoboRadio.stop(); });
   setInterval(clockTick, 100);
-  $("newBtn").addEventListener("click", () => {
-    if (inProgress() && !confirmNew) { arm("new"); setStatus("This game isn't saved. Tap <strong>Tap again to start over</strong> to begin a new one."); return; }
-    disarm();
-    startGame();                 // from the Daily Board this goes back to a normal game
-  });
+  $("newBtn").addEventListener("click", () => { disarm(); $("moreRow").hidden = true; showSetup(); });   // pick the next dad; the setup screen warns if this game would end
   $("resignBtn").addEventListener("click", resign);
   $("exitBtn").addEventListener("click", (e) => {
     if (inProgress() && !confirmExit) {
@@ -1507,6 +1552,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   $("talkBtn").setAttribute("aria-pressed", String(talkOn));
   renderSkinPicker();
   startGame();
+  showSetup();                   // a fresh visit starts on the setup screen; the board behind it is ready to go
 })();
 </script>
 </body>
