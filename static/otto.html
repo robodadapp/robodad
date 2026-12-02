@@ -120,6 +120,24 @@ ul.vault-list{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-di
 .reveal{text-align:center}
 .reveal .art{margin:6px auto 4px; width:96px; height:96px; display:grid; place-items:center}
 .reveal .art svg{width:96px; height:96px}
+/* the finale's cork board: the label's torn pieces fly together, then Dev's handwriting fills the gap */
+.reveal .art.board{width:min(100%, 300px); height:auto}
+.lbl-board{position:relative; width:100%; aspect-ratio:2/1; border-radius:10px; background:#a9784a radial-gradient(circle at 30% 30%, rgba(255,255,255,.08) 0 2px, transparent 3px) 0 0/14px 14px; box-shadow:inset 0 0 0 5px #6e4a2a, 0 6px 18px rgba(0,0,0,.4)}
+.lbl-board .note{position:absolute; width:22px; height:22px; box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.lbl-board .note.y{top:10px; left:12px; background:#f5c518; transform:rotate(-9deg)}
+.lbl-board .note.b{bottom:10px; right:14px; background:#6fb7ff; transform:rotate(8deg)}
+.lbl{position:absolute; inset:20% 13%; display:grid; grid-template-columns:1.25fr 1fr; grid-template-rows:1.5fr 1fr; gap:2px}
+.lbl .pc{display:grid; place-items:center; background:#f1e6c8; color:#1d2742; box-shadow:0 1px 3px rgba(0,0,0,.35); animation:lbl-in .6s cubic-bezier(.2,.8,.3,1.25) both}
+.lbl .pc.a,.lbl .pc.b{font:900 1.45rem/1 ui-monospace, "Courier New", monospace; letter-spacing:.05em}
+.lbl .pc.c,.lbl .pc.d{font:600 .9rem/1 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive}
+.lbl .pc.a{--fx:-70px; --fy:-40px; --fr:-18deg; animation-delay:.05s; border-right:2px dashed rgba(29,39,66,.25)}
+.lbl .pc.b{--fx:80px; --fy:-30px; --fr:14deg; animation-delay:.3s}
+.lbl .pc.c{--fx:-60px; --fy:50px; --fr:12deg; animation-delay:.55s}
+.lbl .pc.d{--fx:70px; --fy:45px; --fr:-10deg; animation-delay:.8s}
+.lbl .hand{font:700 1.5rem/1 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; color:#1d2742; letter-spacing:0; clip-path:inset(0 100% 0 0); animation:lbl-write 1.2s steps(5, end) 1.5s forwards}
+@keyframes lbl-in{from{transform:translate(var(--fx), var(--fy)) rotate(var(--fr)); opacity:0}}
+@keyframes lbl-write{to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion: reduce){ .lbl .pc,.lbl .hand{animation:none; clip-path:none} }
 .reveal .row{justify-content:center}
 .reveal small{display:block; margin-top:6px; color:var(--muted)}
 .nb-list{display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:10px}
@@ -420,11 +438,11 @@ footer a{color:var(--muted)}
   </div>
 </div>
 
-<script src="/static/hunt.js?v=4"></script>
+<script src="/static/hunt.js?v=5"></script>
 <script src="/static/brainteasers.js?v=7"></script>
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/arcade.js?v=8"></script>
 <script src="/static/otto-hero.js?v=1"></script>
-<script src="/static/otto.js?v=3"></script>
+<script src="/static/otto.js?v=4"></script>
 </body>
 </html>
