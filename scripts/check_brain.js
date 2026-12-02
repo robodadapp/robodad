@@ -39,5 +39,15 @@ escape.rooms.forEach((r, i) => r.steps.forEach(x => {
   if (x.hands && !hands[x.hands]) fail(`room ${i + 1} uses missing hands-on puzzle ${x.hands}`);
 }));
 if (escape.rooms.map(r => r.digit).join("") !== escape.code) fail("the escape code doesn't match the room digits");
+// every function named in a lookup table like ({ lights:drawLights, ... })[c.kind]() must exist: the object literal is built
+// before the lookup, so one stale name (drawLock, after the safe got its own screen) broke every hands-on game
+{
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "static", "brain.js"), "utf8");
+  for (const m of src.matchAll(/\(\{([^()]*?)\}\)\[[\w.]+\]\(\)/g)) {
+    for (const [, fn] of m[1].matchAll(/\w+\s*:\s*([A-Za-z_]\w*)/g)) {
+      if (!new RegExp(`function ${fn}\\s*\\(|(?:const|let|var) ${fn}\\s*=`).test(src)) fail(`brain.js calls ${fn}(), which isn't defined`);
+    }
+  }
+}
 console.log(bad ? `${bad} problem(s)` : `All good: ${puzzles.length} puzzles, ${locks.length} locks, ${escape.rooms.length} rooms.`);
 process.exit(bad ? 1 : 0);

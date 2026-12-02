@@ -66,6 +66,15 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .why .right{display:inline-block; margin:6px 0; padding:6px 12px; border-radius:12px; background:rgba(94,234,154,.14); border:2px solid var(--ok); color:var(--ok); font-weight:900}
 .why .ex{font-weight:700; color:var(--ink)}
 .res{width:100%; max-width:380px}
+/* the results screen gets the whole page, not just the stage, so the reward card never clips or scrolls */
+.ov{align-items:safe center} .ov > *{margin:auto}
+.ov.full{position:fixed; z-index:40; padding:max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); background:rgba(7,7,14,.9)}
+/* the shared reward card (robo-xp.js) reads the host page's colour tokens: give it this page's dark ones */
+.res{--surface:#1E1B38; --line:var(--edge); --mustard:var(--gold); --denim:#4C80B8; --ink:#FFF6D6; --muted:#B4ADD2}
+.res .rxp-res .dad{width:72px; height:72px}
+.res .rxp-res .row{display:flex; flex-direction:column; align-items:center; gap:2px}
+/* no tab bar here: XP and quest toasts drop in from the top instead of covering "Play again" */
+body #rxp-toasts{bottom:auto; top:calc(8px + env(safe-area-inset-top))}
 
 /* the menu, when no game is picked */
 .menu{width:100%; max-width:460px; display:grid; grid-template-columns:1fr 1fr; gap:10px}
@@ -106,6 +115,6 @@ canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   <script src="/static/vocab.js"></script>
   <script src="/static/maths.js"></script>
   <script src="/static/lessons.js"></script>
-  <script src="/static/motion.js?v=1"></script>
+  <script src="/static/motion.js?v=2"></script>
 </body>
 </html>

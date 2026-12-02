@@ -552,7 +552,7 @@
     const back = c.mode === "hands" || c.mode === "blitz" ? { label:"Hands-on", fn: handsMenu } : c.mode === "daily" ? { label: c.from === "menu" ? "Hands-on" : "Menu", fn: home } : backFor();
     const nodes = [topBar(label, back), c.mode === "run" ? runBar() : null, bubble(c.say, "gamer")];
     const curLook = handsLook(S());
-    nodes.push(h("div", { class:"bz-scene bz-s-" + c.kind, ...(curLook !== "classic" ? { "data-handslook":curLook } : {}) }, rivalBar(c), ({ lights:drawLights, lock:drawLock, river:drawRiver, tiles:drawTiles })[c.kind]()));
+    nodes.push(h("div", { class:"bz-scene bz-s-" + c.kind, ...(curLook !== "classic" ? { "data-handslook":curLook } : {}) }, rivalBar(c), ({ lights:drawLights, river:drawRiver, tiles:drawTiles })[c.kind]()));
     const row = h("div", { class:"bz-row" }), over = c.won || c.lost;
     if (c.mode === "daily") {
       // one board a day: no "new puzzle" here, just share it or go back
