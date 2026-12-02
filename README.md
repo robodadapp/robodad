@@ -473,5 +473,5 @@ The most text-heavy games now have motion versions at `/motion` (`static/motion.
 | Maths Meteors | tap the right meteor | `MATHS` quizzes |
 | Phrase Meteors | tap the right meteor | `LESSONS` phrases |
 
-A wrong answer pauses the game on the right answer and its explanation. Runs earn RoboDad XP and count toward quests (Time Warp counts for the Time Machine quest). `node scripts/test_motion.js` checks that every deck has exactly one right answer per question.
+A wrong answer pauses the game on the right answer and its explanation. Runs earn RoboDad XP and count toward quests (Time Warp counts for the Time Machine quest). `node scripts/test_motion.js` checks that every deck has exactly one right answer per question. `node scripts/test_games.js` opens every game in headless Chromium (every `data-go` route on the main page, every motion game, Beat Dad and Tile Talk), makes one move in each, and fails on any uncaught page error; it needs Playwright (`npm install --no-save playwright && npx playwright install chromium`).
 
