@@ -1,5 +1,5 @@
 /* LATERLAND: the game on the Lost Cartridge (formerly DAD QUEST, renamed Dec 2026). Dev built it in the garage.
-   The name only shows whole once the cartridge is found; before that the label is torn (████LAND).
+   The name only shows whole once the cartridge is found; before that the label is torn (█████LAND).
    Saves still live under the legacy robodad.dadquest.* keys on purpose: renaming them would wipe
    every player's progress, and chess and the arcade read the same keys. Players never see them.
    Originally: RoboDad's 8-bit game. Original art and music, drawn and played in code.
@@ -22,8 +22,19 @@
   const homeOpen = () => (parseInt(store.get("robodad.otto") || "0", 10) || 0) >= 6;
   const homeOnly = !unlocked && homeOpen();
   // the label stays torn until the hunt is solved: the name is the last piece of the puzzle
-  const TITLE = unlocked ? "LATERLAND" : "████LAND";
-  if (unlocked) { document.title = "LATERLAND · O.T.T.O"; const h = document.getElementById("srTitle"); if (h) h.textContent = "LATERLAND"; }
+  // The first boot of a found cartridge is the reveal: it fails once on purpose, the name arrives on Dev's
+  // sticky note, and the player signs the label with their initial. The initial (or "K", kept for Kai) is
+  // stored once, so the reveal plays exactly once on each device.
+  const LABEL_KEY = "robodad.laterland.label";
+  let initial = (store.get(LABEL_KEY) || "").replace(/[^A-Z]/g, "").slice(0, 1);
+  const firstBoot = unlocked && !initial;
+  let TITLE = unlocked && !firstBoot ? "LATERLAND" : "█████LAND";
+  const labelLine = () => "FOR " + (initial || "K") + ". · 12·21";
+  function nameIt(){
+    TITLE = "LATERLAND"; document.title = "LATERLAND · O.T.T.O";
+    const h = document.getElementById("srTitle"); if (h) h.textContent = "LATERLAND";
+  }
+  if (unlocked && !firstBoot) nameIt();
   const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -158,6 +169,13 @@
     click(){ tone(N(88), T(), .04, "square", .03); },
     blow(){ noise(T(), .35, .08, 1200); },
     stat(){ noise(T(), .18, .03, 3000); },
+    fail(){ const s = T(); tone(98, s, .5, "sawtooth", .06); tone(92, s + .05, .45, "square", .03); noise(s, .45, .07, 400); },
+    // Otto's four notes (same both ways), then again with a second voice under them: Player Two joins in
+    duet(){ const s = T(), m = [72, 76, 76, 72], u = [64, 67, 67, 64];
+      m.forEach((n, i) => tone(N(n), s + i * .22, .2, "square", .035));
+      m.forEach((n, i) => { tone(N(n), s + .95 + i * .22, .22, "square", .035); tone(N(u[i]), s + .95 + i * .22, .24, "triangle", .05); });
+      tone(N(84), s + 1.9, .5, "triangle", .05); tone(N(76), s + 1.9, .5, "triangle", .04); },
+    sign(){ const s = T(); [79, 84, 88].forEach((n, i) => tone(N(n), s + i * .06, .12, "triangle", .06)); noise(s, .12, .02, 5000); },
   };
   function showMute(){ muteBtn.textContent = muted ? "Sound: off" : "Sound: on"; muteBtn.setAttribute("aria-pressed", String(!muted)); }
   muteBtn.addEventListener("click", () => { muted = !muted; store.set("robodad.dadquest.mute", muted ? "1" : "0"); if (!muted) audioOn(); showMute(); });
@@ -583,6 +601,7 @@
   let found = { key: 0, remote: 0, sock: 0, specs: 0 }, obs = [], items = [], scen = [], joke = "", fact = null;
   let boss = null, power = 0, strength = 0, meter = 0, cp = null;
   let parts = [], shake = 0, toasts = [], flash = 0, freeze = 0, trans = 0, bootT = 0;
+  let bootFail = firstBoot, failedOnce = false, garble = 0, revT = 0;   // the reveal: a failed first boot, the note, the signing
   let evs = [], gen = null, roomBeats = 0, roomStart = 0, rt = 0;
   let ghost = null, rec = [], passedGhost = false;
   let hard = store.get("robodad.dadquest.hard") === "1";
@@ -758,12 +777,22 @@
   function pause(){ if (playing()) { pausedFrom = state; saveMissions(); setState("paused"); } }
   function activate(i){ const b = btns[i]; if (b && t - shownAt > 12) { sfx.click(); b.act(); } }
   function menuKey(dir){ if (btns.length) { sel = (sel + dir + btns.length) % btns.length; sfx.click(); } }
-  const inMenu = () => !["play", "bonus", "locked", "boot"].includes(state);
-  function blow(){ if (state === "boot" && !bootT) { bootT = 1; sfx.blow(); burst(W / 2, 98, 26, ["#FFF6D6", "#9A93B8", "#C0C0C8"], 2.6, 0.6, 30); } }
+  const inMenu = () => !["play", "bonus", "locked", "boot", "note", "signed"].includes(state);
+  function blow(){ if (state === "boot" && !bootT && !garble) { bootT = 1; sfx.blow(); burst(W / 2, 98, 26, ["#FFF6D6", "#9A93B8", "#C0C0C8"], 2.6, 0.6, 30); } }
+  // the note can be tapped on once it's open; the signing ends on its own
+  function noteNext(){ if (state === "note" && revT > 130) { sfx.click(); setState("sign"); say("Otto: Whose cartridge is it now? Sign the label. Press a letter, or pick one."); } }
+  function signAs(ch){
+    if (state !== "sign") return;
+    initial = ch; store.set(LABEL_KEY, ch); revT = 0; sfx.sign(); buzz([20, 30, 40]);
+    setState("signed"); say(ch === "K" ? "The label still says for K. LATERLAND is yours." : `The label says for ${ch} now. LATERLAND is yours.`);
+  }
   addEventListener("keydown", (e) => {
     audioOn();
     if (e.code === "ArrowDown" || e.code === "KeyS") slideKeys.add(e.code);
     if (state === "boot") { if (["Space", "Enter"].includes(e.code)) { e.preventDefault(); blow(); } return; }
+    if (state === "note") { if (["Space", "Enter"].includes(e.code)) { e.preventDefault(); noteNext(); } return; }
+    if (state === "signed") return;
+    if (state === "sign" && /^Key[A-Z]$/.test(e.code)) { e.preventDefault(); signAs(e.code.slice(3)); return; }
     if (inMenu()) {
       if (["ArrowDown", "ArrowRight", "KeyS", "KeyD"].includes(e.code)) { e.preventDefault(); menuKey(1); }
       else if (["ArrowUp", "ArrowLeft", "KeyW", "KeyA"].includes(e.code)) { e.preventDefault(); menuKey(-1); }
@@ -790,7 +819,8 @@
   wrap.addEventListener("pointerdown", (e) => {
     audioOn(); touchSeen = touchSeen || e.pointerType !== "mouse";
     if (state === "boot") return blow();
-    if (state === "locked") return;
+    if (state === "note") return noteNext();
+    if (state === "locked" || state === "signed") return;
     if (inMenu()) { ptrs.set(e.pointerId, { menu: true }); return; }
     const p = toCanvas(e);
     if (p.x > W - 26 && p.y > 15 && p.y < 34) return pause();   // pause button
@@ -885,7 +915,23 @@
     for (const q of toasts) q.t--; toasts = toasts.filter(q => q.t > 0);
     for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; }
     parts = parts.filter(p => p.life > 0);
-    if (state === "boot") { if (bootT && ++bootT > 70) setState("title", true); return; }
+    if (garble > 0 && --garble === 0) say("Otto: Every cartridge does that once. Again.");
+    if (state === "boot") {
+      if (bootFail && bootT && ++bootT > 44) {          // the first boot of a found cartridge fails, on purpose
+        bootFail = false; failedOnce = true; bootT = 0; garble = 50; sfx.fail(); shake = 10; buzz([80, 40, 120]);
+      } else if (!bootFail && bootT && ++bootT > 70) {
+        if (firstBoot && !store.get(LABEL_KEY)) { revT = 0; setState("note", true); } else setState("title", true);
+      }
+      return;
+    }
+    if (state === "note") { revT++; if (revT === 52) sfx.duet(); if (revT === 86) { nameIt(); say("LATERLAND. Took me long enough. D."); } return; }
+    if (state === "signed") {
+      revT++;
+      if (revT === 34) { burst(W / 2, 92, 30, ["#F5C518", "#FFF6D6", "#7FD1FF"], 2.4, 1.2, 34); showToast("CARTRIDGE FOUND!", "#F5C518");
+        if (store.get("robodad.hunt.done")) try { window.RoboArcade?.toast("Cartridge Found badge unlocked. The Blown-On Cartridge is on your prize shelf."); } catch {} }
+      if (revT > 150) setState("title", true);
+      return;
+    }
     if (state === "bonus") return updateBonus();
     if (state === "celebrate") return updateCelebrate();
     if (state !== "play") return;
@@ -1238,6 +1284,7 @@
     const off = idle ? t * 0.6 : dist;
     r.deco(off); drawFloor(r, off);
     if (state === "boot") { x.restore(); bootScreen(); if (crt) crtOverlay(); return; }
+    if (state === "note" || state === "sign" || state === "signed") { x.restore(); btns = []; ({ note: noteScreen, sign: signScreen, signed: signedScreen })[state](); if (crt) crtOverlay(); return; }
     for (const s of scen) drawScen(s);
     if (ghost && ghost.reach < 1e9 && state === "play") { const fx = P.x + (ghost.rt - rt) * speed; if (fx > P.x - 20 && fx < W + 20) { R(fx, GY - 30, 1, 30, "#7FD1FF"); R(fx + 1, GY - 30, 12, 7, "rgba(127,209,255,.85)"); text("BEST", fx + 7, GY - 29, 7, "#0B0B14"); } }
     for (const it of items) {
@@ -1307,16 +1354,64 @@
     const hi = o.k === "high", cx = clamp(o.x + o.w / 2, 30, W - 30);
     if ((t >> 3) % 2) text(hi ? "SLIDE ↓" : o.stomp ? "STOMP IT ↓" : "JUMP ↑", cx, hi ? HBOT + 3 : o.y - 22, 7, hi ? "#7FD1FF" : "#F5C518");
   }
+  function cart(cy, line, lineC = "#9A93B8"){
+    R(W / 2 - 46, cy, 92, 50, "#8A8F99"); R(W / 2 - 46, cy, 92, 3, "#C0C0C8"); R(W / 2 - 46, cy + 47, 92, 3, "#62666E"); R(W / 2 - 46, cy, 3, 50, "#A5AAB3");
+    R(W / 2 - 40, cy + 6, 80, 28, "#0B0B14"); R(W / 2 - 38, cy + 8, 76, 24, "#1D2742"); text(TITLE, W / 2, cy + 11, 10, "#F5C518"); text(line, W / 2, cy + 25, 6, lineC);
+    for (let i = 0; i < 12; i++) R(W / 2 - 35 + i * 6, cy + 39, 4, 11, i % 2 ? "#F5C518" : "#C99A0C");
+  }
+  function garbled(){                                // the failed boot: a scrambled screen and a buzz
+    const g = garble;
+    if (calm) { R(0, 0, W, H, "#3A3560"); text("? ? ?", W / 2, 80, 14, "#FFF6D6"); return; }
+    const cols = ["#F5C518", "#FF4D6D", "#7FD1FF", "#27AE60", "#3A3560", "#FFF6D6", "#1D2742"];
+    for (let i = 0; i < 70; i++) R(Math.random() * W, Math.random() * H, 4 + Math.random() * 40, 2 + Math.random() * 8, pick(cols));
+    for (let i = 0; i < 6; i++) text(pick(["L#T?R", "█AND", "PL?YER 2", "LA?ER", "████", "12·?1"]), Math.random() * W, Math.random() * H, 10, pick(cols));
+    if (g < 30) R(0, 0, W, H, `rgba(11,11,20,${(30 - g) / 30})`);
+  }
   function bootScreen(){
     R(0, 0, W, H, "#0B0B14");
+    if (garble > 20) { garbled(); return; }
     const k = bootT, cy = 58 + (k ? Math.round(Math.sin(k * 1.3) * Math.max(0, 6 - k / 4)) : Math.round(Math.sin(t / 20) * 2));
-    R(W / 2 - 46, cy, 92, 50, "#8A8F99"); R(W / 2 - 46, cy, 92, 3, "#C0C0C8"); R(W / 2 - 46, cy + 47, 92, 3, "#62666E"); R(W / 2 - 46, cy, 3, 50, "#A5AAB3");
-    R(W / 2 - 40, cy + 6, 80, 28, "#0B0B14"); R(W / 2 - 38, cy + 8, 76, 24, "#1D2742"); text(TITLE, W / 2, cy + 11, 10, "#F5C518"); text(unlocked ? "FOR K. · 12·21" : "1 OF 1", W / 2, cy + 25, 6, "#9A93B8");
-    for (let i = 0; i < 12; i++) R(W / 2 - 35 + i * 6, cy + 39, 4, 11, i % 2 ? "#F5C518" : "#C99A0C");
+    cart(cy, unlocked ? labelLine() : "1 OF 1");
     for (const p of parts) { x.globalAlpha = Math.max(0, p.life / p.max); R(p.x, p.y, 2, 2, p.c); } x.globalAlpha = 1;
-    if (!k) { text("BLOW ON THE CARTRIDGE", W / 2, 26, 10, "#FFF6D6"); if ((t >> 4) % 2) text(touchSeen ? "TAP TO BLOW" : "TAP OR PRESS SPACE", W / 2, 124, 7, "#F5C518"); text("WORKS EVERY TIME. NOBODY KNOWS WHY.", W / 2, 140, 7, "#9A93B8"); }
+    if (!k && failedOnce) { text("BLOW ON IT AGAIN", W / 2, 26, 10, "#FFF6D6"); if ((t >> 4) % 2) text(touchSeen ? "TAP TO BLOW" : "TAP OR PRESS SPACE", W / 2, 124, 7, "#F5C518"); text("OTTO: EVERY CARTRIDGE DOES THAT ONCE. AGAIN.", W / 2, 140, 7, "#9A93B8"); }
+    else if (k && bootFail && k >= 40) { if (!calm) vhsStatic(1); }
+    else if (!k) { text("BLOW ON THE CARTRIDGE", W / 2, 26, 10, "#FFF6D6"); if ((t >> 4) % 2) text(touchSeen ? "TAP TO BLOW" : "TAP OR PRESS SPACE", W / 2, 124, 7, "#F5C518"); text("WORKS EVERY TIME. NOBODY KNOWS WHY.", W / 2, 140, 7, "#9A93B8"); }
     else if (k < 40) { text("PFFFFFT!", W / 2, 26, 10, "#FFF6D6"); if (!calm && k > 16) vhsStatic((k - 16) / 24); }
     else { if (!calm) vhsStatic(1 - (k - 40) / 30); text(k < 55 ? "A 1 OF 1 CARTRIDGE" : "MADE IN THE GARAGE", W / 2, 26, 10, "#F5C518"); }
+  }
+  // the name arrives on one of Dev's yellow sticky notes: it flutters down, then unfolds
+  function noteScreen(){
+    R(0, 0, W, H, "#0B0B14");
+    const k = revT, fall = calm ? 1 : clamp(k / 50, 0, 1), open = calm ? 1 : clamp((k - 50) / 26, 0, 1);
+    const w = Math.round(34 + open * 186), h = Math.round(34 + open * 62);
+    const cx = W / 2 + (calm ? 0 : Math.round(Math.sin(k / 7) * 26 * (1 - fall))), cy = Math.round(-40 + fall * 124);
+    x.save(); x.translate(cx, cy); if (!calm && fall < 1) x.rotate(Math.sin(k / 9) * 0.35 * (1 - fall));
+    R(-w / 2 + 3, -h / 2 + 3, w, h, "rgba(0,0,0,.45)"); R(-w / 2, -h / 2, w, h, "#F5C518"); R(-w / 2, -h / 2, w, 6, "#E0B000");
+    if (open < 1) R(-w / 2, -1, w, 2, "rgba(120,90,0,.35)");        // the fold
+    if (k > 76) text("LATERLAND", 0, -h / 2 + 18, 20, "#3E2A1E", "center", true);
+    if (k > 100) text("TOOK ME LONG ENOUGH. - D", 0, -h / 2 + 52, 7, "#3E2A1E", "center", true);
+    x.restore();
+    if (k > 86) text("THE CARTRIDGE HAS A NAME", W / 2, 14, 7, "#9A93B8");
+    if (k > 130 && (t >> 4) % 2) text(touchSeen ? "TAP TO CONTINUE" : "TAP OR PRESS SPACE", W / 2, 160, 7, "#F5C518");
+  }
+  // Otto asks for the player's initial, and the label redraws from "for K." to theirs
+  function signScreen(){
+    R(0, 0, W, H, "#0B0B14");
+    text("OTTO: WHOSE CARTRIDGE IS IT NOW?", W / 2, 8, 8, "#FFF6D6");
+    text(touchSeen ? "TAP YOUR INITIAL TO SIGN THE LABEL" : "PRESS YOUR INITIAL TO SIGN THE LABEL", W / 2, 22, 7, "#9A93B8");
+    menu("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(ch => ({ label: ch, act: () => signAs(ch) })), 36, 9, 22, 14, 4);
+    menu([{ label: "KEEP IT FOR K.", act: () => signAs("K") }], 136, 1, 120, 13, 3);
+    text("IT WAS KAI'S FIRST. HE'D SHARE.", W / 2, 158, 6, "#6E6890");
+  }
+  function signedScreen(){
+    R(0, 0, W, H, "#0B0B14");
+    const k = revT, cy = 54;
+    cart(cy, k < 26 ? "FOR K. · 12·21" : k < 34 ? "" : labelLine(), k < 34 ? "#9A93B8" : "#FFF6D6");
+    if (k >= 18 && k < 34) R(W / 2 - 30, cy + 27, Math.round(60 * Math.min(1, (k - 18) / 8)), 1, "#FF4D6D");   // scribbled out
+    for (const p of parts) { x.globalAlpha = Math.max(0, p.life / p.max); R(p.x, p.y, 2, 2, p.c); } x.globalAlpha = 1;
+    text(k < 34 ? "SIGNING THE LABEL…" : "IT'S YOURS NOW, PLAYER TWO.", W / 2, 24, 10, "#F5C518");
+    if (k > 60) text("WHERE EVERY MAYBE LATER WENT", W / 2, 122, 7, "#9A93B8");
+    if (toasts.length) text(toasts[0].msg, W / 2, 140, 8, toasts[0].c);
   }
   function polaroid(px, py, i, on){
     const f = treasureFound(i);
@@ -1552,6 +1647,6 @@
     draw(); requestAnimationFrame(loop);
   }
   checkChessRewards();   // cross-game: pick up any chess wins since the last visit
-  say(unlocked ? "LATERLAND. Press Space or tap to blow on the cartridge and start." : "The cartridge is still lost. Find it in the secret hunt.");
+  say(unlocked && !firstBoot ? "LATERLAND. Press Space or tap to blow on the cartridge and start." : unlocked ? "You found it. Press Space or tap to blow on the cartridge." : "The cartridge is still lost. Find it in the secret hunt.");
   requestAnimationFrame(loop);
 })();
