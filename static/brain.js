@@ -38,6 +38,27 @@
   // ---------- sound: little synth blips made on the spot, no files. The switch lives on every Hands-on screen. ----------
   let ac = null;
   const sfxOn = () => !S().sfxOff && !window.RoboSfx?.muted;   // the app-wide "Game sound effects" switch mutes these too
+  // ---------- music: quiet thinking loops (radio.js "brain-hands", "brain-puzzle", "brain-blitz") on every game screen ----------
+  // Like the Vocab Duel loops: they never cut in over music you're already playing, and they hand the volume back afterwards.
+  const musicOn = () => !S().musicOff;
+  let ourTune = null, wantTune = null, volBefore = null;
+  function music(which){
+    const R = window.RoboRadio; if (!R) return;
+    wantTune = which || null;
+    const open = root && root.isConnected && !root.closest(".overlay")?.hidden;
+    const want = which && musicOn() && open && !document.hidden ? "brain-" + which : null;
+    if (!want) {
+      if (ourTune) { if (R.playing && R.station === ourTune) R.stop(); R.setTempo(1); if (volBefore != null) R.setVolume(volBefore); ourTune = null; volBefore = null; }
+      return;
+    }
+    if (R.playing && R.station !== ourTune) return;            // your own Radio station wins
+    R.setEnergy(Math.min(1, 0.3 + (S().streak || 0) * 0.1));
+    if (ourTune === want && R.playing) return;
+    if (volBefore == null) volBefore = R.volume;
+    R.setVolume(0.2); R.setTempo(1); ourTune = want;
+    Promise.resolve(R.play(want)).catch(() => {});
+  }
+  document.addEventListener?.("visibilitychange", () => music(wantTune));
   function audio(){
     if (!sfxOn()) return null;
     try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); return ac; } catch { return null; }
@@ -202,11 +223,13 @@
     root.replaceChildren(...nodes.filter(n => n != null && n !== false));
     // a new screen starts at the top (so its Back button is in view); redrawing the same screen keeps the scroll
     if (view !== paintedView) { paintedView = view; root.closest(".card")?.scrollTo?.(0, 0); }
+    music(!root.querySelector(".bz-play") ? null : ctx?.mode === "blitz" ? "blitz" : ctx?.p ? "puzzle" : "hands");
   }
   // the one-screen top bar every game screen uses: back, title, sound and trash talk, close. No level bar: the game gets the room.
   function fitTop(label, back, redraw){
     return h("div", { class:"bz-topfit" + (redraw ? " tools" : "") }, btn("← " + (back?.label || "Menu"), "ghost bz-back", back?.fn || (() => hub())), h("span", { class:"bz-label" }, label || ""),
       redraw ? btn(sfxOn() ? "🔊" : "🔇", "ghost bz-x", () => { const s = S(); s.sfxOff = !s.sfxOff; save(); if (!s.sfxOff) sfx("tap"); redraw(); }, { "aria-pressed":String(sfxOn()), "aria-label":sfxOn() ? "Sound on" : "Sound off", "data-fk":"snd" }) : null,
+      redraw ? btn("♪", "ghost bz-x" + (musicOn() ? "" : " off"), () => { const s = S(); s.musicOff = !s.musicOff; save(); redraw(); }, { "aria-pressed":String(musicOn()), "aria-label":musicOn() ? "Music on" : "Music off", "data-fk":"mus" }) : null,
       redraw && ctx?.kind ? btn("💬", "ghost bz-x" + (talkOn() ? "" : " off"), () => { const s = S(); s.talkOff = !s.talkOff; save(); redraw(); }, { "aria-pressed":String(talkOn()), "aria-label":talkOn() ? "Trash talk on" : "Trash talk off", "data-fk":"talk" }) : null,
       btn("✕", "ghost bz-x", () => document.getElementById("brainClose")?.click(), { "aria-label":"Close brain teasers" }));
   }
@@ -223,7 +246,7 @@
     const hgt = b.offsetHeight, k = Math.max(0.55, (hgt - over - 2) / hgt);
     b.style.transformOrigin = "50% 0"; b.style.transform = `scale(${k.toFixed(3)})`; b.style.marginBottom = `${-Math.ceil(hgt * (1 - k))}px`; b.dataset.k = k.toFixed(3);
   }
-  addEventListener("resize", () => { if (root?.isConnected && root.querySelector(".bz-play")) fitBoard(); });
+  window.addEventListener?.("resize", () => { if (root?.isConnected && root.querySelector(".bz-play")) fitBoard(); });
   function focusFirst(sel){ (root.querySelector(sel || ".bz-focus") || root.querySelector("button"))?.focus(); }
 
   // ---------- hub ----------
@@ -779,6 +802,7 @@
       const sec = Math.ceil(left / 1000);
       if (sec !== lastSec) { lastSec = sec; if (sec <= 5) sfx("tick"); }
       if (c.clockEl && c.clockEl.isConnected) { c.clockEl.textContent = (left / 1000).toFixed(1); c.clockEl.parentElement.classList.toggle("hot", left < 10000); }
+      if (ourTune === "brain-blitz") window.RoboRadio?.setTempo(left < 10000 ? 1.15 : 1);
     }, 100);
   }
 
@@ -2029,7 +2053,8 @@
   .bz-play .bz-goal{width:100%}
   .bz-play .bz-rule{margin:0; font-size:.8rem; text-align:center}
   .bz-play .bz-foot{margin:0; font-size:.78rem}
-  .bz-topfit.tools{grid-template-columns:auto 1fr auto auto auto; gap:6px}
+  .bz-topfit.tools{grid-template-columns:auto 1fr repeat(4, auto); gap:6px}
+  .bz-topfit.tools:not(:has(> :nth-child(6))){grid-template-columns:auto 1fr repeat(3, auto)}
   .bz-topfit .bz-label{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center}
   .bz-x.off{opacity:.45}
   .bz-pbody{flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:8px; overscroll-behavior:contain}
@@ -2130,7 +2155,11 @@
   function addCSS(){ if (document.getElementById("bz-css")) return; const st = document.createElement("style"); st.id = "bz-css"; st.textContent = css; document.head.append(st); }
 
   window.BrainGame = {
-    open(el, br){ bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub(); },
+    open(el, br){
+      bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub();
+      const dlg = el.closest(".overlay");
+      if (dlg && !dlg.dataset.bzMusic) { dlg.dataset.bzMusic = "1"; new MutationObserver(() => music(dlg.hidden ? null : wantTune)).observe(dlg, { attributes:true, attributeFilter:["hidden"] }); }
+    },
     // deep links from the Play hub: run, safe, daily, hands, lights, lock, river, tiles, blitz, escape
     go(what){
       if (!root) return;

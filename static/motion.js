@@ -226,6 +226,8 @@
     $("bar").style.width = `${100 * R.i / R.qs.length}%`;
     $("count").textContent = `${R.right}/${R.qs.length}`;
     $("streak").textContent = `🔥 ${R.streak}`;
+    // the music follows the run: a streak brings in more layers, the last heart speeds it up
+    if (RADIO) { RADIO.setEnergy(clamp(0.25 + R.streak * 0.12, 0, 1)); RADIO.setTempo(R.hearts === 1 ? 1.08 : 1); }
   }
   function showPrompt(q) {
     $("pk").textContent = q.k || "";
@@ -305,7 +307,7 @@
     const ev = def.ev.slice(); if (def.xpGame === "grammar" && R.right >= 6) ev.push("gram_good");
     let rx = null;
     try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
-    musicSync();
+    musicSync(); RADIO?.setTempo?.(1); RADIO?.setEnergy?.(0.3);
     if (RADIO && opt.music && gestured && R.hearts > 0 && RADIO.jingle) RADIO.jingle(perfect ? "boss" : JINGLE[def.dad] || "modern", 0.5).catch?.(() => {});
     else sfx(R.hearts > 0 ? "roundDone" : "lose");
     const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
@@ -890,7 +892,7 @@
   mute.addEventListener("click", () => { if (window.RoboSfx) window.RoboSfx.muted = !window.RoboSfx.muted; syncMute(); });
   syncMute();
   $("musicBtn")?.addEventListener("click", () => { opt.music = !opt.music; gestured = true; persistOpt(); syncMusicBtn(); musicSync(); });
-  window.addEventListener?.("pagehide", () => { if (RADIO?.playing) RADIO.stop(); });
+  window.addEventListener?.("pagehide", () => { if (RADIO?.playing) RADIO.stop(); RADIO?.setTempo?.(1); RADIO?.setEnergy?.(0.5); });
 
   key = new URLSearchParams(location.search).get("g") || "";
   def = GAMES[key];
