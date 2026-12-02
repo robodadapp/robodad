@@ -41,6 +41,11 @@ jobs:
         run: node scripts/test_robo_xp.js
       - name: Motion games (every deck has one right answer per question)
         run: node scripts/test_motion.js
+      - name: Every game opens without a crash (headless Chromium smoke test)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/test_games.js
       - name: Link previews, sitemap and the page-not-found screen
         run: python scripts/test_seo.py
       - name: O.T.T.O (own home and address, redirects; RoboDad unchanged)
