@@ -9,7 +9,9 @@ Character limits are Play's own. Counts below are checked.
 **O.T.T.O: Otto's Puzzle Hunt** (27)
 
 ## Short description (max 80)
-**Solve the hunt, win the arcade, unlock DAD QUEST. A puzzle game for teens 13+.** (78)
+**Solve the hunt, win the arcade, find what's on the cartridge. Teens 13+.** (72)
+
+The secret game's name never appears in public listings, trailers or posts. Players find it.
 
 Alternates:
 - `Find Dad's lost cartridge: codes, riddles, a retro arcade and an 8-bit game.` (76)
@@ -17,7 +19,7 @@ Alternates:
 
 ## Full description (max 4000)
 
-Dad hid his favourite cartridge and scrambled the password. Otto, a one-of-a-kind robot built in a garage, needs your help to get it back.
+A dad built one cartridge in his garage and left it in Otto's care. Then a power surge scrambled Otto's memory, and the password with it. Otto, a one-of-a-kind robot, needs your help to get it back.
 
 O.T.T.O is a puzzle hunt and retro arcade for teens 13 and up, from the makers of RoboDad.
 
@@ -29,7 +31,8 @@ O.T.T.O is a puzzle hunt and retro arcade for teens 13 and up, from the makers o
 ★ THE MALL ARCADE
 • Garage Stack: stack Dad's boxes without a wobble
 • Remote Hunt: where did he leave the remote this time?
-• DAD QUEST: the 8-bit side-scroller hidden inside the cartridge, unlocked when you solve the hunt
+• One cabinet in the back row is out of order. Maybe later.
+• A secret 8-bit world hidden on the Lost Cartridge. We're not telling you its name
 • Win tickets, spend them at the Prize Counter, and check the Cabinet of the Week for double tickets
 
 ★ OTTO'S BOOKSHELF
@@ -58,7 +61,7 @@ Take these from the app once otto.robodad.app is live. Suggested order and capti
 2b. Chapter 2, the French note (alternate)
 3. Chapter 3, the five-note tune: "Codes, tunes and riddles"
 4. The arcade floor with the Cabinet of the Week: "Win tickets in the Mall Arcade"
-5. DAD QUEST: "Unlock the 8-bit game"
+5. The dark cabinet with LATER on the tape: "Some things are worth coming back for" (never screenshot the game's title screen)
 6. Prize Counter: "Spend your tickets"
 
 ## Graphics

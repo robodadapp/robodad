@@ -125,7 +125,7 @@ h1{margin:0; font-size:1.6rem; font-weight:900; letter-spacing:-.01em}
   .board[data-skin="gamer"]{animation:none; box-shadow:0 0 12px #39FF8899}
   .board[data-skin="grandpa"] .sq.fresh .p{animation:none}
 }
-/* Legend board: a trophy-case gold board, earned by clearing DAD QUEST rather than beating a dad. */
+/* Legend board: a trophy-case gold board, earned by clearing the Lost Cartridge game in O.T.T.O rather than beating a dad. */
 .board[data-skin="legend"]{--sq-light:#FFF3C4; --sq-dark:#B8892E; --frame:#F5C518; --frame-glow:0 0 16px #F5C51899;
   --tex-light:radial-gradient(circle at 70% 30%, rgba(255,246,214,.5) 0 2px, transparent 3px);
   --tex-dark:var(--tex-light);
@@ -644,7 +644,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
   // ---- board skins ----
   // Playing a dad shows his board. Beat him and his board is yours to use against anyone.
   const getBoards = () => { try { const a = JSON.parse(store.get(BOARDS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
-  // Cross-game reward: clearing DAD QUEST (same localStorage, shared across robodad.app) unlocks a gold Legend board here.
+  // Cross-game reward: clearing the cartridge game in O.T.T.O (same localStorage, shared across robodad.app) unlocks a gold Legend board here.
   const legendOwned = () => store.get("robodad.dadquest.cleared") === "1";
   let skinChoice = store.get(SKIN_KEY) || "auto";
   if (skinChoice === "legend" && !legendOwned()) skinChoice = "auto";
@@ -815,10 +815,10 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
     const won = getBoards();
     const opts = [["auto", "Match the dad"], ["classic", "Classic"]]
       .concat(ORDER.filter((k) => won.includes(k)).map((k) => [k, `${C.TIERS[k].name}'s board`]))
-      .concat(legendOwned() ? [["legend", "Legend Board (DAD QUEST)"]] : []);
+      .concat(legendOwned() ? [["legend", "Legend Board (from the Lost Cartridge)"]] : []);
     $("skinSel").innerHTML = opts.map(([v, label]) =>
       `<option value="${v}"${v === skinChoice ? " selected" : ""}>${label}</option>`).join("");
-    $("skinNote").textContent = won.length ? "" : (legendOwned() ? "" : "Beat a dad to win his board, or clear DAD QUEST for the Legend board.");
+    $("skinNote").textContent = won.length ? "" : (legendOwned() ? "" : "Beat a dad to win his board, or clear the Lost Cartridge game in O.T.T.O for the Legend board.");
   }
 
   // Returns true the first time this dad's board is won.
@@ -1035,9 +1035,9 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
     }
     if (humanWon && winBoard(tierKey)) {
       headline += ` You won ${C.TIERS[tierKey].name}'s board. Pick it under Board any time.`;
-      // Cross-game reward: chess wins unlock DAD QUEST skins (same localStorage, shared across robodad.app).
-      if (getBoards().length === 3) headline += " That's 3 dads beaten — Chess Champ is waiting for you in DAD QUEST.";
-      if (tierKey === "grandpa") headline += " Beating Robo-Grandpa unlocks Grandmaster Dad in DAD QUEST.";
+      // Cross-game reward: chess wins unlock skins in the cartridge game (same localStorage, shared across robodad.app).
+      if (getBoards().length === 3) headline += " That's 3 dads beaten — Chess Champ is waiting for you on the Lost Cartridge in O.T.T.O.";
+      if (tierKey === "grandpa") headline += " Beating Robo-Grandpa unlocks Grandmaster Dad on the Lost Cartridge in O.T.T.O.";
     }
     setStatus(`<strong>${headline}</strong> Hit New game for a rematch.`);
     const end = humanWon ? "win" : line === "draw" ? "draw" : "lose";
