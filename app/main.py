@@ -188,7 +188,7 @@ LEARN_HOSTS = {"robodad.online", "www.robodad.online"}
 # It's always at robodad.app/otto; on its own address (OTTO_HOSTS) the root is the O.T.T.O home,
 # its game pages stay put, and RoboDad-only pages go back to robodad.app.
 OTTO_HOSTS = {h.strip().lower() for h in os.getenv("OTTO_HOSTS", "otto.robodad.app").split(",") if h.strip()}
-OTTO_PATHS = ("/otto", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
+OTTO_PATHS = ("/otto", "/cartridge", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
 # Set CANONICAL_HOST=robodad.app once that domain is live to send onrender.com visitors there.
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "").strip().lower()
 _KEEP_ON_ANY_HOST = ("/static/", "/health", "/api/", "/sw.js", "/manifest.webmanifest", "/.well-known/")
@@ -412,8 +412,12 @@ EGGS = {"cheat"}
 # The Lost Cartridge (an in-app puzzle hunt). Each answer opens the next chapter;
 # chapter 6 is the finale. Chapters open every 3 days from ARG_START (YYYY-MM-DD,
 # Toronto time). Answers are kept here only as hashes.
+# The finale's answer is LATERLAND (the game was renamed from DAD QUEST in Dec 2026). The old answer
+# stays as a silent alias so players already partway through, and old posts, still work.
+# Retire the alias 60 days after the rename ships (around early Feb 2027).
 HUNT_HASHES = {hashlib.sha256(w.encode()).hexdigest(): n for w, n in (
-    ("pressstart", 1), ("joypad", 2), ("attic", 3), ("badge", 4), ("392", 5), ("39200", 5), ("dadquest", 6))}
+    ("pressstart", 1), ("joypad", 2), ("attic", 3), ("badge", 4), ("392", 5), ("39200", 5),
+    ("laterland", 6), ("dadquest", 6))}
 ARG_START = os.getenv("ARG_START", "").strip()
 # Chapters up to this number open straight away, ahead of the 3-day calendar.
 HUNT_OPEN_THROUGH = int(os.getenv("HUNT_OPEN_THROUGH", "2") or 0)
@@ -634,9 +638,17 @@ async def otto_manifest():
     return FileResponse(os.path.join(STATIC_DIR, "otto.webmanifest"), media_type="application/manifest+json")
 
 
-@app.get("/quest")
-async def quest_page():
+# The Lost Cartridge's game (LATERLAND) lives at /cartridge. Not /laterland: a readable URL would
+# spoil the name before the hunt is solved. /quest (its old DAD QUEST address) forwards here.
+@app.get("/cartridge")
+async def cartridge_page():
     return FileResponse(os.path.join(STATIC_DIR, "quest.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/quest")
+async def quest_page(request: Request):
+    query = f"?{request.url.query}" if request.url.query else ""
+    return RedirectResponse(f"/cartridge{query}", status_code=302)
 
 
 @app.get("/stack")

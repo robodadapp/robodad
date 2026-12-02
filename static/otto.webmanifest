@@ -1,7 +1,7 @@
 {
   "name": "O.T.T.O: Otto's Puzzle Hunt",
   "short_name": "O.T.T.O",
-  "description": "Solve the hunt. Win the arcade. Unlock DAD QUEST. From the makers of RoboDad.",
+  "description": "Solve the hunt. Win the arcade. Find what's on the cartridge. From the makers of RoboDad.",
   "start_url": "/otto",
   "scope": "/",
   "display": "standalone",

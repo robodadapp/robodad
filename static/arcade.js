@@ -1,6 +1,6 @@
 /* The Mall Arcade in O.T.T.O: tickets and the Prize Counter.
    Since v1.80 the arcade lives in O.T.T.O only (RoboDad's chess, Tile Talk and learning
-   games no longer pay tickets). Each O.T.T.O cabinet (DAD QUEST, Garage Stack, Remote Hunt)
+   games no longer pay tickets). Each O.T.T.O cabinet (LATERLAND, Garage Stack, Remote Hunt)
    loads this file and calls RoboArcade.award(...) when a game ends.
    Tickets, prizes and daily caps live in one localStorage key (robodad.arcade),
    so nothing leaves the phone. On the O.T.T.O home page it also draws the arcade bar
@@ -14,7 +14,8 @@
 
   // ---------- the cabinets that pay tickets (more join in later steps) ----------
   const GAMES = {
-    quest: { name: "DAD QUEST", href: "/quest" },
+    // LATERLAND (formerly DAD QUEST) is only named once the cartridge is found
+    quest: { get name() { return questOpen() ? "LATERLAND" : "The Cartridge"; }, href: "/cartridge" },
     stack: { name: "Garage Stack", href: "/stack" },
     remote: { name: "Remote Hunt", href: "/remote" },
   };
@@ -60,12 +61,12 @@
     { id: "stack2", game: "stack", name: "Stack " + STACK_FRAGS[1] + " layers in one Garage Stack run" },
     { id: "remote1", game: "remote", name: "Score " + REMOTE_FRAGS[0] + " in one Remote Hunt game" },
     { id: "remote2", game: "remote", name: "Score a perfect " + REMOTE_FRAGS[1] + " in Remote Hunt" },
-    { id: "quest1", game: "quest", name: "Score 1,500 in one DAD QUEST run" },
-    { id: "quest2", game: "quest", name: "Clear every room in DAD QUEST" },
+    { id: "quest1", game: "quest", name: "Score 1,500 on the cartridge" },
+    { id: "quest2", game: "quest", name: "Clear every room on the cartridge" },
   ];
   const FBYID = Object.fromEntries(FRAGS.map((f) => [f.id, f]));
 
-  // ---------- DAD QUEST high-score ladder: beat each dad's score once for a bonus ----------
+  // ---------- LATERLAND high-score ladder: beat each dad's score once for a bonus ----------
   const GHOSTS = [
     { id: "modern",    name: "Modern Dad",    score: 1000,  bonus: 15 },
     { id: "skater",    name: "Skater Dad",    score: 2500,  bonus: 15 },
@@ -142,14 +143,14 @@
     return got;
   }
 
-  // beating a dad's DAD QUEST score pays once; quiet = no toast per dad (used to credit an old high score)
+  // beating a dad's LATERLAND score pays once; quiet = no toast per dad (used to credit an old high score)
   function beatGhosts(score, quiet) {
     const s = load(); let sum = 0; const won = [];
     GHOSTS.forEach((g) => { if (score >= g.score && !s.ghosts.includes(g.id)) { s.ghosts.push(g.id); s.tickets += g.bonus; s.lifetime += g.bonus; sum += g.bonus; won.push(g); } });
     if (!won.length) return 0;
     save(s);
     window.RoboSfx?.play("ticket");
-    if (quiet) toast("Your old DAD QUEST best beat " + won.length + (won.length === 1 ? " dad" : " dads") + ": +" + sum + " tickets");
+    if (quiet) toast("Your old cartridge best beat " + won.length + (won.length === 1 ? " dad" : " dads") + ": +" + sum + " tickets");
     else won.forEach((g) => toast("You beat " + g.name + "'s high score! +" + g.bonus + " tickets"));
     return sum;
   }
@@ -284,7 +285,7 @@
     const nxt = nextIdx >= 0 ? GHOSTS[nextIdx] : null;
     const pct = nxt ? Math.min(100, Math.round(best / nxt.score * 100)) : 100;
     const line = nxt ? "Your best: " + fmt(best) + ". " + (nxt.secret && !s.ghosts.includes("professor") ? "Keep climbing." : fmt(Math.max(0, nxt.score - best)) + " to beat " + esc(nxt.name) + ".") : "Your best: " + fmt(best) + ". You beat every dad.";
-    return '<details class="arc-frags"><summary><span>DAD QUEST: beat the dads\' scores</span><span class="arc-pips" aria-hidden="true">' + GHOSTS.map((g) => '<span class="arc-pip' + (s.ghosts.includes(g.id) ? " on" : "") + '"></span>').join("") + '</span></summary><ul>' + rows + '</ul><div style="height:6px;border-radius:3px;background:var(--line);margin:10px 0 6px" aria-hidden="true"><div style="height:6px;border-radius:3px;background:var(--mustard);width:' + pct + '%"></div></div><p class="arc-hint">' + line + ' Each dad pays a one-time bonus.</p></details>';
+    return '<details class="arc-frags"><summary><span>' + (questOpen() ? "LATERLAND" : "The cartridge") + ': beat the dads\' scores</span><span class="arc-pips" aria-hidden="true">' + GHOSTS.map((g) => '<span class="arc-pip' + (s.ghosts.includes(g.id) ? " on" : "") + '"></span>').join("") + '</span></summary><ul>' + rows + '</ul><div style="height:6px;border-radius:3px;background:var(--line);margin:10px 0 6px" aria-hidden="true"><div style="height:6px;border-radius:3px;background:var(--mustard);width:' + pct + '%"></div></div><p class="arc-hint">' + line + ' Each dad pays a one-time bonus.</p></details>';
   }
   function renderBar() {
     const s = load(), wk = weekGame(), g = GAMES[wk];

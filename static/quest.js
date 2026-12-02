@@ -1,4 +1,8 @@
-/* DAD QUEST: RoboDad's 8-bit game. Original art and music, drawn and played in code.
+/* LATERLAND: the game on the Lost Cartridge (formerly DAD QUEST, renamed Dec 2026). Dev built it in the garage.
+   The name only shows whole once the cartridge is found; before that the label is torn (████LAND).
+   Saves still live under the legacy robodad.dadquest.* keys on purpose: renaming them would wipe
+   every player's progress, and chess and the arcade read the same keys. Players never see them.
+   Originally: RoboDad's 8-bit game. Original art and music, drawn and played in code.
    No ads, no purchases, no streaks. Scores, skins, polaroids and tapes stay on this device. */
 (() => {
   "use strict";
@@ -17,6 +21,9 @@
   // Level 1: Home opens with the SELECT code from Otto's Log (Otto mode rung 6), even before the cartridge is found
   const homeOpen = () => (parseInt(store.get("robodad.otto") || "0", 10) || 0) >= 6;
   const homeOnly = !unlocked && homeOpen();
+  // the label stays torn until the hunt is solved: the name is the last piece of the puzzle
+  const TITLE = unlocked ? "LATERLAND" : "████LAND";
+  if (unlocked) { document.title = "LATERLAND · O.T.T.O"; const h = document.getElementById("srTitle"); if (h) h.textContent = "LATERLAND"; }
   const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -171,7 +178,7 @@
     "×": ".../#.#/.#./#.#/...", "%": "#.#/..#/.#./#../#.#", "²": "##/.#/#./##/..", "(": ".#/#./#./#./.#", ")": "#./.#/.#/.#/#.",
     "/": "..#/..#/.#./#../#..", "·": "././#/./.", "&": ".#../#.#./.#.#/#.#./.#.#", "✓": "...../....#/...#./#.#../.#...", "←": "..#../.#.../#####/.#.../..#..",
     "↓": ".#./.#./.#./###/.#.", "↑": ".#./###/.#./.#./.#.", "🔒": ".#./#.#/###/###/###", ">": "#../.#./..#/.#./#..", "<": "..#/.#./#../.#./..#", "_": ".../.../.../.../###",
-    "♥": "#.#/###/###/.#./...", "#": "#.#/###/#.#/###/#.#",
+    "♥": "#.#/###/###/.#./...", "#": "#.#/###/#.#/###/#.#", "█": "###/###/###/###/###",
   };
   const FONT = {};
   for (const k in GL) {
@@ -215,7 +222,7 @@
     track:   { name: "80s Tracksuit", how: "Clear every room" },
     socks:   { name: "Socks & Sandals", how: "Finish 3 missions" },
     arcade:  { name: "Arcade Dad",    how: "Finish 7 missions" },
-    // Cross-game rewards: these come from chess, not from anything in DAD QUEST itself.
+    // Cross-game rewards: these come from chess, not from anything in LATERLAND itself.
     champ:      { name: "Chess Champ",     how: "Beat 3 dads at chess" },
     grandmaster:{ name: "Grandmaster Dad", how: "Beat Robo-Grandpa at chess" },
   };
@@ -1108,7 +1115,7 @@
       R(0, 0, 270, 480, "#0B0B14"); R(0, 300, 270, 120, "#1D2742");
       for (let i = 0; i < 23; i++) R(i * 12, 420, 12, 60, i % 2 ? r.floorA : r.floorB);
       R(10, 10, 250, 2, "#F5C518"); R(10, 468, 250, 2, "#F5C518");
-      text("DAD QUEST", 135, 36, 30, "#F5C518");
+      text(TITLE, 135, 36, 30, "#F5C518");
       text(mode === "daily" ? "DAILY RUN " + today() : "I scored", 135, 92, 12, "#9A93B8");
       text(String(Math.floor(twoP ? Math.max(...twoP.scores) : score)), 135, 112, 36, "#FFF6D6");
       text(`${found.key} keys · ${found.remote} remotes`, 135, 166, 10); text(`${found.sock} socks · ${found.specs} glasses`, 135, 182, 10);
@@ -1125,12 +1132,13 @@
   }
   async function share(){
     if (!shareBlob) { showToast("ONE SEC, DRAWING YOUR CARD…", "#FFF6D6"); return; }
-    const file = new File([shareBlob], "dad-quest-score.png", { type: "image/png" });
-    const msg = `I scored ${Math.floor(score)} in DAD QUEST on O.T.T.O${mode === "daily" ? " (today's Daily Run)" : ""}. Can you beat me? https://robodad.app/otto`;
+    const file = new File([shareBlob], "laterland-score.png", { type: "image/png" });
+    const msg = unlocked ? `I scored ${Math.floor(score)} in LATERLAND on O.T.T.O${mode === "daily" ? " (today's Daily Run)" : ""}. Can you find it? https://robodad.app/otto`
+      : `I scored ${Math.floor(score)} on the Lost Cartridge in O.T.T.O. Can you find it? https://robodad.app/otto`;
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: msg }); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(shareBlob); a.download = "dad-quest-score.png";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(shareBlob); a.download = "laterland-score.png";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     showToast("SAVED! POST IT TO YOUR STORY", "#FFF6D6");
   }
@@ -1303,12 +1311,12 @@
     R(0, 0, W, H, "#0B0B14");
     const k = bootT, cy = 58 + (k ? Math.round(Math.sin(k * 1.3) * Math.max(0, 6 - k / 4)) : Math.round(Math.sin(t / 20) * 2));
     R(W / 2 - 46, cy, 92, 50, "#8A8F99"); R(W / 2 - 46, cy, 92, 3, "#C0C0C8"); R(W / 2 - 46, cy + 47, 92, 3, "#62666E"); R(W / 2 - 46, cy, 3, 50, "#A5AAB3");
-    R(W / 2 - 40, cy + 6, 80, 28, "#0B0B14"); R(W / 2 - 38, cy + 8, 76, 24, "#1D2742"); text("DAD QUEST", W / 2, cy + 11, 10, "#F5C518"); text("ROBODAD GAMES 1986", W / 2, cy + 25, 6, "#9A93B8");
+    R(W / 2 - 40, cy + 6, 80, 28, "#0B0B14"); R(W / 2 - 38, cy + 8, 76, 24, "#1D2742"); text(TITLE, W / 2, cy + 11, 10, "#F5C518"); text(unlocked ? "FOR K. · 12·21" : "1 OF 1", W / 2, cy + 25, 6, "#9A93B8");
     for (let i = 0; i < 12; i++) R(W / 2 - 35 + i * 6, cy + 39, 4, 11, i % 2 ? "#F5C518" : "#C99A0C");
     for (const p of parts) { x.globalAlpha = Math.max(0, p.life / p.max); R(p.x, p.y, 2, 2, p.c); } x.globalAlpha = 1;
     if (!k) { text("BLOW ON THE CARTRIDGE", W / 2, 26, 10, "#FFF6D6"); if ((t >> 4) % 2) text(touchSeen ? "TAP TO BLOW" : "TAP OR PRESS SPACE", W / 2, 124, 7, "#F5C518"); text("WORKS EVERY TIME. NOBODY KNOWS WHY.", W / 2, 140, 7, "#9A93B8"); }
     else if (k < 40) { text("PFFFFFT!", W / 2, 26, 10, "#FFF6D6"); if (!calm && k > 16) vhsStatic((k - 16) / 24); }
-    else { if (!calm) vhsStatic(1 - (k - 40) / 30); text("ROBODAD GAMES PRESENTS", W / 2, 26, 10, "#F5C518"); }
+    else { if (!calm) vhsStatic(1 - (k - 40) / 30); text(k < 55 ? "A 1 OF 1 CARTRIDGE" : "MADE IN THE GARAGE", W / 2, 26, 10, "#F5C518"); }
   }
   function polaroid(px, py, i, on){
     const f = treasureFound(i);
@@ -1320,12 +1328,12 @@
   function screens(){
     if (state === "locked") {
       panel(96);
-      text("DAD QUEST", W / 2, 50, 18, "#F5C518");
+      text(TITLE, W / 2, 50, 18, "#F5C518");
       wrapText("This cartridge is still lost. Solve The Lost Cartridge in O.T.T.O to play.", W / 2, 76, 230, 8, "#FFF6D6", 9);
       text("HINT: START THE HUNT ON THE O.T.T.O HOME SCREEN.", W / 2, 112, 7, "#9A93B8");
     } else if (state === "title" && homeOnly) {
       panel(110);
-      text("DAD QUEST", W / 2, 38, 18, "#F5C518");
+      text(TITLE, W / 2, 38, 18, "#F5C518");
       text("LEVEL 1 IS OPEN. THE REST OF THE CARTRIDGE IS STILL LOST.", W / 2, 58, 6, "#9A93B8");
       menu([{ label: store.get("robodad.dadquest.home") === "1" ? "LEVEL 1: HOME ✓" : "LEVEL 1: HOME", act: () => { twoP = null; start(0, "home"); } }], 72, 1, 150, 12, 3);
       text(touchSeen ? "TAP RIGHT: JUMP · HOLD LEFT: SLIDE" : "SPACE: JUMP · ↓: SLIDE · P: PAUSE", W / 2, 120, 7, "#9A93B8");
@@ -1343,8 +1351,8 @@
       menu([{ label: "RUN IT AGAIN", act: () => start(0, "home") }, { label: "MENU", act: () => setState("title") }], 112, 2, 76, 12, 3);
     } else if (state === "title") {
       panel(172);
-      text("DAD QUEST", W / 2, 10, 20, "#F5C518");
-      text("FIND EVERYTHING DAD LOST", W / 2, 29, 7, "#9A93B8");
+      text(TITLE, W / 2, 10, 20, "#F5C518");
+      text("WHERE EVERY MAYBE LATER WENT", W / 2, 29, 7, "#9A93B8");
       const bonusOpen = store.get("robodad.dadquest.skin.mullet") === "1" || store.get("robodad.dadquest.bonus") === "1";
       const dDone = daily && daily.day === today();
       menu([
@@ -1395,7 +1403,7 @@
       if (hov) text(skinOwned(SKIN_IDS[sel]) ? hov.name : "TO UNLOCK: " + hov.how, W / 2, 108, 7, "#9A93B8");
       menu([{ label: "BACK", act: () => setState("title") }], 122, 1, 80);
     } else if (state === "chesscorner") {
-      // The dedicated stage for the chess ↔ DAD QUEST connection: a trophy case, not a level to run, since
+      // The dedicated stage for the chess ↔ LATERLAND connection: a trophy case, not a level to run, since
       // chess already has its own board and its own ladder of dads.
       panel(166);
       text("THE CHESS CORNER", W / 2, 13, 12, "#F5C518");
@@ -1409,7 +1417,7 @@
       });
       text(skinOwned("champ") ? "✓ CHESS CHAMP UNLOCKED" : "BEAT 3 DADS AT CHESS → CHESS CHAMP", W / 2, 134, 6, skinOwned("champ") ? "#AED581" : "#9A93B8");
       text(skinOwned("grandmaster") ? "✓ GRANDMASTER DAD UNLOCKED" : "BEAT ROBO-GRANDPA → GRANDMASTER DAD", W / 2, 142, 6, skinOwned("grandmaster") ? "#AED581" : "#9A93B8");
-      text(store.get("robodad.dadquest.cleared") === "1" ? "YOU ALSO UNLOCKED THE LEGEND BOARD IN CHESS" : "CLEAR DAD QUEST → LEGEND BOARD IN CHESS", W / 2, 150, 6, "#7FD1FF");
+      text(store.get("robodad.dadquest.cleared") === "1" ? "YOU ALSO UNLOCKED THE LEGEND BOARD IN CHESS" : "CLEAR " + TITLE + " → LEGEND BOARD IN CHESS", W / 2, 150, 6, "#7FD1FF");
       menu([{ label: "BACK", act: () => setState("title") }], 158, 1, 80);
     } else if (state === "missions") {
       panel(156);
@@ -1544,6 +1552,6 @@
     draw(); requestAnimationFrame(loop);
   }
   checkChessRewards();   // cross-game: pick up any chess wins since the last visit
-  say(unlocked ? "DAD QUEST. Press Space or tap to blow on the cartridge and start." : "DAD QUEST is locked. Find the cartridge in the secret hunt.");
+  say(unlocked ? "LATERLAND. Press Space or tap to blow on the cartridge and start." : "The cartridge is still lost. Find it in the secret hunt.");
   requestAnimationFrame(loop);
 })();
