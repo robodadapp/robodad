@@ -16,6 +16,11 @@
   // On otto.robodad.app, RoboDad is another site; on robodad.app/otto it's the same one.
   const RD = /^otto\./.test(location.hostname) ? "https://robodad.app" : "";
   if (!RD) { $("rdLink").href = "/"; $("rdLink2").href = "/"; }
+  const calmUI = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // the finale's cork board: the four pieces the hunt gave back, pinned together, then Dev's hand fills in the rest
+  const LABEL_BOARD = '<div class="lbl-board" aria-hidden="true"><i class="note y"></i><i class="note b"></i><div class="lbl">'
+    + '<span class="pc a"><b class="hand">LATER</b></span><span class="pc b">LAND</span>'
+    + '<span class="pc c">for K.</span><span class="pc d">12·21</span></div></div>';
   const CART_ART = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6h28v30l-4 6H14l-4-6z" fill="#8C97A3"/><rect x="15" y="10" width="18" height="13" rx="2" fill="#2DE2E6"/><path d="M16 38v3M21 38v3M27 38v3M32 38v3" stroke="#1B2A3A" stroke-width="2"/></svg>';
 
   // ---------- one dialog for every big moment (a chapter, a rung, the finale) ----------
@@ -25,6 +30,7 @@
     $("revKick").textContent = kicker; $("revTitle").innerHTML = titleHtml; $("revLine").innerHTML = lineHtml;
     $("revArt").innerHTML = artHtml || ""; $("revArt").hidden = !artHtml;
     $("revActs").innerHTML = (actsHtml || "") + '<button class="ghost" type="button" data-act="next">Close</button>';
+    $("revArt").classList.remove("board");
     el.hidden = false; (el.querySelector(".primary") || el.querySelector("[data-act=next]")).focus();
     try { window.RoboSfx?.play("prize"); } catch {}
   }
@@ -295,15 +301,19 @@
     const prev = huntProgress();
     if (n > prev) setPref(HUNT_KEY, String(n));
     if (n <= 5) { window.RoboSfx?.play("huntSolve", { ch: n - 1 }); huntUI(); huntOpen(n, n > 1 ? HUNT.chapters[n - 1].solved : ""); return; }
-    // finale: the cartridge is found
+    // finale: the cartridge is found. The torn label comes together on the cork board and the missing half
+    // writes itself in, in Dev's hand. Then you carry it to the cabinet, where the rest of the reveal plays
+    // (quest.js: a failed first boot, the name on a sticky note, signing the label). The Cartridge Found
+    // badge and prize toast pop at the signing, not here.
     $("huntDlg").hidden = true;
-    const first = !getPref("robodad.hunt.done");
     window.RoboSfx?.play("huntFinale");
     setPref("robodad.hunt.done", "1"); setPref("robodad.egg.dadquest", "1"); huntUI();
-    if (first) try { window.RoboArcade?.toast("The Blown-On Cartridge is on your prize shelf"); } catch {}
-    reveal("MEMORY RESTORED: 100%", esc(HUNT.finale.title),
+    reveal("MEMORY RESTORED: 100%", "█████LAND",
       `${esc(HUNT.finale.line)}${solver ? ` You're solver #${solver}.` : ""}<br><small>${esc(HUNT.finale.note)}</small>`,
-      CART_ART, '<a class="primary" href="/cartridge">Play LATERLAND</a>');
+      LABEL_BOARD, '<a class="primary" href="/cartridge">Take it to the cabinet</a>');
+    $("revArt").classList.add("board");
+    clearTimeout(huntUnlock.named);
+    huntUnlock.named = setTimeout(() => { if (!$("reveal").hidden) $("revTitle").textContent = HUNT.finale.title; }, calmUI ? 0 : 2700);
   }
   async function huntSubmit(code){
     $("huntGo").disabled = true; hero("thinking");
