@@ -146,7 +146,8 @@
   }
 
   // ======================= stage, canvas and shared effects =======================
-  const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), ov = $("ov");
+  const cv = $("cv"), stage = $("stage"), ov = $("ov");
+  let ctx = cv.getContext("2d");
   let W = 360, H = 480, DPR = 1;
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -207,6 +208,15 @@
   }
   function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7 }));
+  // a static backdrop drawn once per size into an offscreen canvas, so the scenery costs one drawImage a frame
+  function bake(draw) {
+    const c = document.createElement("canvas"); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+    const g = c.getContext("2d"); if (!g) return null;
+    const keep = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx = g; try { draw(); } finally { ctx = keep; }
+    return c;
+  }
+  const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 
   // ======================= the round: score, hearts, speed, the why-card =======================
   let def = null, key = "", mech = null, R = null, state = "menu";
@@ -324,12 +334,53 @@
 
   // ======================= mechanic 1: rain (Sort It!) =======================
   function Rain() {
-    let card = null, binY = 0, binH = 0, bw = 0, gap = 8, drag = null, hintT = 0, binFlash = [0, 0, 0], binCol = ["", "", ""];
+    let card = null, binY = 0, binH = 0, bw = 0, gap = 8, drag = null, hintT = 0, binFlash = [0, 0, 0], binCol = ["", "", ""], room = null, belt = 0;
     const cardW = () => Math.min(W - 28, 380);
+    const beltW = () => Math.min(W - 44, cardW() + 18), chuteH = 30;
+    // the sorting room: riveted wall panels, pipes and a gauge, the chute the sentences drop from, the belt's rails, hazard tape over the bins
+    function drawRoom() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#343A4F"); g.addColorStop(0.6, "#262A3A"); g.addColorStop(1, "#1A1D29");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const pw = 72;
+      for (let x = pw; x < W; x += pw) { ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x - 1, 0, 2, binY); ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(x + 1, 0, 1, binY); }
+      [H * 0.34, H * 0.62].forEach((y) => { if (y > binY - 10) return; ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, y, W, 2); ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(0, y + 2, W, 1);
+        for (let x = 10; x < W; x += pw / 2) { ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.arc(x, y - 6, 1.8, 0, 7); ctx.arc(x, y + 9, 1.8, 0, 7); ctx.fill(); } });
+      // pipes down both walls, with joints, and a gauge on the left
+      [12, W - 12].forEach((x, side) => {
+        const pg = ctx.createLinearGradient(x - 6, 0, x + 6, 0); pg.addColorStop(0, "#5B6178"); pg.addColorStop(0.45, "#9AA1B8"); pg.addColorStop(1, "#40455A");
+        ctx.fillStyle = pg; ctx.fillRect(x - 6, 0, 12, binY - 4);
+        for (let y = 40 + side * 30; y < binY - 20; y += 110) { ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x - 8, y, 16, 8); ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(x - 8, y, 16, 2); }
+      });
+      const gx = 30, gy2 = H * 0.46;
+      if (W > 300 && gy2 < binY - 40) {
+        ctx.fillStyle = "#9AA1B8"; ctx.fillRect(12, gy2 - 2, 10, 4);
+        ctx.fillStyle = "#1B1E2B"; ctx.strokeStyle = "#9AA1B8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 6, gy2, 11, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#FF5A6E"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx + 6, gy2); ctx.lineTo(gx + 12, gy2 - 6); ctx.stroke();
+      }
+      // conveyor bed and rails
+      const bwid = beltW(), bx = (W - bwid) / 2;
+      ctx.fillStyle = "#14161E"; ctx.fillRect(bx, chuteH - 4, bwid, binY - chuteH);
+      [bx - 7, bx + bwid].forEach((x) => { const rg = ctx.createLinearGradient(x, 0, x + 7, 0); rg.addColorStop(0, "#6B7290"); rg.addColorStop(0.5, "#B7BDD2"); rg.addColorStop(1, "#4A5068");
+        ctx.fillStyle = rg; ctx.fillRect(x, chuteH - 6, 7, binY - chuteH - 2); });
+      for (let y = chuteH + 30; y < binY - 20; y += 90) [bx - 12, bx + bwid + 5].forEach((x) => { ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x, y, 7, 26); });
+      // the chute at the top
+      ctx.fillStyle = "#4A5068"; ctx.beginPath(); ctx.moveTo(bx - 18, 0); ctx.lineTo(bx + bwid + 18, 0); ctx.lineTo(bx + bwid + 4, chuteH); ctx.lineTo(bx - 4, chuteH); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#0C0D13"; ctx.fillRect(bx + 4, chuteH - 8, bwid - 8, 6);
+      hazard(bx - 4, chuteH - 4, bwid + 8, 6);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `900 10px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SORTING DEPT.", W / 2, chuteH * 0.42);
+      // hazard tape over the bins
+      hazard(0, binY - 7, W, 6);
+    }
+    function hazard(x, y, w, h) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.fillStyle = "#F2C230"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#1B1B1B";
+      for (let k = x - h * 2; k < x + w + h; k += h * 2.4) { ctx.beginPath(); ctx.moveTo(k, y + h); ctx.lineTo(k + h, y); ctx.lineTo(k + h * 2.2, y); ctx.lineTo(k + h * 1.2, y + h); ctx.fill(); }
+      ctx.restore();
+    }
     const binX = (i) => gap + i * (bw + gap);
     return {
       label: (i) => ["Left", "Middle", "Right"][i],
-      resize() { binH = clamp(H * 0.2, 74, 112); binY = H - binH - 8; bw = (W - gap * 4) / 3; },
+      resize() { binH = clamp(H * 0.2, 74, 112); binY = H - binH - 8; bw = (W - gap * 4) / 3; room = bake(drawRoom); },
       load(q, first) {
         const f = fit(q.card, cardW() - 28, H * 0.3, 19, 13, 800);
         const h = f.L.length * f.lh + 26;
@@ -381,12 +432,20 @@
         }
       },
       draw() {
-        // the conveyor room: dark walls, a slow scrolling belt of chevrons
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2F3345"); g.addColorStop(1, "#1B1E2B");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 2;
-        const off = (time * 40) % 40;
-        for (let y = -40 + off; y < binY; y += 40) { ctx.beginPath(); ctx.moveTo(W / 2 - 60, y); ctx.lineTo(W / 2, y + 18); ctx.lineTo(W / 2 + 60, y); ctx.stroke(); }
+        // the conveyor room (baked), then the belt's slats moving with the falling sentence, and two warning lamps
+        if (room) ctx.drawImage(room, 0, 0, W, H); else { ctx.fillStyle = "#262A3A"; ctx.fillRect(0, 0, W, H); }
+        const bwid = beltW(), bx = (W - bwid) / 2, sp = card && card.st === "fall" ? card.vy : 26;
+        if (state === "play") belt = (belt + sp * (1 / 60)) % 24;
+        ctx.save(); ctx.beginPath(); ctx.rect(bx, chuteH, bwid, binY - chuteH - 7); ctx.clip();
+        for (let y = chuteH - 24 + belt; y < binY; y += 24) { ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(bx, y, bwid, 3); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(bx, y + 3, bwid, 2); }
+        ctx.restore();
+        const danger0 = card && card.st === "fall" ? clamp((card.y + card.h / 2 - binY * 0.55) / (binY * 0.45), 0, 1) : 0;
+        [W * 0.12, W * 0.88].forEach((x, i) => {
+          const on = danger0 > 0.3 ? Math.sin(time * 14 + i * 3) > 0 : Math.sin(time * 2 + i * 3) > 0.6;
+          ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x - 7, 6, 14, 6);
+          ctx.fillStyle = on ? (danger0 > 0.3 ? "#FF5A6E" : "#FFB547") : "#5A4030"; ctx.beginPath(); ctx.arc(x, 16, 6, Math.PI, 0); ctx.fill();
+          if (on) { ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(x, 14, 16, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        });
         // bins
         for (let i = 0; i < 3; i++) {
           const b = BINS[i], x = binX(i);
@@ -567,16 +626,67 @@
 
   // ======================= mechanic 3: blast (Word Blaster, Maths Meteors, Phrase Meteors) =======================
   const BLAST = {
-    space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#3A2A7A" },
-    maths: { bg: ["#1A0F08", "#3A1D0B"], rock: ["#F59E0B", "#7C2D12"], beam: "#FFE066", ground: "#7C2D12" },
-    phrase: { bg: ["#04161A", "#0B3A40"], rock: ["#2EC4B6", "#0E5E57"], beam: "#B8FFF6", ground: "#0E5E57" },
+    space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#2A1E5A",
+      neb: ["rgba(180,80,220,.22)", "rgba(60,120,255,.16)"], moon: "#E9E1FF", far: "#2C2160", near: "#160F36", win: "#FF8AD8" },
+    maths: { bg: ["#2A1206", "#6B2A0C"], rock: ["#F59E0B", "#7C2D12"], beam: "#FFE066", ground: "#3A1606",
+      neb: ["rgba(255,140,60,.25)", "rgba(255,80,40,.14)"], moon: "#FFB547", sun: true, far: "#5A2410", near: "#2A0F05", win: "#FFE6A8" },
+    phrase: { bg: ["#04161A", "#0B3A40"], rock: ["#2EC4B6", "#0E5E57"], beam: "#B8FFF6", ground: "#062328",
+      neb: ["rgba(46,196,182,.2)", "rgba(80,160,255,.12)"], moon: "#D8FFF9", far: "#0F4A50", near: "#05262B", win: "#B8FFF6",
+      // a few landmark shapes in the far row: a lattice tower, a dome, a tiered roof
+      marks(base) {
+        const s = Math.min(1.6, H / 400);
+        ctx.fillStyle = "#1A6168"; ctx.globalAlpha = 0.9;
+        const tx = W * 0.2; ctx.beginPath(); ctx.moveTo(tx - 22 * s, base); ctx.quadraticCurveTo(tx - 6 * s, base - 50 * s, tx - 2 * s, base - 120 * s); ctx.lineTo(tx + 2 * s, base - 120 * s); ctx.quadraticCurveTo(tx + 6 * s, base - 50 * s, tx + 22 * s, base); ctx.closePath(); ctx.fill();
+        ctx.fillRect(tx - 14 * s, base - 44 * s, 28 * s, 4 * s); ctx.fillRect(tx - 1, base - 134 * s, 2, 16 * s);
+        const dx = W * 0.8; ctx.fillRect(dx - 26 * s, base - 40 * s, 52 * s, 40 * s); ctx.beginPath(); ctx.arc(dx, base - 40 * s, 22 * s, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(dx - 4 * s, base - 60 * s); ctx.quadraticCurveTo(dx, base - 78 * s, dx + 4 * s, base - 60 * s); ctx.fill();
+        [W * 0.62].forEach((px) => { [[30, 0], [24, 20], [18, 38]].forEach(([hw, y]) => { ctx.beginPath(); ctx.moveTo(px - hw * s, base - y * s - 18 * s); ctx.lineTo(px + hw * s, base - y * s - 18 * s); ctx.lineTo(px + (hw - 6) * s, base - y * s - 26 * s); ctx.lineTo(px - (hw - 6) * s, base - y * s - 26 * s); ctx.fill(); ctx.fillRect(px - (hw - 10) * s, base - y * s - 18 * s, (hw - 10) * 2 * s, 18 * s); }); });
+        ctx.globalAlpha = 1;
+      } },
   };
   function Blast(d) {
     const th = BLAST[d.skin] || BLAST.space;
-    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false;
+    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false, sky = null, city = null, beacon = null, hitFlash = 0;
+    // the sky: gradient, a soft nebula and a moon (or a low sun on the maths skin)
+    function drawSky() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const r0 = seeded(11);
+      th.neb.forEach((c, i) => { const x = W * (0.2 + 0.6 * r0()), y = H * (0.15 + 0.35 * r0()), r = Math.max(W, H) * (0.28 + 0.12 * i);
+        const ng = ctx.createRadialGradient(x, y, 0, x, y, r); ng.addColorStop(0, c); ng.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H); });
+      const mx = W * 0.8, my = H * (th.sun ? 0.62 : 0.14), mr = Math.min(W, H) * (th.sun ? 0.16 : 0.07);
+      ctx.fillStyle = th.moon; ctx.globalAlpha = th.sun ? 0.55 : 0.9; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      if (!th.sun) { ctx.fillStyle = "rgba(0,0,0,.12)"; [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.16], [-0.05, 0.35, 0.12]].forEach(([dx, dy, rr]) => { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, rr * mr, 0, 7); ctx.fill(); }); }
+    }
+    // the skyline: a far row and a near row of buildings with lit windows, a gap in the middle for the cannon
+    function drawCity() {
+      const rnd = seeded(d.skin.length * 97 + 5), maxH = Math.min(H * 0.24, 150), clear = 34;
+      const row = (base, hmul, col, win, alpha) => {
+        let x = -10;
+        while (x < W + 10) {
+          const w = 22 + rnd() * 34, h = (0.35 + rnd() * 0.65) * maxH * hmul;
+          if (Math.abs(x + w / 2 - W / 2) < clear + w / 2 && alpha === 1) { x += w * 0.6; continue; }
+          ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillRect(x, base - h, w, h);
+          const roof = rnd();
+          if (roof < 0.2) { ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + w / 2, base - h - w * 0.4); ctx.lineTo(x + w, base - h); ctx.fill(); }
+          else if (roof < 0.35) { ctx.fillRect(x + w * 0.4, base - h - 14, 2, 14); if (!beacon || h > beacon.h) beacon = { x: x + w * 0.4 + 1, y: base - h - 14, h }; }
+          for (let wy = base - h + 6; wy < base - 8; wy += 9) for (let wx = x + 4; wx < x + w - 6; wx += 7) if (rnd() < 0.3) { ctx.fillStyle = win; ctx.globalAlpha = alpha * (0.5 + rnd() * 0.5); ctx.fillRect(wx, wy, 3, 4); }
+          ctx.fillStyle = col; ctx.globalAlpha = 1;
+          x += w + rnd() * 4;
+        }
+        ctx.globalAlpha = 1;
+      };
+      beacon = null;
+      if (th.marks) th.marks(gy);
+      row(gy, th.marks ? 0.8 : 1.15, th.far, th.win, 0.55);
+      row(gy, 0.75, th.near, th.win, 1);
+      ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy);
+      ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(0, gy, W, 3);
+      ctx.fillStyle = th.near; rrect(W / 2 - 30, gy - 10, 60, 14, 4); ctx.fill();   // the cannon's platform
+    }
     return {
       label: (i) => `Key ${i + 1}`,
-      resize() { gy = H - 46; },
+      resize() { gy = H - 46; sky = bake(drawSky); city = bake(drawCity); },
       load(nq, first) {
         q = nq; locked = false; wait = first ? 0.9 : 0.35; beam = null;
         const n = q.opts.length, colW = W / n, slots = shuffle([...Array(n).keys()]);
@@ -613,7 +723,7 @@
           r.t += dt; r.rot += r.vr * dt;
           if (r.st === "fall") {
             r.y += r.vy * dt; r.x = r.x0 + Math.sin(r.t * 1.3 + r.ph) * 6;
-            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
+            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; hitFlash = 1; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
             if (r.y + r.r * 0.6 >= gy) { r.st = "gone"; burst(r.x, gy, th.rock[1], 12); }
           } else if (r.st === "boom" || r.st === "gone" || r.st === "landed") r.y += 0;
           else if (r.st === "away") { r.y -= 300 * dt; r.x += (r.x < W / 2 ? -1 : 1) * 200 * dt; }
@@ -633,14 +743,14 @@
         }
       },
       draw() {
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        if (sky) ctx.drawImage(sky, 0, 0, W, H); else { ctx.fillStyle = th.bg[0]; ctx.fillRect(0, 0, W, H); }
         ctx.fillStyle = "#fff";
-        for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % H; ctx.globalAlpha = 0.25 + 0.5 * s.z; ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
+        for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % (gy - 20); ctx.globalAlpha = (0.25 + 0.5 * s.z) * (th.sun ? 0.5 : 1); ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
         ctx.globalAlpha = 1;
-        // ground and cannon
-        ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy);
-        ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(0, gy, W, 3);
+        // the skyline (baked), a blinking beacon on the tallest roof, and a flash when a meteor lands
+        if (city) ctx.drawImage(city, 0, 0, W, H); else { ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy); }
+        if (beacon && Math.sin(time * 3) > 0.2) { ctx.fillStyle = "#FF5A6E"; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 2.5, 0, 7); ctx.fill(); ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        if (hitFlash > 0) { ctx.fillStyle = "#FFB547"; ctx.globalAlpha = hitFlash * 0.35; ctx.fillRect(0, gy - H * 0.25, W, H * 0.25 + 46); ctx.globalAlpha = 1; hitFlash = Math.max(0, hitFlash - 0.03); }
         if (beam) { ctx.strokeStyle = th.beam; ctx.lineWidth = 5 * (1 - beam.t / 0.3); ctx.shadowColor = th.beam; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(W / 2, gy - 8); ctx.lineTo(beam.r.x, beam.r.y); ctx.stroke(); ctx.shadowBlur = 0; }
         ctx.save(); ctx.translate(W / 2, gy - 4); ctx.rotate(aim + Math.PI / 2);
         ctx.fillStyle = "#C9D3DC"; rrect(-6, -34, 12, 30, 4); ctx.fill(); ctx.restore();
