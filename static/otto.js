@@ -62,12 +62,12 @@
     { ch: 3,  ic: "🗺️", name: "Season 1 hunt map", got: "The first pin on the map: Kensington Market.", say: "He did not say look around. He said look up. Pin dropped." },
     { ch: 4,  ic: "🕹️", name: "Marcus mode", got: "Marcus mode: Marcus, the arcade owner, now runs the Mall Arcade floor.", say: "Dev's best score started with 999. Marcus would be proud." },
     { ch: 5,  ic: "🥬", name: "Thursday Rules", got: "Mom's pun cards, and a Thursday nudge to eat together.", say: "Lettuce celebrate. Thursday dinner is a rule now." },
-    { ch: 6,  ic: "🚪", name: "DAD QUEST: Level 1", got: "A pixel apartment, and a door that says NOT YET.", say: "Hold SELECT. Level 1: Home. Then count with Kai." },
+    { ch: 6,  ic: "🚪", name: "The Cartridge: Level 1 · Home", got: "A pixel apartment, and a door that says NOT YET.", say: "Hold SELECT. Level 1: Home. Then count with Kai." },
     { ch: 10, ic: "💬", name: "Talk to your folks", got: "Kai's kitchen-table cards: questions to start a real conversation with your folks, and a shortcut to the family lessons.", say: "Kai's idea: start the talk at the kitchen table." },
     { ch: 11, ic: "✅", name: "The READY door", got: "The door now says READY. It opens when the play goals are done.", say: "The whole crew solved the last clue. One door left." },
-    { ch: 12, ic: "🏆", name: "Player Two Wins", got: "Full DAD QUEST is yours, someone's stirring in the dark, and Dev left a note about a time capsule.", say: "Who wins in the end? Player Two. See you at New Year." },
+    { ch: 12, ic: "🏆", name: "Player Two Wins", got: "LATERLAND is yours, someone's stirring in the dark, and Dev left a note about a time capsule.", say: "Who wins in the end? Player Two. See you at New Year." },
   ];
-  // the READY door's three play goals: all three live in O.T.T.O (Garage Stack, Dev's Notebook, DAD QUEST)
+  // the READY door's three play goals: all three live in O.T.T.O (Garage Stack, Dev's Notebook, LATERLAND)
   const ottoGoals = () => [
     ["Stack 10 layers in Garage Stack", stackGoal()],
     ["Solve 10 pages of Dev's Notebook", getPref("robodad.otto.goal.nb") === "1"],
@@ -88,7 +88,7 @@
     if (n >= 6 && n < OTTO_RUNGS.length) $("ottoLine").textContent += "  Play goals for the door: " + ottoGoals().map(g => (g[1] ? "✓ " : "☐ ") + g[0]).join(" · ") + ".";
     $("ottoList").innerHTML = OTTO_RUNGS.map((x, i) => {
       const on = i < n;
-      return `<li class="${on ? "on" : "off"}"><span class="vs-ic">${x.ic}</span><span class="vs-tx"><b>${on ? esc(x.name) : `Chapter ${x.ch}: locked`}</b><small>${on ? esc(x.got) : "A code from Otto's Log opens this."}</small></span>${on && i === 1 ? '<button class="ghost vs-go" type="button" data-otto="nb">Open</button>' : on && i === 4 ? '<button class="ghost vs-go" type="button" data-otto="pun">Open</button>' : on && i === 5 ? '<a class="ghost vs-go" href="/quest">Play</a>' : on && i === 6 ? '<button class="ghost vs-go" type="button" data-otto="kit">Open</button>' : on ? '<span class="vs-done">✓</span>' : ""}</li>`;
+      return `<li class="${on ? "on" : "off"}"><span class="vs-ic">${x.ic}</span><span class="vs-tx"><b>${on ? esc(x.name) : `Chapter ${x.ch}: locked`}</b><small>${on ? esc(x.got) : "A code from Otto's Log opens this."}</small></span>${on && i === 1 ? '<button class="ghost vs-go" type="button" data-otto="nb">Open</button>' : on && i === 4 ? '<button class="ghost vs-go" type="button" data-otto="pun">Open</button>' : on && i === 5 ? '<a class="ghost vs-go" href="/cartridge">Play</a>' : on && i === 6 ? '<button class="ghost vs-go" type="button" data-otto="kit">Open</button>' : on ? '<span class="vs-done">✓</span>' : ""}</li>`;
     }).join("");
   }
   function openOtto(){ renderOtto(); $("ottoDlg").hidden = false; $("ottoCode").focus(); }
@@ -99,10 +99,10 @@
     if (first) setPref(OTTO_KEY, String(rung));
     ottoUI();
     const x = OTTO_RUNGS[rung - 1];
-    if (rung === OTTO_RUNGS.length && first) {   // the finale: full DAD QUEST, a Robo-Grandpa silhouette, and the Season 2 hook
+    if (rung === OTTO_RUNGS.length && first) {   // the finale: full LATERLAND, a Robo-Grandpa silhouette, and the Season 2 hook
       setPref("robodad.egg.dadquest", "1"); setPref("robodad.otto.s2", "1"); try { huntUI(); } catch {}
       const gp = `<span style="font-size:4rem" aria-hidden="true">🏆</span>`;
-      secretReveal("OTTO'S LOG · CHAPTER 12", x.name, esc(x.say) + " Full DAD QUEST is unlocked. Someone's stirring in the dark… Dev's last note: “An old time capsule in the garage, with a lock on it. Something tells me we'll need it in the new year…”", gp, "otto", "Open the bookshelf");
+      secretReveal("OTTO'S LOG · CHAPTER 12", x.name, esc(x.say) + " LATERLAND is unlocked. Someone's stirring in the dark… Dev's last note: “An old time capsule in the garage, with a lock on it. Something tells me we'll need it in the new year…”", gp, "otto", "Open the bookshelf");
       return;
     }
     secretReveal(rung === 1 ? "OTTO MODE ON" : `OTTO'S LOG · CHAPTER ${x.ch}`, x.name, esc(x.say) + " " + esc(x.got), `<span style="font-size:4rem" aria-hidden="true">${x.ic}</span>`, "otto", "Open the bookshelf");
@@ -177,7 +177,7 @@
   $("kitClose").addEventListener("click", closeKit);
   $("kitDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeKit(); });
   $("kitDlg").addEventListener("click", (e) => { if (e.target === $("kitDlg")) closeKit(); });
-  // Otto's Log archive (opens after DAD QUEST Level 1 has been played once): seven short bonus scenes from Otto's side of the story.
+  // Otto's Log archive (opens after the cartridge's Level 1 has been played once): seven short bonus scenes from Otto's side of the story.
   // Scene 7 is Chapter 7's apology, so it waits for rung 7 (the reader has gone past Chapter 7).
   const LOGS = [
     { t: "Chapter 1: 6:00 a.m., Otto's side of the toaster", p: [
@@ -265,7 +265,7 @@
   // ---------- The Lost Cartridge (puzzle hunt; answers are checked on the server) ----------
   const HUNT = window.HUNT, HUNT_KEY = "robodad.hunt";
   const huntProgress = () => parseInt(getPref(HUNT_KEY) || "0", 10) || 0;
-  const huntWaitText = (opens) => opens ? `Still remembering that one… Check back on ${opens}.` : "Something's stirring in RoboDad's memory… but not yet. Check back soon.";
+  const huntWaitText = (opens) => opens ? `Still remembering that one… Check back on ${opens}.` : "Something's stirring in Otto's memory… but not yet. Check back soon.";
   let huntCh = 0, huntHintN = 0;
   function huntUI(){
     const p = huntProgress(), done = !!getPref("robodad.hunt.done"), paused = !!getPref("robodad.hunt.paused");
@@ -303,7 +303,7 @@
     if (first) try { window.RoboArcade?.toast("The Blown-On Cartridge is on your prize shelf"); } catch {}
     reveal("MEMORY RESTORED: 100%", esc(HUNT.finale.title),
       `${esc(HUNT.finale.line)}${solver ? ` You're solver #${solver}.` : ""}<br><small>${esc(HUNT.finale.note)}</small>`,
-      CART_ART, '<a class="primary" href="/quest">Play DAD QUEST</a>');
+      CART_ART, '<a class="primary" href="/cartridge">Play LATERLAND</a>');
   }
   async function huntSubmit(code){
     $("huntGo").disabled = true; hero("thinking");
@@ -331,7 +331,7 @@
     $("huntDlg").hidden = true;
     // back on the home screen, Otto picks up where you left off
     const p = huntProgress(), done = !!getPref("robodad.hunt.done");
-    try { window.OttoHero?.say(done ? "You found Dad's cartridge. I'm still a little emotional about it." : p ? `Chapter ${Math.min(p, 5)}'s waiting. I'll keep it warm.` : "Whenever you're ready, Player Two."); } catch {}
+    try { window.OttoHero?.say(done ? "You found Dev's cartridge. I'm still a little emotional about it." : p ? `Chapter ${Math.min(p, 5)}'s waiting. I'll keep it warm.` : "Whenever you're ready, Player Two."); } catch {}
   };
   $("huntClose").addEventListener("click", closeHunt);
   $("huntDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeHunt(); });
@@ -437,17 +437,42 @@
     finally { $("codeGo").disabled = false; }
   });
 
+  // ---------- the dark cabinet (LATERLAND's first clue) ----------
+  // Before the hunt is solved, tapping it does nothing but get a line from Otto. It's annoying on purpose.
+  const CAB_KEY = "otto.cabinet";
+  var cabLine = "", cabTaps = 0;   // var: homeUI can run (via huntUI) before this line is reached
+  function cabinetLine(){
+    let first = 0; try { first = parseInt(getPref(CAB_KEY) || "0", 10) || 0; } catch {}
+    const now = Date.now(); if (!first) { first = now; setPref(CAB_KEY, String(now)); }
+    cabTaps++;
+    if (huntProgress() >= 1) return "…Not out of order. Locked. There's a difference.";
+    if (now - first >= 2 * 864e5) return "You keep coming back to that one.";
+    if (cabTaps >= 3) return "Still later.";
+    return "Out of order. Maybe later.";
+  }
+  $("questTile").addEventListener("click", (e) => {
+    const open = !!getPref("robodad.egg.dadquest") || !!getPref("robodad.family") || ottoProgress() >= 6;
+    if (open) return;
+    e.preventDefault();
+    cabLine = cabinetLine(); $("questSub").textContent = cabLine;
+    try { window.OttoHero?.set("listening", { quiet:true }); window.OttoHero?.say(cabLine); } catch {}
+  });
+
   // ---------- the home screen ----------
   function homeUI(){
     const p = huntProgress(), done = !!getPref("robodad.hunt.done"), fam = !!getPref("robodad.family");
-    $("huntState").textContent = done ? "Solved. You found Dad's cartridge, and DAD QUEST is yours."
-      : p ? `Chapter ${Math.min(p, 5)} of 5. Dad's memory is coming back one piece at a time.`
-      : "Dad hid his favourite cartridge and scrambled the password. Five chapters. One cartridge. Help him find it.";
+    $("huntState").textContent = done ? "Solved. You found Dev's cartridge, and LATERLAND is yours."
+      : p ? `Chapter ${Math.min(p, 5)} of 5. Otto's memory is coming back one piece at a time.`
+      : "Dev left one cartridge in Otto's care. Then a power surge scrambled Otto's memory. Five chapters. One cartridge. Help Otto find it.";
     $("huntMeterHome").style.width = `${done ? 100 : Math.round(Math.max(0, Math.min(p, 5) - 1) / 5 * 100)}%`;
     $("huntGoBtn").textContent = done ? "Replay a chapter" : p ? `Open chapter ${Math.min(p, 5)}` : "Start the hunt";
     const questOpen = !!getPref("robodad.egg.dadquest") || fam, homeOpen = ottoProgress() >= 6;
+    // the dark cabinet: LATER on the tape until the cartridge is found, then NOW and the name, whole
     $("questTile").classList.toggle("locked", !questOpen && !homeOpen);
-    $("questSub").textContent = questOpen ? "Your unlocked 8-bit game" : homeOpen ? "Level 1 is open. Solve the hunt for the rest." : "Locked: it's the prize at the end of the hunt";
+    $("questTile").classList.toggle("now", questOpen);
+    $("questTape").textContent = questOpen ? "NOW" : "LATER";
+    $("questName").textContent = questOpen ? "LATERLAND" : homeOpen ? "The Cartridge" : "Out of order";
+    $("questSub").textContent = questOpen ? "Where every maybe later went" : homeOpen ? "Level 1 is open. The rest is still lost." : cabLine || "Maybe later.";
     $("atticTile").hidden = !(p >= 4 || done || fam);
     const m = ottoProgress() >= 4;
     $("marcusLine").hidden = !m; if (m) $("marcusLine").textContent = MARCUS[Math.floor(Date.now() / 864e5) % MARCUS.length];
