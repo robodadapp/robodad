@@ -102,7 +102,7 @@
     sort: { art: "spot", music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
     lanes: { art: "finish", music: "lanes", mech: "highway", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
-      how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Dodge the traffic, swipe up to hop the low barriers, grab coins for a shield, and dodge to fill your nitro. Swipe, tap a side, or use ← → ↑.", classic: "/?go=grammar" },
+      how: "Read the analogy, then steer through the glowing gate with the missing word before it reaches you. Dodge the traffic, swipe up to hop the low barriers, grab coins for a shield, and dodge to fill your nitro. Swipe, tap a side, or use ← → ↑.", classic: "/?go=grammar" },
     warp: { art: "tm", music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
     dash: { art: "pairs", music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
@@ -158,25 +158,55 @@
     fitCache.clear();
     if (mech && mech.resize) mech.resize();
   }
-  const parts = [], floats = [];
-  let shake = 0, flash = null, time = 0;
+  const parts = [], floats = [], rings = [];
+  let shake = 0, flash = null, time = 0, hitStop = 0;
+  const glowCache = new Map();
+  function glowSprite(col) {   // a soft round light, drawn once per colour (#RRGGBB) and then stamped with additive blending
+    let c = glowCache.get(col); if (c) return c;
+    c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "#FFFFFF"); gr.addColorStop(0.18, col); gr.addColorStop(0.55, col + "55"); gr.addColorStop(1, col + "00");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowCache.set(col, c); return c;
+  }
   function burst(x, y, col, n = 18, sp = 220) {
     if (reduced) n = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (0.3 + Math.random() * 0.8); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6 + Math.random() * 0.5, t: 0, col, r: 2 + Math.random() * 3 }); }
   }
-  const floatText = (x, y, text, col) => floats.push({ x, y, text, col, t: 0 });
+  // sparkle: soft additive light for rewards. It drifts and fades instead of falling like debris. Colours are #RRGGBB (one, or a list to mix).
+  function sparkle(x, y, col, n = 24, sp = 300, o = {}) {
+    if (reduced) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) {
+      const a = o.up ? -Math.PI / 2 + (Math.random() - 0.5) * (o.spread || 1.2) : Math.random() * Math.PI * 2, v = sp * (0.25 + Math.random() * 0.9);
+      parts.push({ x: x + (o.w ? (Math.random() - 0.5) * o.w : 0), y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.7, t: 0, col: Array.isArray(col) ? col[i % col.length] : col, r: 5 + Math.random() * 9, grav: o.grav == null ? 60 : o.grav, glow: true });
+    }
+  }
+  const ring = (x, y, col, max = 120, life = 0.55) => { rings.push({ x, y, col, max, life, t: 0 }); };   // an expanding shockwave
+  const floatText = (x, y, text, col, big) => floats.push({ x, y, text, col, big, t: 0 });
   function fx(dt) {
-    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; if (p.t > p.life) parts.splice(i, 1); }
-    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; f.y -= 40 * dt; if (f.t > 1) floats.splice(i, 1); }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.grav == null ? 380 : p.grav) * dt;
+      if (p.glow) { p.vx *= 1 - 1.6 * dt; p.vy *= 1 - 1.2 * dt; }
+      if (p.t > p.life) parts.splice(i, 1);
+    }
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; f.y -= 40 * dt; if (f.t > (f.big ? 1.3 : 1)) floats.splice(i, 1); }
+    for (let i = rings.length - 1; i >= 0; i--) { rings[i].t += dt; if (rings[i].t > rings[i].life) rings.splice(i, 1); }
     shake = Math.max(0, shake - dt * 30);
     if (flash) { flash.t += dt; if (flash.t > 0.35) flash = null; }
   }
   function drawFx() {
-    for (const p of parts) { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    for (const p of parts) { if (p.glow) continue; ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    const lit = rings.length > 0 || parts.some((p) => p.glow);
+    if (lit) ctx.globalCompositeOperation = "lighter";
+    for (const p of parts) { if (!p.glow) continue; const a = 1 - p.t / p.life, sz = p.r * 2.6 * (0.6 + 0.4 * a); ctx.globalAlpha = Math.min(1, a * 1.5); ctx.drawImage(glowSprite(p.col), p.x - sz / 2, p.y - sz / 2, sz, sz); }
+    for (const r of rings) { const k = r.t / r.life, e = 1 - (1 - k) * (1 - k); ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = r.col; ctx.lineWidth = 2 + 6 * (1 - k); ctx.beginPath(); ctx.arc(r.x, r.y, 8 + r.max * e, 0, 7); ctx.stroke(); }
+    if (lit) ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (const f of floats) { ctx.globalAlpha = 1 - f.t; ctx.font = `900 20px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); }
+    for (const f of floats) {
+      const k = Math.min(1, f.t / 0.22), pop = 0.4 + 0.6 * k + 0.35 * Math.sin(k * Math.PI), life = f.big ? 1.3 : 1;
+      ctx.globalAlpha = Math.min(1, (1 - f.t / life) * 1.6); ctx.font = `900 ${(f.big ? 28 : 20) * pop}px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y);
+    }
     ctx.globalAlpha = 1;
-    if (flash) { ctx.fillStyle = flash.col; ctx.globalAlpha = 0.28 * (1 - flash.t / 0.35); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+    if (flash) { ctx.fillStyle = flash.col; ctx.globalAlpha = 0.28 * (1 - flash.t / 0.35); ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = 1; }
   }
 
   // ---------- text that fits a box (cached, since it's measured every frame otherwise) ----------
@@ -242,7 +272,7 @@
     if (!qs.length) { ov.hidden = false; ov.innerHTML = `<div class="card"><h2>Still loading</h2><p class="how">Give it a second and try again.</p><button class="go" type="button" data-a="start">Try again</button></div>`; return; }
     R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0, coins: 0, shield: false };
     window.RoboSfx?.resetRun?.();
-    parts.length = 0; floats.length = 0;
+    parts.length = 0; floats.length = 0; rings.length = 0; hitStop = 0;
     ov.hidden = true; ov.classList.remove("full"); state = "play";
     mech = MECH[def.mech](def);
     mech.resize?.();
@@ -268,7 +298,7 @@
       if (R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
       if (q.say) speak(q.say);
       hud();
-      setTimeout(() => { if (state === "play") next(); }, 420);
+      setTimeout(() => { if (state === "play") next(); }, def.mech === "highway" ? 650 : 420);   // a longer beat in Analogy Lanes so the win plays out
     } else {
       R.streak = 0; if (R.shield) { R.shield = false; floatText(W / 2, H * 0.5, "Shield saved a heart!", "#8FD3FF"); } else R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
       hud();
@@ -627,7 +657,7 @@
   }
 
   // ======================= mechanic 2b: highway (Analogy Lanes) =======================
-  // Its own mechanic, so Time Warp and Tense Dash keep the plain lanes above. Traffic and cones flow past without a break;
+  // Its own mechanic, so Time Warp and Tense Dash keep the plain lanes above. Traffic flows past without a break;
   // low barriers are jumped (swipe up, ↑ or the Jump button); coins trace the safe path; dodges and hops fill a nitro bar.
   // Every row of obstacles leaves at least one free lane that is one step from the last one, so a run can always be driven.
   function Highway(d) {
@@ -635,6 +665,7 @@
     let lane = 1, px = 0, hz = 0, py = 0, gate = null, curQ = null, wait = 0, scroll = 0, tilt = 0, boost = 0, crash = 0, drag = null;
     let fresh = true, items = [], clk = 0, nextArr = 0, safe = 1, lastDur = 7, jumpT = 0, nitro = 0, nitroT = 0, rowN = 0, lastBarrier = -9;
     let lastChange = { t: -9, from: 1 }, seenJump = !!store().seenJump, hintT = 0, skyline = null;
+    let camX = 0, camY = 0, camRoll = 0, camZ = 1, prevPx = 0, joy = 0;
     const prog = () => (R ? clamp(R.right / R.qs.length, 0, 1) : 0);
     const roadW = (y) => lerp(W * 0.6, W * 0.98, (y - hz) / (py + 60 - hz));
     const laneX = (i, y) => W / 2 + (i + 0.5 - n / 2) * roadW(y) / n;
@@ -646,24 +677,24 @@
 
     // ---------------- planning: a never-ending road of rows ----------------
     function addItem(kind, ln, arrive, v, extra) {
-      items.push(Object.assign({ kind, lane: ln, v, t0: arrive - 0.94 * lastDur / v, p: -1, done: false, jump: kind === "cone" || kind === "barrier" }, extra || {}));
+      items.push(Object.assign({ kind, lane: ln, v, t0: arrive - 0.94 * lastDur / v, p: -1, done: false, jump: kind === "barrier" }, extra || {}));
     }
     function planRow(limit) {
       const dur = lastDur, t = prog(), gap = Math.max(1.05, 0.22 * dur);
       const A = nextArr + gap, nc = 3 + (Math.random() < 0.5 ? 1 : 0), end = A + 0.5 + (nc - 1) * 0.2;
       if (end > limit) return false;
       let ns = clamp(safe + pick([-1, 0, 0, 1]), 0, 2);
-      const w = [["cone", 50], ["traffic", R && R.right >= 1 ? 30 : 0], ["double", R && R.right >= 3 ? 14 + 20 * t : 0], ["barrier", R && R.right >= 2 && rowN - lastBarrier >= 3 ? 16 : 0]];
+      // no cones: a row is open road (coins only), one car, two cars, or a low barrier to hop. There is always a free lane.
+      const early = !R || R.right < 1;
+      const w = [["clear", rowN === 0 ? 100 : early ? 55 : 35], ["traffic", rowN === 0 ? 0 : early ? 45 : 35], ["double", R && R.right >= 3 ? 14 + 20 * t : 0], ["barrier", R && R.right >= 2 && rowN - lastBarrier >= 3 ? 16 : 0]];
       let tot = 0; w.forEach((x) => (tot += x[1]));
-      let r = Math.random() * tot, kind = "cone"; for (const [k, v] of w) { if ((r -= v) < 0) { kind = k; break; } }
-      if (rowN === 0) kind = "cone";
+      let r = Math.random() * tot, kind = "clear"; for (const [k, v] of w) { if ((r -= v) < 0) { kind = k; break; } }
       if (kind === "barrier") ns = safe;
       const others = [0, 1, 2].filter((l) => l !== ns);
       const car = (ln) => addItem("car", ln, A, 0.9, { col: pick(TRAFFIC), plate: pick(["RD-7", "AN-1", "GO-5", "L8R", "ZOOM"]) });
-      if (kind === "cone") { const ln = pick(others); (Math.random() < 0.55 || rowN === 0) ? addItem("cone", ln, A, 1) : car(ln); }
-      else if (kind === "traffic") { const ln = pick(others); car(ln); if (Math.random() < 0.4) addItem("cone", others.find((l) => l !== ln), A, 1); }
-      else if (kind === "double") { addItem("cone", others[0], A, 1); Math.random() < 0.5 ? car(others[1]) : addItem("cone", others[1], A, 1); }
-      else { for (let l = 0; l < 3; l++) addItem("barrier", l, A, 1); lastBarrier = rowN; }
+      if (kind === "traffic") car(pick(others));
+      else if (kind === "double") { car(others[0]); car(others[1]); }
+      else if (kind === "barrier") { for (let l = 0; l < 3; l++) addItem("barrier", l, A, 1); lastBarrier = rowN; }
       // coins trace the way from this row's free lane to the next one (so the coins show you where to go)
       const nxt = kind === "barrier" ? safe : clamp(ns + pick([-1, 0, 1]), 0, 2);
       for (let i = 0; i < nc; i++) addItem("coin", Math.round(lerp(ns, nxt, i / (nc - 1))), A + 0.5 + i * 0.2, 1);
@@ -692,16 +723,25 @@
       g = ctx.createLinearGradient(0, -23, 0, -4); g.addColorStop(0, "#9be2ff"); g.addColorStop(1, "#2a5784");
       ctx.fillStyle = g; rrect(-16.5, -23.5, 33, 19.5, 6); ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.26)"; ctx.beginPath(); ctx.moveTo(-12, -22.5); ctx.lineTo(-2, -22.5); ctx.lineTo(-9, -5); ctx.lineTo(-16, -5); ctx.closePath(); ctx.fill();
-      if (o.face) {   // Dad at the wheel
-        const m = o.face.mood, cool = o.face.cool;
-        ctx.fillStyle = "#F6C9A0"; ctx.beginPath(); ctx.arc(0, -13, 6.4, 0, 7); ctx.fill();
-        ctx.fillStyle = "#3A2A1A"; ctx.beginPath(); ctx.arc(0, -14.3, 6.5, Math.PI * 1.03, Math.PI * 1.97); ctx.fill();
-        if (cool) { ctx.fillStyle = "#0c0c12"; rrect(-6, -15.4, 12, 3.6, 1.4); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-4.6, -14.8, 2.4, 0.9); }
-        else { ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(-2.6, -13.6, m === "ouch" ? 0.8 : 1.15, 0, 7); ctx.arc(2.6, -13.6, m === "ouch" ? 0.8 : 1.15, 0, 7); ctx.fill(); }
-        ctx.strokeStyle = "#7A2E1D"; ctx.fillStyle = "#7A2E1D"; ctx.lineWidth = 1.3;
-        if (m === "happy") { ctx.beginPath(); ctx.arc(0, -11.4, 3.1, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
-        else if (m === "ouch") { ctx.beginPath(); ctx.ellipse(0, -9.7, 1.5, 2.1, 0, 0, 7); ctx.fill(); }
-        else { ctx.beginPath(); ctx.moveTo(-2.2, -10.4); ctx.lineTo(2.2, -10.4); ctx.stroke(); }
+      if (o.face) {   // Dad at the wheel, big: eyes, brows, a real smile, shades when cool, a fist pump on a win
+        const m = o.face.mood, cool = o.face.cool, jy = o.face.joy || 0;
+        const hy = -13.2 + (jy > 0 ? Math.sin(jy * 22) * 1.4 * Math.min(1, jy) : 0) + (m === "ouch" ? Math.sin(time * 55) * 1 : 0);
+        if (jy > 0) {
+          const lift = 9 * Math.min(1, jy * 2.2);
+          ctx.strokeStyle = "#F6C9A0"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(19, -8); ctx.lineTo(26, -17 - lift); ctx.stroke(); ctx.lineCap = "butt";
+          ctx.fillStyle = "#F6C9A0"; ctx.beginPath(); ctx.arc(26, -20 - lift, 3.6, 0, 7); ctx.fill();
+        }
+        ctx.fillStyle = "#F6C9A0"; ctx.beginPath(); ctx.arc(0, hy, 9.1, 0, 7); ctx.fill();
+        ctx.fillStyle = "#3A2A1A"; ctx.beginPath(); ctx.arc(0, hy - 1.2, 9.2, Math.PI * 1.04, Math.PI * 1.96); ctx.fill();
+        if (m === "happy") { ctx.fillStyle = "rgba(255,120,120,.35)"; ctx.beginPath(); ctx.arc(-5.6, hy + 3.2, 2, 0, 7); ctx.arc(5.6, hy + 3.2, 2, 0, 7); ctx.fill(); }
+        if (cool) { ctx.fillStyle = "#0c0c12"; rrect(-8, hy - 3.6, 7, 4.6, 1.8); ctx.fill(); rrect(1, hy - 3.6, 7, 4.6, 1.8); ctx.fill(); ctx.fillRect(-1.2, hy - 2.6, 2.4, 1.2); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-6.6, hy - 3, 2.6, 1); ctx.fillRect(2.6, hy - 3, 2.6, 1); }
+        else if (m === "ouch") { ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-6, hy - 3); ctx.lineTo(-2.4, hy - 1); ctx.moveTo(-6, hy + 0.2); ctx.lineTo(-2.4, hy - 1.8); ctx.moveTo(6, hy - 3); ctx.lineTo(2.4, hy - 1); ctx.moveTo(6, hy + 0.2); ctx.lineTo(2.4, hy - 1.8); ctx.stroke(); }
+        else { const ry = m === "happy" ? 2.1 : 2.6; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(-3.8, hy - 1.6, 2.5, ry, 0, 0, 7); ctx.ellipse(3.8, hy - 1.6, 2.5, ry, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(-3.8, hy - 1.4, 1.3, 0, 7); ctx.arc(3.8, hy - 1.4, 1.3, 0, 7); ctx.fill(); }
+        if (!cool) { const by = hy - (m === "happy" ? 6.2 : 5.4), o1 = m === "ouch" ? 1.4 : 0, o2 = m === "ouch" ? -0.6 : 0; ctx.strokeStyle = "#3A2A1A"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-6.4, by + o1); ctx.lineTo(-1.8, by + o2); ctx.moveTo(6.4, by + o1); ctx.lineTo(1.8, by + o2); ctx.stroke(); }
+        ctx.strokeStyle = "#7A2E1D"; ctx.fillStyle = "#7A2E1D"; ctx.lineWidth = 1.4;
+        if (m === "happy") { ctx.beginPath(); ctx.arc(0, hy + 2.6, 4.2, Math.PI * 0.12, Math.PI * 0.88); if (jy > 0) { ctx.closePath(); ctx.fillStyle = "#5A1A12"; ctx.fill(); } ctx.stroke(); }
+        else if (m === "ouch") { ctx.beginPath(); ctx.ellipse(0, hy + 5.6, 2.2, 2.9, 0, 0, 7); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(-2.6, hy + 5.4); ctx.lineTo(2.6, hy + 5.4); ctx.stroke(); }
       }
       ctx.fillStyle = lo; rrect(-29, -4, 58, 5.5, 2.7); ctx.fill(); ctx.fillStyle = "#0e0e14"; ctx.fillRect(-23, -1, 3, 4); ctx.fillRect(20, -1, 3, 4);
       const gl = o.glow == null ? 0.6 : o.glow;
@@ -742,9 +782,9 @@
       ctx.fillStyle = "#ffe8a8"; ctx.beginPath(); ctx.arc(gx, gy, Math.max(1.5, 4 * s), 0, 7); ctx.fill();
     }
     function ridge(base, amp, f1, f2, ph, shift, top, bot, rim) {
-      const pts = []; for (let x = 0; x <= W + 6; x += 6) { const u = x - shift; pts.push([x, hz - base - amp * (0.55 + 0.45 * Math.sin(u * f1 + ph)) - amp * 0.35 * Math.sin(u * f2 + ph * 2)]); }
+      const pts = []; for (let x = -60; x <= W + 66; x += 6) { const u = x - shift; pts.push([x, hz - base - amp * (0.55 + 0.45 * Math.sin(u * f1 + ph)) - amp * 0.35 * Math.sin(u * f2 + ph * 2)]); }
       const g = ctx.createLinearGradient(0, hz - base - amp * 1.4, 0, hz); g.addColorStop(0, top); g.addColorStop(1, bot);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, hz); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(W, hz); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-60, hz); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(W + 66, hz); ctx.closePath(); ctx.fill();
       if (rim) { ctx.strokeStyle = rim; ctx.lineWidth = 1.5; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
     }
     function buildSkyline() {
@@ -756,13 +796,13 @@
       // sky
       const sg = ctx.createLinearGradient(0, 0, 0, hz);
       sg.addColorStop(0, mixHex("#1d0b4f", "#05061a", t)); sg.addColorStop(0.55, mixHex("#b0246f", "#1a1050", t)); sg.addColorStop(1, mixHex("#ff9a3d", "#5a2a8a", t));
-      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, hz + 1);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip();
+      ctx.fillStyle = sg; ctx.fillRect(-60, -60, W + 120, hz + 61);
+      ctx.save(); ctx.beginPath(); ctx.rect(-60, -60, W + 120, hz + 60); ctx.clip();
       if (t > 0.25) { ctx.fillStyle = "#fff"; for (const s of stars) { ctx.globalAlpha = Math.min(1, (t - 0.25) * 1.3) * (0.4 + 0.6 * Math.abs(Math.sin(time * 1.6 + s.x * 40))); ctx.fillRect(s.x * W, s.y * (hz - 20), 1.6, 1.6); } ctx.globalAlpha = 1; }
       // striped sun that sinks as the run goes on, with a glow
       const r = Math.min(W, H) * 0.14, cx = W * 0.5 - off * 0.02, cy = hz - r * 0.12 + t * r * 1.3;
       let g = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.1); g.addColorStop(0, `rgba(255,110,190,${0.5 * (1 - t * 0.6)})`); g.addColorStop(1, "rgba(255,110,190,0)");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+      ctx.fillStyle = g; ctx.fillRect(-60, 0, W + 120, hz);
       ctx.save(); ctx.beginPath(); ctx.rect(cx - r, cy - r, 2 * r, r * 1.06);
       for (let i = 0; i < 5; i++) { const a = cy + r * (0.05 + 0.17 * i) + r * (0.035 + 0.02 * i), b = cy + r * (0.05 + 0.17 * (i + 1)); if (b > a) ctx.rect(cx - r, a, 2 * r, b - a); }
       ctx.clip(); g = ctx.createLinearGradient(0, cy - r, 0, cy + r); g.addColorStop(0, "#ffe45e"); g.addColorStop(1, "#ff3f8a");
@@ -785,13 +825,13 @@
     }
     function drawGround(t, off) {
       const gg = ctx.createLinearGradient(0, hz, 0, H); gg.addColorStop(0, mixHex("#3a1470", "#120a3a", t)); gg.addColorStop(1, mixHex("#1b0b45", "#070420", t));
-      ctx.fillStyle = gg; ctx.fillRect(0, hz, W, H - hz);
+      ctx.fillStyle = gg; ctx.fillRect(-60, hz, W + 120, H - hz + 80);
       // a neon grid that streams toward you
       const gc = t > 0.5 ? "125,243,255" : "255,90,200";
       ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${gc},.28)`; ctx.beginPath();
       for (let i = -6; i <= 14; i++) { ctx.moveTo(W / 2 + (i - 4) * 8 - off * 0.05, hz); ctx.lineTo(W * (i / 8) - off * 0.2, H + 10); }
       ctx.stroke();
-      for (let k = 0; k < 14; k++) { const p = (k + (scroll % 1)) / 14, y = depthY(p); ctx.strokeStyle = `rgba(${gc},${0.1 + 0.3 * p})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      for (let k = 0; k < 14; k++) { const p = (k + (scroll % 1)) / 14, y = depthY(p); ctx.strokeStyle = `rgba(${gc},${0.1 + 0.3 * p})`; ctx.beginPath(); ctx.moveTo(-60, y); ctx.lineTo(W + 60, y); ctx.stroke(); }
     }
     function drawRoad(t) {
       const bot = H + 40, tl = W / 2 - roadW(hz) / 2, tr = W / 2 + roadW(hz) / 2, bl = W / 2 - roadW(bot) / 2, br = W / 2 + roadW(bot) / 2;
@@ -824,12 +864,7 @@
     }
     function drawItem(it) {
       const p = Math.min(it.p, 1.2), y = depthY(p), lw = roadW(y) / n, x = laneX(it.lane, y), u = lw * 0.2;
-      if (it.kind === "cone") {
-        shadow(x, y, u * 3, 0.35);
-        ctx.fillStyle = "#FF8A1F"; ctx.beginPath(); ctx.moveTo(x, y - u * 2.7); ctx.lineTo(x + u * 1.2, y); ctx.lineTo(x - u * 1.2, y); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#FFF4E0"; ctx.beginPath(); ctx.moveTo(x - u * 0.55, y - u * 1.25); ctx.lineTo(x + u * 0.55, y - u * 1.25); ctx.lineTo(x + u * 0.8, y - u * 0.6); ctx.lineTo(x - u * 0.8, y - u * 0.6); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#7A3B00"; ctx.fillRect(x - u * 1.4, y - u * 0.22, u * 2.8, u * 0.44);
-      } else if (it.kind === "barrier") {
+      if (it.kind === "barrier") {
         const bw = lw * 0.88, bh = u * 1.5; shadow(x, y, bw, 0.3);
         ctx.fillStyle = "#2a2a34"; ctx.fillRect(x - bw * 0.42, y - bh, bw * 0.06, bh); ctx.fillRect(x + bw * 0.36, y - bh, bw * 0.06, bh);
         ctx.save(); ctx.beginPath(); ctx.rect(x - bw / 2, y - bh * 1.05, bw, bh * 0.55); ctx.clip();
@@ -850,20 +885,44 @@
         ctx.fillStyle = "#FFE066"; ctx.beginPath(); ctx.moveTo(x + r * 0.15, gy - r * 0.7); ctx.lineTo(x - r * 0.45, gy + r * 0.1); ctx.lineTo(x - r * 0.02, gy + r * 0.1); ctx.lineTo(x - r * 0.18, gy + r * 0.72); ctx.lineTo(x + r * 0.46, gy - r * 0.15); ctx.lineTo(x + r * 0.03, gy - r * 0.15); ctx.closePath(); ctx.fill();
       }
     }
+    // ---- glowing answer gates: two light pillars, an arch, a shimmering veil and the word on a glass plate ----
+    const rgba = (hex, a) => { const v = parseInt(hex.slice(1), 16); return `rgba(${(v >> 16) & 255},${(v >> 8) & 255},${v & 255},${a})`; };
+    const GATE_TINT = ["#19D3C5", "#B58CFF", "#FFB454"];   // fixed per lane, so colour never hints at the answer
     function drawGate() {
-      const y = depthY(gate.p), sc = 0.74 + 0.26 * gate.p, rw = roadW(y), lw = rw / n, signW = lw * 0.92, signH = Math.min(H * 0.17, 86) * sc;
+      const y = depthY(gate.p), lw = roadW(y) / n, lwRef = roadW(py) / n, k = lw / lwRef;
+      const refW = lwRef * 0.9, refH = Math.min(H * 0.27, 150), gw = refW * k, gh = refH * k;
+      const hit = gate.hit >= 0, since = hit ? Math.max(0, time - (gate.hitAt || 0)) : 0, near = clamp((gate.p - 0.5) / 0.45, 0, 1);
+      if (!gate.fits) gate.fits = gate.q.opts.map((o) => fit(o, refW * 0.94 - 14, refH * 0.46 - 8, 24, 10, 900));
       for (let i = 0; i < n; i++) {
-        const x = W / 2 + (i + 0.5 - n / 2) * lw, hit = gate.hit >= 0, isOk = i === gate.q.ok, picked = i === gate.hit;
-        let a = "#2f6bff", b = "#1b3fb0", edge = "#fff";
-        if (hit && isOk) { a = "#2bd07a"; b = "#127a46"; edge = "#9bffc8"; } else if (hit && picked) { a = "#e2455a"; b = "#8d1426"; edge = "#ffb0ba"; }
-        ctx.save(); ctx.translate(x, y - signH / 2 - 6 * sc);
-        ctx.fillStyle = "#4a4a58"; ctx.fillRect(-signW * 0.3, signH / 2, 4 * sc, 10 * sc); ctx.fillRect(signW * 0.3 - 4 * sc, signH / 2, 4 * sc, 10 * sc);
-        const g = ctx.createLinearGradient(0, -signH / 2, 0, signH / 2); g.addColorStop(0, a); g.addColorStop(1, b);
-        ctx.shadowColor = edge; ctx.shadowBlur = 10 * sc; ctx.fillStyle = g; rrect(-signW / 2, -signH / 2, signW, signH, 9 * sc); ctx.fill(); ctx.shadowBlur = 0;
-        ctx.strokeStyle = edge; ctx.lineWidth = 2.5 * sc; ctx.stroke();
-        ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.2 * sc; rrect(-signW / 2 + 4 * sc, -signH / 2 + 4 * sc, signW - 8 * sc, signH - 8 * sc, 6 * sc); ctx.stroke();
-        const f = fit(gate.q.opts[i], signW / sc - 14, signH / sc - 10, 24, 11, 900);
-        ctx.scale(sc, sc); textBlock(f, 0, 0, "#fff"); ctx.restore();
+        const x = W / 2 + (i + 0.5 - n / 2) * lw, isOk = i === gate.q.ok, picked = i === gate.hit, aimed = !hit && i === lane;
+        let col = GATE_TINT[i % 3], hot = 0.5 + 0.4 * near;   // the gates wake up as they near you
+        if (hit && isOk) { col = "#5EEA9A"; hot = 1.5; }
+        else if (hit && picked) { col = "#FF5A6E"; hot = 0.8 + 0.5 * Math.abs(Math.sin(since * 40)); }
+        else if (hit) hot = 0.3;
+        if (aimed) hot += 0.35 + 0.12 * Math.sin(time * 9);   // the gate you are lined up with glows brighter
+        const a = clamp(hot, 0, 1.6), glow = glowSprite(col);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = clamp(0.5 * a, 0, 1); ctx.drawImage(glow, x - gw * 0.75, y - gw * 0.2, gw * 1.5, gw * 0.4);   // pool of light on the road
+        const vg = ctx.createLinearGradient(0, y - gh, 0, y); vg.addColorStop(0, rgba(col, 0.02)); vg.addColorStop(1, rgba(col, clamp(0.38 * a, 0, 0.6)));
+        ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(x - gw / 2, y - gh, gw, gh);   // the veil
+        ctx.fillStyle = rgba(col, clamp(0.28 * a, 0, 0.5));
+        for (let b = 0; b < 3; b++) { const t = (time * 0.55 + b / 3 + i * 0.21) % 1; ctx.fillRect(x - gw / 2, y - t * gh, gw, 2.2 * k); }   // shimmer rising through it
+        ctx.globalAlpha = clamp(0.55 * a, 0, 1);
+        ctx.drawImage(glow, x - gw / 2 - 18 * k, y - gh - 12 * k, 36 * k, gh + 24 * k); ctx.drawImage(glow, x + gw / 2 - 18 * k, y - gh - 12 * k, 36 * k, gh + 24 * k); ctx.drawImage(glow, x - gw / 2, y - gh - 22 * k, gw, 44 * k);
+        ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+        ctx.strokeStyle = rgba(col, 0.95); ctx.lineWidth = Math.max(2, 5 * k); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x - gw / 2, y); ctx.lineTo(x - gw / 2, y - gh); ctx.ellipse(x, y - gh, gw / 2, gh * 0.15, 0, Math.PI, Math.PI * 2); ctx.lineTo(x + gw / 2, y); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(1, 1.8 * k); ctx.stroke(); ctx.lineCap = "butt";
+        const pcy = y - gh * 0.6, pw = refW * 0.94 * k, ph = refH * 0.46 * k;   // the word, on a glass plate
+        ctx.fillStyle = hit && isOk ? "rgba(8,48,30,.92)" : "rgba(10,8,32,.8)"; rrect(x - pw / 2, pcy - ph / 2, pw, ph, 12 * k); ctx.fill();
+        ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = Math.max(1.5, 2.2 * k); ctx.stroke();
+        ctx.save(); ctx.translate(x, pcy); ctx.scale(k, k); textBlock(gate.fits[i], 0, 0, hit && isOk ? "#E8FFF2" : "#FFF6D6"); ctx.restore();
+        if (hit && isOk && since < 0.8) {   // a column of light rises out of the right gate
+          const q = since / 0.8, hh = gh * (1.6 + 2 * q), rg = ctx.createLinearGradient(0, y, 0, y - hh); rg.addColorStop(0, rgba("#FFE27A", 0.6 * (1 - q))); rg.addColorStop(1, rgba("#FFE27A", 0));
+          ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = rg; const rw = gw * (0.5 + 0.9 * q); ctx.fillRect(x - rw / 2, y - hh, rw, hh);
+        }
+        ctx.restore();
       }
     }
 
@@ -909,9 +968,9 @@
       hitItem(it) {
         const x = laneX(it.lane, py);
         if (it.kind === "coin") {
-          it.p = 9; sfx("xp"); burst(x, py - 24, "#FFD84D", 10, 160);
+          it.p = 9; sfx("xp"); sparkle(x, py - 24, "#FFD84D", 10, 170, { up: true });
           R.coins = Math.min(8, R.coins + (nitroT > 0 ? 2 : 1));
-          if (R.coins >= 8 && !R.shield) { R.coins = 0; R.shield = true; floatText(x, py - 85, "Shield!", "#8FD3FF"); sfx("streak"); }
+          if (R.coins >= 8 && !R.shield) { R.coins = 0; R.shield = true; floatText(x, py - 85, "Shield!", "#8FD3FF"); sfx("streak"); ring(x, py - 30, "#8FD3FF", 110); sparkle(x, py - 30, "#8FD3FF", 22, 280); }
         } else if (it.kind === "bolt") {
           it.p = 9; burst(x, py - 30, "#7DF3FF", 22, 260); addNitro(NMAX);
         } else if (nitroT > 0) {
@@ -929,6 +988,14 @@
         scroll += dt * (0.8 + 6 / dur) * (1 + boost * 2) * (nitroT > 0 ? 1.9 : 1);
         boost = Math.max(0, boost - dt); crash = Math.max(0, crash - dt); tilt *= Math.pow(0.002, dt);
         px = lerp(px, laneX(lane, py), 1 - Math.pow(0.0001, dt));
+        {   // camera: follows you a little, leans into the turn, punches in on a win
+          const vx = dt > 0 ? (px - prevPx) / dt : 0; prevPx = px;
+          camX = lerp(camX, (px - W / 2) * 0.1, 1 - Math.pow(0.04, dt));
+          camRoll = lerp(camRoll, clamp(-vx * 0.00009, -0.03, 0.03), 1 - Math.pow(0.001, dt));
+          camZ = lerp(camZ, 1 + Math.min(R ? R.streak : 0, 8) * 0.004 + (nitroT > 0 ? 0.03 : 0) + (boost > 0 ? 0.045 * (boost / 0.6) : 0) - (crash > 0.4 ? 0.025 : 0), 1 - Math.pow(0.002, dt));
+          camY = lerp(camY, boost > 0 ? 6 * (boost / 0.6) : 0, 1 - Math.pow(0.01, dt));
+          joy = Math.max(0, joy - dt);
+        }
         if (jumpT > 0) { jumpT += dt / 0.7; if (jumpT >= 1) jumpT = 0; }
         if (nitroT > 0) { nitroT -= dt; if (nitroT <= 0) { nitroT = 0; try { RADIO?.setEnergy?.(clamp(0.25 + R.streak * 0.12, 0, 1)); } catch {} } }
         if (wait > 0) { wait -= dt; return; }
@@ -949,10 +1016,19 @@
           gate.p = clamp((clk - gate.t0) / gate.dur, 0, 1);
           if (gate.p >= 1) {
             gate.hit = lane; const right = lane === gate.q.ok;
-            if (right) { boost = 0.6; burst(laneX(lane, py), py - 30, "#5EEA9A", 28, 260); floatText(laneX(lane, py), py - 70, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("boatGo"); }
-            else { crash = 0.8; burst(laneX(lane, py), py - 20, "#FF5A6E", 30, 300); sfx("safeNo"); }
+            gate.hitAt = time;
+            const gx = laneX(lane, py);
+            if (right) {
+              boost = 0.6; joy = 1.2; if (!reduced) hitStop = 0.07;
+              sparkle(gx, py - 70, ["#FFE27A", "#5EEA9A", "#FFFFFF", GATE_TINT[lane % 3]], 46, 360, { up: true, spread: 2.4, grav: 140, w: 40 });
+              sparkle(gx, py - 20, "#FFE27A", 22, 220);
+              ring(gx, py - 40, "#FFE27A", 150, 0.6); ring(gx, py - 40, "#5EEA9A", 100, 0.45);
+              floatText(gx, py - 96, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A", true);
+              if (R.streak + 1 >= 3) floatText(gx, py - 130, R.streak + 1 >= 5 ? `${R.streak + 1} in a row!` : "Streak!", "#FFE27A", true);
+              flash = { col: "#FFE27A", t: 0 }; shake = Math.max(shake, 3); sfx("boatGo"); buzz(12);
+            } else { crash = 0.8; burst(gx, py - 20, "#FF5A6E", 30, 300); sfx("safeNo"); }
             const g = gate;
-            if (right) setTimeout(() => { if (gate === g) gate = null; }, 380);
+            if (right) setTimeout(() => { if (gate === g) gate = null; }, 650);
             resolve(right, lane);
           }
         }
@@ -967,16 +1043,25 @@
         if (show && gp >= 0) for (const it of list) if (it.p > gp) drawItem(it);
         // nitro: speed lines out of the vanishing point
         if (nitroT > 0) { ctx.strokeStyle = "rgba(180,245,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + time, k = (time * 2.2 + i * 0.37) % 1; ctx.moveTo(W / 2 + Math.cos(a) * W * 0.15 * k, hz + 40 + Math.sin(a) * H * 0.1 * k); ctx.lineTo(W / 2 + Math.cos(a) * W * 0.6 * k, hz + 40 + Math.sin(a) * H * 0.6 * k); } ctx.stroke(); }
+        if (boost > 0 && nitroT <= 0 && !reduced) {   // speed lines burst out of the vanishing point on a win
+          ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "#FFE9A8"; ctx.lineCap = "round"; const bb = boost / 0.6;
+          for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2 + 0.3, r0 = 60 + ((i * 53 + time * 900) % 180), r1 = r0 + 40 + 80 * bb; ctx.globalAlpha = 0.35 * bb; ctx.lineWidth = 1.5 + (i % 3); ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * r0, hz + 40 + Math.sin(a) * r0 * 0.9); ctx.lineTo(W / 2 + Math.cos(a) * r1, hz + 40 + Math.sin(a) * r1 * 0.9); ctx.stroke(); }
+          ctx.restore();
+        }
         // the car
-        const lwP = roadW(py) / n, cw = clamp(lwP * 0.56, 46, 96), ty = py + (crash > 0 ? Math.sin(time * 60) * 4 * crash : 0), jh = jumpH() * (cw / 66);
-        const mood = crash > 0 ? "ouch" : boost > 0 || nitroT > 0 || (R && R.streak >= 3) ? "happy" : "ok", cool = !!R && (R.streak >= 5 || nitroT > 0) && crash <= 0;
+        const lwP = roadW(py) / n, cw = clamp(lwP * 0.78, 62, 128), ty = py + (crash > 0 ? Math.sin(time * 60) * 4 * crash : 0), jh = jumpH() * (cw / 66);
+        const mood = crash > 0 ? "ouch" : joy > 0 || boost > 0 || nitroT > 0 || (R && R.streak >= 3) ? "happy" : "ok", cool = !!R && (R.streak >= 5 || nitroT > 0) && crash <= 0;
         shadow(px, ty + cw * 0.36, cw * (1.05 - 0.3 * jh / 34), 0.4 - 0.15 * Math.min(1, jh / 30));
         if (nitroT > 0) { const g = ctx.createRadialGradient(px, ty + cw * 0.4, 0, px, ty + cw * 0.4, cw * 1.1); g.addColorStop(0, "rgba(125,243,255,.45)"); g.addColorStop(1, "rgba(125,243,255,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, ty + cw * 0.4, cw * 1.1, 0, 7); ctx.fill(); }
         ctx.save(); ctx.translate(px, ty - jh); ctx.rotate(tilt * 0.16 + (crash > 0 ? Math.sin(time * 40) * 0.18 * crash : 0)); ctx.scale(1 - 0.08 * Math.abs(tilt) + jh * 0.002, 1 + 0.08 * Math.abs(tilt) + jh * 0.002);
         if (R && R.right >= 4 && nitroT <= 0) { ctx.globalAlpha = 0.14 + 0.02 * Math.min(R.right, 10); ctx.fillStyle = "#fff"; for (let i = -1; i <= 1; i++) ctx.fillRect(i * cw * 0.28 - 1, cw * 0.45, 2, cw * 0.4 + 10 * Math.sin(time * 14 + i)); ctx.globalAlpha = 1; }
-        carRear(0, 0, cw, { body: getComputedStyle(document.documentElement).getPropertyValue("--gold").trim(), glow: 0.6 + (nitroT > 0 || boost > 0 ? 0.4 : 0), flame: nitroT > 0 ? 1 : boost > 0 ? 0.5 : 0, face: { mood, cool }, plate: "DAD" });
+        carRear(0, 0, cw, { body: getComputedStyle(document.documentElement).getPropertyValue("--gold").trim(), glow: 0.6 + (nitroT > 0 || boost > 0 ? 0.4 : 0), flame: nitroT > 0 ? 1 : boost > 0 ? 0.5 : 0, face: { mood, cool, joy }, plate: "DAD" });
         if (R && R.shield) { ctx.strokeStyle = "#8FD3FF"; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 6); ctx.beginPath(); ctx.ellipse(0, 2, cw * 0.66, cw * 0.58, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
         ctx.restore();
+      },
+      cam() { return { x: camX, y: camY, zoom: camZ, roll: camRoll + (crash > 0 ? Math.sin(time * 34) * 0.018 * crash : 0), oy: H * 0.72 }; },
+      hud() {
+        const ghost = state === "intro";
         // vignette
         const vg = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.38)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
         // meters: coins to a shield, dodges to nitro
@@ -1244,11 +1329,16 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (mech && state !== "menu") {
-      if (state === "play") { time += dt; mech.update(dt); fx(dt); }
+      if (state === "play") { time += dt; if (hitStop > 0) hitStop -= dt; else mech.update(dt); fx(dt); }   // hit-stop: the game freezes for a beat on impact
       else if (state === "why" || state === "over") { time += dt * 0.3; fx(dt); }
       ctx.save();
       if (shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      ctx.save();
+      const cam = !reduced && mech.cam ? mech.cam() : null;   // camera: follows you a little, leans into turns, punches in on a win
+      if (cam) { ctx.translate(W / 2, cam.oy); ctx.rotate(cam.roll); ctx.scale(cam.zoom, cam.zoom); ctx.translate(-W / 2 - cam.x, -cam.oy + cam.y); }
       mech.draw(); drawFx();
+      ctx.restore();
+      if (mech.hud) mech.hud();   // meters and text that must stay still, drawn outside the camera
       ctx.restore();
     }
     requestAnimationFrame(frame);
