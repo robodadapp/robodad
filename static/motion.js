@@ -99,30 +99,55 @@
 
   // ======================= the games =======================
   const GAMES = {
-    sort: { mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    sort: { art: "spot", music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
-    lanes: { mech: "lanes", skin: "road", music: "drive", obst: true, banner: true, scenery: true, icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    lanes: { art: "finish", music: "lanes", mech: "lanes", skin: "road", obst: true, banner: true, scenery: true, icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    warp: { mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
+    warp: { art: "tm", music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
-    dash: { mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    dash: { art: "pairs", music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the message and the question. Two replies fly at you: one tiny tense change, a totally different meaning. Fly through the right one.", classic: "/?go=grammar" },
-    words: { mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
+    words: { art: "blastWords", music: "blast", mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
       how: "Word meteors are falling. Tap the one that matches before it hits the ground. Keys 1 to 4 work too.", classic: "/?go=vocab",
       pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
-    maths: { mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
+    maths: { art: "blastMaths", music: "blast", mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
       how: "Work it out, then tap the meteor with the right answer before it lands. Keys 1 to 4 work too.",
       pick: { key: "maths", label: "Grade", opts: [["all", "All"], ["7", "Gr 7"], ["8", "Gr 8"], ["910", "Gr 9–10"]] } },
-    phrase: { mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
+    phrase: { art: "blastPhrase", music: "blast", mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
       how: "Dad says it in English. Blast the meteor that says the same thing in your language. Get it right and you'll hear it out loud.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
   };
   const ORDER = ["sort", "lanes", "warp", "dash", "words", "maths", "phrase"];
   const S0 = store();
-  const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced }, S0.opt || {});
+  const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced, music: true }, S0.opt || {});
+
+  // the Play hub's drawing for this game (static/play-hub.js), so the menu and the intro match the card you tapped
+  const artFor = (g) => { const a = window.PlayHub?.ART?.[g.art]; return a ? a.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ') : ""; };
+
+  // ======================= music: one loop per mechanic (radio.js "motion-*"), on by default, ♪ in the top bar =======================
+  const RADIO = window.RoboRadio;
+  let gestured = false;
+  const JINGLE = { professor: "professor", bookworm: "modern", labdad: "lab", modern: "modern" };
+  function musicSync() {
+    if (!RADIO || !def) return;
+    const on = opt.music && gestured && !document.hidden && (state === "play" || state === "why");
+    if (!on) { if (RADIO.playing) RADIO.stop(); return; }
+    RADIO.setVolume(0.22);
+    RADIO.duck(state === "why");                 // quieter while you read why
+    Promise.resolve(RADIO.play("motion-" + def.music)).catch(() => {});
+  }
+  function syncMusicBtn() {
+    const b = $("musicBtn"); if (!b) return;
+    b.hidden = !RADIO || !def;
+    b.textContent = "♪";
+    b.classList.toggle("off", !opt.music);
+    b.setAttribute("aria-pressed", String(!!opt.music));
+    b.setAttribute("aria-label", opt.music ? "Music on. Turn music off" : "Music off. Turn music on");
+  }
 
   // ======================= stage, canvas and shared effects =======================
-  const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), ov = $("ov");
+  const cv = $("cv"), stage = $("stage"), ov = $("ov");
+  let ctx = cv.getContext("2d");
   let W = 360, H = 480, DPR = 1;
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -183,6 +208,15 @@
   }
   function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7 }));
+  // a static backdrop drawn once per size into an offscreen canvas, so the scenery costs one drawImage a frame
+  function bake(draw) {
+    const c = document.createElement("canvas"); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+    const g = c.getContext("2d"); if (!g) return null;
+    const keep = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx = g; try { draw(); } finally { ctx = keep; }
+    return c;
+  }
+  const seeded = (n) => () => ((n = (n * 16807) % 2147483647) / 2147483647);
 
   // ======================= the round: score, hearts, speed, the why-card =======================
   let def = null, key = "", mech = null, R = null, state = "menu";
@@ -192,6 +226,8 @@
     $("bar").style.width = `${100 * R.i / R.qs.length}%`;
     $("count").textContent = `${R.right}/${R.qs.length}`;
     $("streak").textContent = `🔥 ${R.streak}`;
+    // the music follows the run: a streak brings in more layers, the last heart speeds it up
+    if (RADIO) { RADIO.setEnergy(clamp(0.25 + R.streak * 0.12, 0, 1)); RADIO.setTempo(R.hearts === 1 ? 1.08 : 1); }
   }
   function showPrompt(q) {
     $("pk").textContent = q.k || "";
@@ -207,10 +243,11 @@
     R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0, coins: 0, shield: false };
     window.RoboSfx?.resetRun?.();
     parts.length = 0; floats.length = 0;
-    ov.hidden = true; state = "play";
+    ov.hidden = true; ov.classList.remove("full"); state = "play";
     mech = MECH[def.mech](def);
     mech.resize?.();
     hud(); next(true);
+    gestured = true; musicSync();
     try { cv.focus({ preventScroll: true }); } catch {}
   }
   function next(first) {
@@ -236,6 +273,7 @@
       R.streak = 0; if (R.shield) { R.shield = false; floatText(W / 2, H * 0.5, "Shield saved a heart!", "#8FD3FF"); } else R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
       hud();
       whyCard(q, picked);
+      musicSync();
     }
   }
   function whyCard(q, picked) {
@@ -245,6 +283,7 @@
     ov.hidden = false;
     ov.innerHTML = `<div class="card why" role="alertdialog" aria-labelledby="whyV" aria-describedby="whyE">
       <p class="verdict" id="whyV">${verdict}${R.hearts <= 0 ? " Out of hearts." : ""}</p>
+      ${q.card ? `<p class="ex">“${esc(q.card)}”</p>` : ""}
       ${picked >= 0 ? `<p class="how">You picked: <s>${esc(q.opts[picked])}</s></p>` : ""}
       <span class="right">${esc(q.opts[q.ok])}</span>
       <p class="ex" id="whyE">${esc(q.why)}</p>
@@ -256,6 +295,7 @@
     if (state !== "why") return;
     ov.hidden = true; state = "play";
     mech.clear?.();
+    musicSync();
     next();
   }
   function finish() {
@@ -267,9 +307,11 @@
     const ev = def.ev.slice(); if (def.xpGame === "grammar" && R.right >= 6) ev.push("gram_good");
     let rx = null;
     try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
-    sfx(R.hearts > 0 ? "roundDone" : "lose");
+    musicSync(); RADIO?.setTempo?.(1); RADIO?.setEnergy?.(0.3);
+    if (RADIO && opt.music && gestured && R.hearts > 0 && RADIO.jingle) RADIO.jingle(perfect ? "boss" : JINGLE[def.dad] || "modern", 0.5).catch?.(() => {});
+    else sfx(R.hearts > 0 ? "roundDone" : "lose");
     const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
-    ov.hidden = false; ov.innerHTML = `<div class="res" id="resBox"></div>`;
+    ov.hidden = false; ov.classList.add("full"); ov.innerHTML = `<div class="res" id="resBox"></div>`;
     const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
     const lines = [`Best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.right}/${total}` : `Your best here: ${d.best[key]}/${total}`, `+${bonus} XP run bonus${perfect ? " (perfect!)" : ""}`];
     if (window.RoboXP && rx) {
@@ -287,18 +329,60 @@
       const u = new SpeechSynthesisUtterance(s.text); u.lang = s.lang; u.rate = 0.9;
       const v = speechSynthesis.getVoices().find((x) => x.lang === s.lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(s.lang.split("-")[0]));
       if (v) u.voice = v;
+      if (RADIO?.playing) { RADIO.duck(true); u.onend = u.onerror = () => { if (state === "play") RADIO.duck(false); }; }
       speechSynthesis.speak(u);
     } catch {}
   }
 
   // ======================= mechanic 1: rain (Sort It!) =======================
   function Rain() {
-    let card = null, binY = 0, binH = 0, bw = 0, gap = 8, drag = null, hintT = 0, binFlash = [0, 0, 0], binCol = ["", "", ""];
+    let card = null, binY = 0, binH = 0, bw = 0, gap = 8, drag = null, hintT = 0, binFlash = [0, 0, 0], binCol = ["", "", ""], room = null, belt = 0;
     const cardW = () => Math.min(W - 28, 380);
+    const beltW = () => Math.min(W - 44, cardW() + 18), chuteH = 30;
+    // the sorting room: riveted wall panels, pipes and a gauge, the chute the sentences drop from, the belt's rails, hazard tape over the bins
+    function drawRoom() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#343A4F"); g.addColorStop(0.6, "#262A3A"); g.addColorStop(1, "#1A1D29");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const pw = 72;
+      for (let x = pw; x < W; x += pw) { ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x - 1, 0, 2, binY); ctx.fillStyle = "rgba(255,255,255,.04)"; ctx.fillRect(x + 1, 0, 1, binY); }
+      [H * 0.34, H * 0.62].forEach((y) => { if (y > binY - 10) return; ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, y, W, 2); ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(0, y + 2, W, 1);
+        for (let x = 10; x < W; x += pw / 2) { ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.beginPath(); ctx.arc(x, y - 6, 1.8, 0, 7); ctx.arc(x, y + 9, 1.8, 0, 7); ctx.fill(); } });
+      // pipes down both walls, with joints, and a gauge on the left
+      [12, W - 12].forEach((x, side) => {
+        const pg = ctx.createLinearGradient(x - 6, 0, x + 6, 0); pg.addColorStop(0, "#5B6178"); pg.addColorStop(0.45, "#9AA1B8"); pg.addColorStop(1, "#40455A");
+        ctx.fillStyle = pg; ctx.fillRect(x - 6, 0, 12, binY - 4);
+        for (let y = 40 + side * 30; y < binY - 20; y += 110) { ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x - 8, y, 16, 8); ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(x - 8, y, 16, 2); }
+      });
+      const gx = 30, gy2 = H * 0.46;
+      if (W > 300 && gy2 < binY - 40) {
+        ctx.fillStyle = "#9AA1B8"; ctx.fillRect(12, gy2 - 2, 10, 4);
+        ctx.fillStyle = "#1B1E2B"; ctx.strokeStyle = "#9AA1B8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gx + 6, gy2, 11, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#FF5A6E"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx + 6, gy2); ctx.lineTo(gx + 12, gy2 - 6); ctx.stroke();
+      }
+      // conveyor bed and rails
+      const bwid = beltW(), bx = (W - bwid) / 2;
+      ctx.fillStyle = "#14161E"; ctx.fillRect(bx, chuteH - 4, bwid, binY - chuteH);
+      [bx - 7, bx + bwid].forEach((x) => { const rg = ctx.createLinearGradient(x, 0, x + 7, 0); rg.addColorStop(0, "#6B7290"); rg.addColorStop(0.5, "#B7BDD2"); rg.addColorStop(1, "#4A5068");
+        ctx.fillStyle = rg; ctx.fillRect(x, chuteH - 6, 7, binY - chuteH - 2); });
+      for (let y = chuteH + 30; y < binY - 20; y += 90) [bx - 12, bx + bwid + 5].forEach((x) => { ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x, y, 7, 26); });
+      // the chute at the top
+      ctx.fillStyle = "#4A5068"; ctx.beginPath(); ctx.moveTo(bx - 18, 0); ctx.lineTo(bx + bwid + 18, 0); ctx.lineTo(bx + bwid + 4, chuteH); ctx.lineTo(bx - 4, chuteH); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#0C0D13"; ctx.fillRect(bx + 4, chuteH - 8, bwid - 8, 6);
+      hazard(bx - 4, chuteH - 4, bwid + 8, 6);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `900 10px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SORTING DEPT.", W / 2, chuteH * 0.42);
+      // hazard tape over the bins
+      hazard(0, binY - 7, W, 6);
+    }
+    function hazard(x, y, w, h) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.fillStyle = "#F2C230"; ctx.fillRect(x, y, w, h); ctx.fillStyle = "#1B1B1B";
+      for (let k = x - h * 2; k < x + w + h; k += h * 2.4) { ctx.beginPath(); ctx.moveTo(k, y + h); ctx.lineTo(k + h, y); ctx.lineTo(k + h * 2.2, y); ctx.lineTo(k + h * 1.2, y + h); ctx.fill(); }
+      ctx.restore();
+    }
     const binX = (i) => gap + i * (bw + gap);
     return {
       label: (i) => ["Left", "Middle", "Right"][i],
-      resize() { binH = clamp(H * 0.2, 74, 112); binY = H - binH - 8; bw = (W - gap * 4) / 3; },
+      resize() { binH = clamp(H * 0.2, 74, 112); binY = H - binH - 8; bw = (W - gap * 4) / 3; room = bake(drawRoom); },
       load(q, first) {
         const f = fit(q.card, cardW() - 28, H * 0.3, 19, 13, 800);
         const h = f.L.length * f.lh + 26;
@@ -350,12 +434,20 @@
         }
       },
       draw() {
-        // the conveyor room: dark walls, a slow scrolling belt of chevrons
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2F3345"); g.addColorStop(1, "#1B1E2B");
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 2;
-        const off = (time * 40) % 40;
-        for (let y = -40 + off; y < binY; y += 40) { ctx.beginPath(); ctx.moveTo(W / 2 - 60, y); ctx.lineTo(W / 2, y + 18); ctx.lineTo(W / 2 + 60, y); ctx.stroke(); }
+        // the conveyor room (baked), then the belt's slats moving with the falling sentence, and two warning lamps
+        if (room) ctx.drawImage(room, 0, 0, W, H); else { ctx.fillStyle = "#262A3A"; ctx.fillRect(0, 0, W, H); }
+        const bwid = beltW(), bx = (W - bwid) / 2, sp = card && card.st === "fall" ? card.vy : 26;
+        if (state === "play") belt = (belt + sp * (1 / 60)) % 24;
+        ctx.save(); ctx.beginPath(); ctx.rect(bx, chuteH, bwid, binY - chuteH - 7); ctx.clip();
+        for (let y = chuteH - 24 + belt; y < binY; y += 24) { ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(bx, y, bwid, 3); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(bx, y + 3, bwid, 2); }
+        ctx.restore();
+        const danger0 = card && card.st === "fall" ? clamp((card.y + card.h / 2 - binY * 0.55) / (binY * 0.45), 0, 1) : 0;
+        [W * 0.12, W * 0.88].forEach((x, i) => {
+          const on = danger0 > 0.3 ? Math.sin(time * 14 + i * 3) > 0 : Math.sin(time * 2 + i * 3) > 0.6;
+          ctx.fillStyle = "#2B2F3F"; ctx.fillRect(x - 7, 6, 14, 6);
+          ctx.fillStyle = on ? (danger0 > 0.3 ? "#FF5A6E" : "#FFB547") : "#5A4030"; ctx.beginPath(); ctx.arc(x, 16, 6, Math.PI, 0); ctx.fill();
+          if (on) { ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(x, 14, 16, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        });
         // bins
         for (let i = 0; i < 3; i++) {
           const b = BINS[i], x = binX(i);
@@ -652,16 +744,67 @@
 
   // ======================= mechanic 3: blast (Word Blaster, Maths Meteors, Phrase Meteors) =======================
   const BLAST = {
-    space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#3A2A7A" },
-    maths: { bg: ["#1A0F08", "#3A1D0B"], rock: ["#F59E0B", "#7C2D12"], beam: "#FFE066", ground: "#7C2D12" },
-    phrase: { bg: ["#04161A", "#0B3A40"], rock: ["#2EC4B6", "#0E5E57"], beam: "#B8FFF6", ground: "#0E5E57" },
+    space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#2A1E5A",
+      neb: ["rgba(180,80,220,.22)", "rgba(60,120,255,.16)"], moon: "#E9E1FF", far: "#2C2160", near: "#160F36", win: "#FF8AD8" },
+    maths: { bg: ["#2A1206", "#6B2A0C"], rock: ["#F59E0B", "#7C2D12"], beam: "#FFE066", ground: "#3A1606",
+      neb: ["rgba(255,140,60,.25)", "rgba(255,80,40,.14)"], moon: "#FFB547", sun: true, far: "#5A2410", near: "#2A0F05", win: "#FFE6A8" },
+    phrase: { bg: ["#04161A", "#0B3A40"], rock: ["#2EC4B6", "#0E5E57"], beam: "#B8FFF6", ground: "#062328",
+      neb: ["rgba(46,196,182,.2)", "rgba(80,160,255,.12)"], moon: "#D8FFF9", far: "#0F4A50", near: "#05262B", win: "#B8FFF6",
+      // a few landmark shapes in the far row: a lattice tower, a dome, a tiered roof
+      marks(base) {
+        const s = Math.min(1.6, H / 400);
+        ctx.fillStyle = "#1A6168"; ctx.globalAlpha = 0.9;
+        const tx = W * 0.2; ctx.beginPath(); ctx.moveTo(tx - 22 * s, base); ctx.quadraticCurveTo(tx - 6 * s, base - 50 * s, tx - 2 * s, base - 120 * s); ctx.lineTo(tx + 2 * s, base - 120 * s); ctx.quadraticCurveTo(tx + 6 * s, base - 50 * s, tx + 22 * s, base); ctx.closePath(); ctx.fill();
+        ctx.fillRect(tx - 14 * s, base - 44 * s, 28 * s, 4 * s); ctx.fillRect(tx - 1, base - 134 * s, 2, 16 * s);
+        const dx = W * 0.8; ctx.fillRect(dx - 26 * s, base - 40 * s, 52 * s, 40 * s); ctx.beginPath(); ctx.arc(dx, base - 40 * s, 22 * s, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(dx - 4 * s, base - 60 * s); ctx.quadraticCurveTo(dx, base - 78 * s, dx + 4 * s, base - 60 * s); ctx.fill();
+        [W * 0.62].forEach((px) => { [[30, 0], [24, 20], [18, 38]].forEach(([hw, y]) => { ctx.beginPath(); ctx.moveTo(px - hw * s, base - y * s - 18 * s); ctx.lineTo(px + hw * s, base - y * s - 18 * s); ctx.lineTo(px + (hw - 6) * s, base - y * s - 26 * s); ctx.lineTo(px - (hw - 6) * s, base - y * s - 26 * s); ctx.fill(); ctx.fillRect(px - (hw - 10) * s, base - y * s - 18 * s, (hw - 10) * 2 * s, 18 * s); }); });
+        ctx.globalAlpha = 1;
+      } },
   };
   function Blast(d) {
     const th = BLAST[d.skin] || BLAST.space;
-    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false;
+    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false, sky = null, city = null, beacon = null, hitFlash = 0;
+    // the sky: gradient, a soft nebula and a moon (or a low sun on the maths skin)
+    function drawSky() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const r0 = seeded(11);
+      th.neb.forEach((c, i) => { const x = W * (0.2 + 0.6 * r0()), y = H * (0.15 + 0.35 * r0()), r = Math.max(W, H) * (0.28 + 0.12 * i);
+        const ng = ctx.createRadialGradient(x, y, 0, x, y, r); ng.addColorStop(0, c); ng.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H); });
+      const mx = W * 0.8, my = H * (th.sun ? 0.62 : 0.14), mr = Math.min(W, H) * (th.sun ? 0.16 : 0.07);
+      ctx.fillStyle = th.moon; ctx.globalAlpha = th.sun ? 0.55 : 0.9; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      if (!th.sun) { ctx.fillStyle = "rgba(0,0,0,.12)"; [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.16], [-0.05, 0.35, 0.12]].forEach(([dx, dy, rr]) => { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, rr * mr, 0, 7); ctx.fill(); }); }
+    }
+    // the skyline: a far row and a near row of buildings with lit windows, a gap in the middle for the cannon
+    function drawCity() {
+      const rnd = seeded(d.skin.length * 97 + 5), maxH = Math.min(H * 0.24, 150), clear = 34;
+      const row = (base, hmul, col, win, alpha) => {
+        let x = -10;
+        while (x < W + 10) {
+          const w = 22 + rnd() * 34, h = (0.35 + rnd() * 0.65) * maxH * hmul;
+          if (Math.abs(x + w / 2 - W / 2) < clear + w / 2 && alpha === 1) { x += w * 0.6; continue; }
+          ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillRect(x, base - h, w, h);
+          const roof = rnd();
+          if (roof < 0.2) { ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + w / 2, base - h - w * 0.4); ctx.lineTo(x + w, base - h); ctx.fill(); }
+          else if (roof < 0.35) { ctx.fillRect(x + w * 0.4, base - h - 14, 2, 14); if (!beacon || h > beacon.h) beacon = { x: x + w * 0.4 + 1, y: base - h - 14, h }; }
+          for (let wy = base - h + 6; wy < base - 8; wy += 9) for (let wx = x + 4; wx < x + w - 6; wx += 7) if (rnd() < 0.3) { ctx.fillStyle = win; ctx.globalAlpha = alpha * (0.5 + rnd() * 0.5); ctx.fillRect(wx, wy, 3, 4); }
+          ctx.fillStyle = col; ctx.globalAlpha = 1;
+          x += w + rnd() * 4;
+        }
+        ctx.globalAlpha = 1;
+      };
+      beacon = null;
+      if (th.marks) th.marks(gy);
+      row(gy, th.marks ? 0.8 : 1.15, th.far, th.win, 0.55);
+      row(gy, 0.75, th.near, th.win, 1);
+      ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy);
+      ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(0, gy, W, 3);
+      ctx.fillStyle = th.near; rrect(W / 2 - 30, gy - 10, 60, 14, 4); ctx.fill();   // the cannon's platform
+    }
     return {
       label: (i) => `Key ${i + 1}`,
-      resize() { gy = H - 46; },
+      resize() { gy = H - 46; sky = bake(drawSky); city = bake(drawCity); },
       load(nq, first) {
         q = nq; locked = false; wait = first ? 0.9 : 0.35; beam = null;
         const n = q.opts.length, colW = W / n, slots = shuffle([...Array(n).keys()]);
@@ -698,7 +841,7 @@
           r.t += dt; r.rot += r.vr * dt;
           if (r.st === "fall") {
             r.y += r.vy * dt; r.x = r.x0 + Math.sin(r.t * 1.3 + r.ph) * 6;
-            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
+            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; hitFlash = 1; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
             if (r.y + r.r * 0.6 >= gy) { r.st = "gone"; burst(r.x, gy, th.rock[1], 12); }
           } else if (r.st === "boom" || r.st === "gone" || r.st === "landed") r.y += 0;
           else if (r.st === "away") { r.y -= 300 * dt; r.x += (r.x < W / 2 ? -1 : 1) * 200 * dt; }
@@ -718,14 +861,14 @@
         }
       },
       draw() {
-        const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        if (sky) ctx.drawImage(sky, 0, 0, W, H); else { ctx.fillStyle = th.bg[0]; ctx.fillRect(0, 0, W, H); }
         ctx.fillStyle = "#fff";
-        for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % H; ctx.globalAlpha = 0.25 + 0.5 * s.z; ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
+        for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % (gy - 20); ctx.globalAlpha = (0.25 + 0.5 * s.z) * (th.sun ? 0.5 : 1); ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
         ctx.globalAlpha = 1;
-        // ground and cannon
-        ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy);
-        ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(0, gy, W, 3);
+        // the skyline (baked), a blinking beacon on the tallest roof, and a flash when a meteor lands
+        if (city) ctx.drawImage(city, 0, 0, W, H); else { ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy); }
+        if (beacon && Math.sin(time * 3) > 0.2) { ctx.fillStyle = "#FF5A6E"; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 2.5, 0, 7); ctx.fill(); ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+        if (hitFlash > 0) { ctx.fillStyle = "#FFB547"; ctx.globalAlpha = hitFlash * 0.35; ctx.fillRect(0, gy - H * 0.25, W, H * 0.25 + 46); ctx.globalAlpha = 1; hitFlash = Math.max(0, hitFlash - 0.03); }
         if (beam) { ctx.strokeStyle = th.beam; ctx.lineWidth = 5 * (1 - beam.t / 0.3); ctx.shadowColor = th.beam; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(W / 2, gy - 8); ctx.lineTo(beam.r.x, beam.r.y); ctx.stroke(); ctx.shadowBlur = 0; }
         ctx.save(); ctx.translate(W / 2, gy - 4); ctx.rotate(aim + Math.PI / 2);
         ctx.fillStyle = "#C9D3DC"; rrect(-6, -34, 12, 30, 4); ctx.fill(); ctx.restore();
@@ -802,11 +945,11 @@
   function persistOpt() { const d = store(); d.opt = opt; saveStore(d); }
   function pause() {
     if (state !== "play") return;
-    state = "paused"; ov.hidden = false;
+    state = "paused"; ov.hidden = false; musicSync();
     ov.innerHTML = `<div class="card"><h2>Paused</h2><p class="how">Take a breath. Your run is waiting.</p><button class="go" type="button" data-a="resume">Keep playing</button></div>`;
     setTimeout(() => ov.querySelector("[data-a=resume]")?.focus(), 30);
   }
-  function resume() { if (state !== "paused") return; ov.hidden = true; state = "play"; }
+  function resume() { if (state !== "paused") return; ov.hidden = true; state = "play"; musicSync(); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // ======================= screens: menu and intro =======================
@@ -814,18 +957,24 @@
     state = "menu"; $("game").style.display = "none"; $("title").textContent = "Motion games";
     const m = $("menu"); m.hidden = false;
     const best = store().best || {};
-    m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p><div class="menu" id="menu">${ORDER.map((k) => {
-      const g = GAMES[k];
-      return `<a href="/motion?g=${k}"><span aria-hidden="true">${g.icon}</span><b>${esc(g.title)}</b><small>${esc(g.sub)}${best[k] ? ` · best ${best[k]}/${g.n}` : ""}</small></a>`;
-    }).join("")}</div>`;
+    const cardOf = (k) => {
+      const g = GAMES[k], art = artFor(g);
+      return `<a href="/motion?g=${k}">${art ? `<span class="art" aria-hidden="true">${art}</span>` : `<span aria-hidden="true">${g.icon}</span>`}<span class="tx"><b>${esc(g.title)}</b><small>${esc(g.sub)}${best[k] ? ` · best ${best[k]}/${g.n}` : ""}</small></span></a>`;
+    };
+    const sec = (h, sub, keys, first) => `<div class="menu-sec"><h2>${h}</h2><small>${sub}</small></div><div class="menu"${first ? ' id="menu"' : ""}>${keys.map(cardOf).join("")}</div>`;
+    m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p>`
+      + sec("📚 Word games", "Grammar, steering and swiping", ["sort", "lanes", "warp", "dash"], true)
+      + sec("☄️ Blast games", "Vocab, maths and languages", ["words", "maths", "phrase"]);
   }
   function intro() {
     state = "intro";
     const best = (store().best || {})[key];
     const pk = def.pick;
     ov.hidden = false;
+    const art = artFor(def);
     ov.innerHTML = `<div class="card">
-      <h2>${def.icon} ${esc(def.title)}</h2>
+      ${art ? `<div class="art" aria-hidden="true">${art}</div>` : ""}
+      <h2>${art ? "" : def.icon + " "}${esc(def.title)}</h2>
       <p class="how">${esc(def.how)}</p>
       ${pk ? `<div class="chips" role="group" aria-label="${esc(pk.label)}">${pk.opts.map(([v, l]) => `<button type="button" data-opt="${pk.key}=${v}" aria-pressed="${opt[pk.key] === v}">${esc(l)}</button>`).join("")}</div>` : ""}
       <p class="best">${best ? `Your best: ${best}/${def.n}` : `${def.n} questions · 3 hearts`}</p>
@@ -839,27 +988,7 @@
 
   // ======================= the loop =======================
   let last = performance.now();
-  // ---------- background music: the in-app "Midnight Drive" station for games that ask for one (def.music) ----------
-  // Made live with Web Audio (see MUSIC.md). The 🔊 button mutes it with the sound effects, it ducks under the why-card,
-  // and it speeds up a little as you get answers right.
-  const RADIO = window.RoboRadio;
-  let musicAsked = false, musicNext = 0, musicTempo = 1;
-  function musicTick(now) {
-    if (!RADIO || !def || !def.music || now < musicNext) return;
-    musicNext = now + 250;
-    const want = (state === "play" || state === "why") && !window.RoboSfx?.muted && !document.hidden;
-    if (want && !musicAsked) { musicAsked = true; try { RADIO.setVolume(0.2); RADIO.play(def.music); } catch {} }
-    else if (!want && musicAsked) { musicAsked = false; musicTempo = 1; try { RADIO.setTempo(1); if (RADIO.station === def.music) RADIO.stop(); } catch {} }
-    if (want && RADIO.playing) {
-      try {
-        RADIO.duck(state === "why");
-        const tm = 1 + 0.2 * Math.min(1, (R ? R.right : 0) / 10);
-        if (Math.abs(tm - musicTempo) > 0.01) { musicTempo = tm; RADIO.setTempo(tm); }
-      } catch {}
-    }
-  }
   function frame(now) {
-    musicTick(now);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (mech && state !== "menu") {
       if (state === "play") { time += dt; mech.update(dt); fx(dt); }
@@ -878,6 +1007,8 @@
   const syncMute = () => { const m = !!window.RoboSfx?.muted; mute.textContent = m ? "🔇" : "🔊"; mute.setAttribute("aria-pressed", String(m)); mute.setAttribute("aria-label", m ? "Sound off. Turn sound on" : "Sound on. Turn sound off"); };
   mute.addEventListener("click", () => { if (window.RoboSfx) window.RoboSfx.muted = !window.RoboSfx.muted; syncMute(); });
   syncMute();
+  $("musicBtn")?.addEventListener("click", () => { opt.music = !opt.music; gestured = true; persistOpt(); syncMusicBtn(); musicSync(); });
+  window.addEventListener?.("pagehide", () => { if (RADIO?.playing) RADIO.stop(); RADIO?.setTempo?.(1); RADIO?.setEnergy?.(0.5); });
 
   key = new URLSearchParams(location.search).get("g") || "";
   def = GAMES[key];
@@ -892,6 +1023,7 @@
     if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage); else addEventListener("resize", resize);
     intro();
   }
+  syncMusicBtn();
   requestAnimationFrame(frame);
 
   // read-only peek for the tests
