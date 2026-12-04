@@ -16,6 +16,7 @@ Everything in `static/radio.js` is synthesised live in the browser with the Web 
 | `tiles-*` loops | Tile Talk, one per dad (Bookworm Dad plays `boss`, "Final Chapter") | Original, except the two below |
 | `tiles-professor` | Tile Talk vs Professor Dad | Prelude in C major, BWV 846, J. S. Bach (1685-1750), published 1722. Public-domain composition, bars 1 to 19, our own harpsichord rendition with a pedal bass, phrasing and a slowing last two bars |
 | `tiles-grandpa` | Tile Talk vs Robo-Grandpa | "The Entertainer", Scott Joplin (1868-1917), published 1902. Public-domain composition, first strain, our own rendition with a gramophone effect |
+| `drive` (Midnight Drive) | Analogy Lanes (Motion games), quiet, speeds up with correct answers, ducks under the why-card | Original synthwave loop, already in `radio.js`. No samples |
 | Victory jingles | End of a won game | Original |
 
 ## Sound effects
