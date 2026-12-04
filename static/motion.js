@@ -101,7 +101,7 @@
   const GAMES = {
     sort: { art: "spot", music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
-    lanes: { art: "finish", music: "lanes", mech: "lanes", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
+    lanes: { art: "finish", music: "lanes", mech: "lanes", skin: "road", obst: true, banner: true, scenery: true, icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the analogy, then steer into the lane with the missing word before the signs reach you. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
     warp: { art: "tm", music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
@@ -240,7 +240,7 @@
   function start() {
     const qs = def.deck().slice(0, def.n);
     if (!qs.length) { ov.hidden = false; ov.innerHTML = `<div class="card"><h2>Still loading</h2><p class="how">Give it a second and try again.</p><button class="go" type="button" data-a="start">Try again</button></div>`; return; }
-    R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0 };
+    R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0, coins: 0, shield: false };
     window.RoboSfx?.resetRun?.();
     parts.length = 0; floats.length = 0;
     ov.hidden = true; ov.classList.remove("full"); state = "play";
@@ -270,7 +270,7 @@
       hud();
       setTimeout(() => { if (state === "play") next(); }, 420);
     } else {
-      R.streak = 0; R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
+      R.streak = 0; if (R.shield) { R.shield = false; floatText(W / 2, H * 0.5, "Shield saved a heart!", "#8FD3FF"); } else R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
       hud();
       whyCard(q, picked);
       musicSync();
@@ -488,21 +488,80 @@
   };
   function Lanes(d) {
     const sk = SKINS[d.skin] || SKINS.road;
-    let n = d.skin === "chat" ? 2 : 3, lane = 1, px = 0, hz = 0, py = 0, gate = null, wait = 0, scroll = 0, tilt = 0, boost = 0, crash = 0, drag = null;
-    const roadW = (y) => lerp(W * 0.44, W * 0.98, (y - hz) / (py + 60 - hz));
+    let items = [], n = d.skin === "chat" ? 2 : 3, lane = 1, px = 0, hz = 0, py = 0, gate = null, wait = 0, scroll = 0, tilt = 0, boost = 0, crash = 0, drag = null;
+    const roadW = (y) => lerp(W * (d.banner ? 0.6 : 0.44), W * 0.98, (y - hz) / (py + 60 - hz));
     const laneX = (i, y) => W / 2 + (i + 0.5 - n / 2) * roadW(y) / n;
     const depthY = (p) => hz + (py - hz) * (0.25 * p + 0.75 * p * p);
+    // ---- scenery (Analogy Lanes): the sky goes from sunset to night as the run goes on, with hills that slide as you steer ----
+    const progNow = () => (d.scenery && R ? clamp(R.right / R.qs.length, 0, 1) : 0);
+    const mixHex = (a, b, t) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
+    const skyNow = () => { const t = progNow(); return [mixHex(sk.sky[0], "#0B1030", t), mixHex(sk.sky[1], "#241160", t), mixHex(sk.sky[2], "#4A2078", t)]; };
+    const ridge = (base, amp, f1, f2, ph, shift, col) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, hz);
+      for (let x = 0; x <= W + 6; x += 6) { const u = x - shift; ctx.lineTo(x, hz - base - amp * (0.55 + 0.45 * Math.sin(u * f1 + ph)) - amp * 0.35 * Math.sin(u * f2 + ph * 2)); }
+      ctx.lineTo(W, hz); ctx.closePath(); ctx.fill();
+    };
+    const drawBackdrop = () => {
+      const t = progNow(), off = px - W / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip();
+      if (t > 0.3) {   // stars come out
+        ctx.fillStyle = "#fff";
+        for (const s of stars) { ctx.globalAlpha = Math.min(1, (t - 0.3) * 1.2) * (0.5 + 0.5 * Math.sin(time * 2 + s.x * 40)); ctx.fillRect(s.x * W, s.y * (hz - 14), 1.5, 1.5); }
+        ctx.globalAlpha = 1;
+      }
+      const r = H * 0.05, sy = hz - 2 + t * r * 1.5;
+      ctx.globalAlpha = 0.9 * (1 - t * 0.5); ctx.fillStyle = "#FFE27A"; ctx.beginPath(); ctx.arc(W * 0.78 - off * 0.02, sy, r, 0, 7); ctx.fill();
+      if (t > 0.45) { ctx.globalAlpha = Math.min(1, (t - 0.45) * 1.6); ctx.fillStyle = "#F3F0FF"; ctx.beginPath(); ctx.arc(W * 0.2 - off * 0.02, hz * 0.5, r * 0.7, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) {   // clouds drift
+        const cx = ((i * 0.31 + time * 0.004 * (1 + i * 0.4)) % 1.3 - 0.15) * W - off * 0.03, cy = hz * (0.25 + 0.18 * ((i * 37) % 3));
+        ctx.globalAlpha = 0.28 * (1 - t); ctx.fillStyle = "#FFD9C2";
+        ctx.beginPath(); ctx.ellipse(cx, cy, 34, 9, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 22, cy + 3, 24, 7, 0, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ridge(6, 26, 0.012, 0.031, 1.3, -off * 0.05, mixHex("#5A2B7E", "#17113A", t));
+      ridge(0, 18, 0.02, 0.047, 0.4, -off * 0.1, mixHex("#2F1B63", "#0D0A2A", t));
+      ctx.restore();
+    };
     return {
       label: (i) => (n === 2 ? ["Left", "Right"] : ["Left", "Middle", "Right"])[i],
-      resize() { hz = H * 0.12; py = H * 0.84; px = laneX(lane, py); },
+      resize() { hz = H * (d.banner ? 0.22 : 0.12); py = H * 0.84; px = laneX(lane, py); },
       load(q, first) {
         n = q.opts.length; if (first) { lane = n === 2 ? 0 : 1; px = laneX(lane, py); }
         lane = Math.min(lane, n - 1);
-        gate = { q, p: 0, dur: (n === 2 ? 8.5 : 7) * pace(), hit: -1 };
+        gate = { q, p: 0, dur: (n === 2 ? 8.5 : 7) * pace(), hit: -1, delay: 0 };
+        items = [];
+        if (d.obst && n === 3) {
+          // cones in a lane each, with a coin in the gap after each one. One lane is blocked per row, rows are at least 0.9s apart,
+          // and the road is clear before the signs arrive, so every run is solvable.
+          const K = clamp(2 + Math.floor(R.right / 3), 2, 5), gap = Math.max(0.9, 0.2 * gate.dur);
+          let prev = -1, t = 0.4;
+          for (let i = 0; i < K; i++) {
+            let ln = Math.floor(Math.random() * 3);
+            if (ln === prev && Math.random() < 0.6) ln = (ln + 1 + Math.floor(Math.random() * 2)) % 3;
+            items.push({ kind: "cone", lane: ln, t0: t, p: -1, done: false });
+            items.push({ kind: "coin", lane: (ln + 1 + Math.floor(Math.random() * 2)) % 3, t0: t + gap / 2, p: -1, done: false });
+            prev = ln; t += gap;
+          }
+          gate.delay = (t - gap) + Math.max(1, 0.18 * gate.dur);
+        }
         wait = first ? 1.1 : 0.55;
         pad(n === 2 ? ["◀ Left", "Right ▶"] : ["◀", "▶"], (i) => this.steer(i === 0 ? -1 : 1));
       },
-      clear() { gate = null; },
+      clear() { gate = null; items = []; },
+      collect(it) {
+        const x = laneX(it.lane, py);
+        if (it.kind === "coin") {
+          it.p = 9; sfx("xp"); burst(x, py - 20, "#FFD84D", 10, 160);
+          if (R.coins < 8) R.coins++;
+          if (R.coins >= 8 && !R.shield) { R.coins = 0; R.shield = true; floatText(x, py - 80, "Shield!", "#8FD3FF"); sfx("streak"); }
+        } else if (R.shield) {
+          R.shield = false; burst(x, py - 20, "#8FD3FF", 22, 240); floatText(x, py - 70, "Shield used", "#8FD3FF"); sfx("pass");
+        } else {
+          R.streak = 0; hud(); crash = 0.5; shake = 8; burst(x, py - 20, "#FF9F43", 20, 240); floatText(x, py - 70, "Bump!", "#FF9F43"); sfx("invalid"); buzz(25);
+        }
+      },
       steer(dir) {
         if (state !== "play") return;
         const nl = clamp(lane + dir, 0, n - 1); if (nl === lane) return;
@@ -528,6 +587,16 @@
         if (!gate) return;
         if (wait > 0) { wait -= dt; return; }
         if (gate.hit >= 0) return;
+        for (const it of items) {
+          if (it.t0 > 0) { it.t0 -= dt; if (it.t0 <= 0) it.p = 0; continue; }
+          it.p += dt / gate.dur;
+          if (!it.done && it.p >= 0.94) {
+            it.done = true;
+            if (Math.abs(px - laneX(it.lane, py)) < roadW(py) / n * 0.4) this.collect(it);
+          }
+        }
+        items = items.filter((it) => it.p < 1.15);
+        if (gate.delay > 0) { gate.delay -= dt; return; }
         gate.p = Math.min(1, gate.p + dt / gate.dur);
         if (gate.p >= 1) {
           gate.hit = lane; const right = lane === gate.q.ok;
@@ -540,10 +609,11 @@
       },
       draw() {
         // sky and ground
-        const g = ctx.createLinearGradient(0, 0, 0, hz + 30); sk.sky.forEach((c, i) => g.addColorStop(i / (sk.sky.length - 1), c));
+        const g = ctx.createLinearGradient(0, 0, 0, hz + 30); (d.scenery ? skyNow() : sk.sky).forEach((c, i) => g.addColorStop(i / (sk.sky.length - 1), c));
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = sk.ground; ctx.fillRect(0, hz, W, H - hz);
-        if (d.skin === "road") { ctx.fillStyle = "#FFE27A"; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(W * 0.78, hz - 2, H * 0.05, Math.PI, 0); ctx.fill(); ctx.globalAlpha = 1; }
+        ctx.fillStyle = d.scenery ? mixHex(sk.ground, "#07160E", progNow()) : sk.ground; ctx.fillRect(0, hz, W, H - hz);
+        if (d.scenery) drawBackdrop();
+        if (d.skin === "road" && !d.scenery) { ctx.fillStyle = "#FFE27A"; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(W * 0.78, hz - 2, H * 0.05, Math.PI, 0); ctx.fill(); ctx.globalAlpha = 1; }
         if (d.skin !== "road") {   // stars streaming out of the vanishing point
           ctx.fillStyle = "#fff";
           for (const s of stars) {
@@ -567,14 +637,35 @@
           }
         }
         ctx.globalAlpha = 1;
+        if (d.scenery) {   // a soft glow on the lane you are in
+          const ya = py - 110, yb = py + 54, wl = (y) => W / 2 + (lane - n / 2) * roadW(y) / n;
+          ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.beginPath(); ctx.moveTo(wl(ya), ya); ctx.lineTo(wl(ya) + roadW(ya) / n, ya); ctx.lineTo(wl(yb) + roadW(yb) / n, yb); ctx.lineTo(wl(yb), yb); ctx.closePath(); ctx.fill();
+        }
         // roadside posts on the road skin
         if (d.skin === "road") for (let k = 0; k < 8; k++) {
           const p = (k / 8 + scroll * 0.5) % 1, y = depthY(p), s = 0.3 + p;
           [-1, 1].forEach((side) => { const x = W / 2 + side * (roadW(y) / 2 + 14 * s); ctx.fillStyle = "#0B3B22"; ctx.beginPath(); ctx.moveTo(x, y - 34 * s); ctx.lineTo(x - 11 * s, y); ctx.lineTo(x + 11 * s, y); ctx.fill(); });
         }
+        // cones and coins on the road
+        if (items.length && gate && wait <= 0) {
+          for (const it of items.slice().sort((a, b) => a.p - b.p)) {
+            if (it.p < 0) continue;
+            const y = depthY(Math.min(it.p, 1.2)), lw = roadW(y) / n, x = laneX(it.lane, y), u = lw * 0.2;
+            if (it.kind === "cone") {
+              ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(x, y, u * 1.5, u * 0.45, 0, 0, 7); ctx.fill();
+              ctx.fillStyle = "#FF8A1F"; ctx.beginPath(); ctx.moveTo(x, y - u * 2.6); ctx.lineTo(x + u * 1.2, y); ctx.lineTo(x - u * 1.2, y); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = "#FFF4E0"; ctx.beginPath(); ctx.moveTo(x - u * 0.55, y - u * 1.2); ctx.lineTo(x + u * 0.55, y - u * 1.2); ctx.lineTo(x + u * 0.8, y - u * 0.55); ctx.lineTo(x - u * 0.8, y - u * 0.55); ctx.closePath(); ctx.fill();
+              ctx.fillStyle = "#7A3B00"; ctx.fillRect(x - u * 1.4, y - u * 0.2, u * 2.8, u * 0.4);
+            } else {
+              const sq = Math.abs(Math.cos(time * 5 + it.lane));
+              ctx.fillStyle = "#FFD84D"; ctx.beginPath(); ctx.ellipse(x, y - u * 1.1, u * 0.9 * (0.25 + 0.75 * sq), u * 0.9, 0, 0, 7); ctx.fill();
+              ctx.strokeStyle = "#B8860B"; ctx.lineWidth = Math.max(1, u * 0.15); ctx.stroke();
+            }
+          }
+        }
         // the gate row
-        if (gate && wait <= 0) {
-          const y = depthY(gate.p), sc = 0.56 + 0.44 * gate.p, rw = roadW(y), lw = rw / n;
+        if (gate && wait <= 0 && gate.delay <= 0) {
+          const y = depthY(gate.p), sc = d.banner ? 0.74 + 0.26 * gate.p : 0.56 + 0.44 * gate.p, rw = roadW(y), lw = rw / n;
           const signW = lw * 0.92, signH = Math.min(H * 0.17, (n === 2 ? 108 : 86)) * sc;
           for (let i = 0; i < n; i++) {
             const x = W / 2 + (i + 0.5 - n / 2) * lw;
@@ -587,7 +678,7 @@
             ctx.shadowBlur = 0; ctx.strokeStyle = edge; ctx.lineWidth = 2.5 * sc; ctx.stroke();
             if (d.skin === "road") { ctx.fillStyle = "#555"; ctx.fillRect(-signW * 0.3, signH / 2, 4 * sc, 8 * sc); ctx.fillRect(signW * 0.3 - 4 * sc, signH / 2, 4 * sc, 8 * sc); }
             if (d.skin === "chat") { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(signW * 0.25, signH / 2 - 2); ctx.lineTo(signW * 0.38, signH / 2 + 10 * sc); ctx.lineTo(signW * 0.1, signH / 2 - 2); ctx.fill(); }
-            const f = fit(gate.q.opts[i], signW / sc - 14, signH / sc - 10, n === 2 ? 17 : 19, 10, 900);
+            const f = fit(gate.q.opts[i], signW / sc - 14, signH / sc - 10, d.banner ? 24 : n === 2 ? 17 : 19, d.banner ? 11 : 10, 900);
             ctx.scale(sc, sc); textBlock(f, 0, 0, sk.signInk);
             ctx.restore();
           }
@@ -595,13 +686,26 @@
         // the player
         const ty = py + (crash > 0 ? Math.sin(time * 60) * 4 * crash : 0);
         ctx.save(); ctx.translate(px, ty); ctx.rotate(tilt * 0.18 + (crash > 0 ? Math.sin(time * 40) * 0.2 * crash : 0));
+        if (d.scenery) ctx.scale(1 - 0.1 * Math.abs(tilt), 1 + 0.1 * Math.abs(tilt));   // squash and stretch on a lane change
         const look = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#F5C518";
+        if (d.scenery && R && R.right >= 4) { ctx.globalAlpha = 0.14 + 0.02 * Math.min(R.right, 10); ctx.fillStyle = "#fff"; for (let i = -1; i <= 1; i++) ctx.fillRect(i * 16 - 1, 24, 2, 26 + 14 * Math.sin(time * 14 + i)); ctx.globalAlpha = 1; }   // speed trail
         if (boost > 0) { ctx.globalAlpha = boost; ctx.fillStyle = "#FFE066"; for (let i = -1; i <= 1; i++) ctx.fillRect(i * 10 - 2, 22, 4, 30 + Math.random() * 20); ctx.globalAlpha = 1; }
         if (sk.player === "car") {
           ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 24, 30, 8, 0, 0, 7); ctx.fill();
           ctx.fillStyle = look; rrect(-26, -22, 52, 44, 10); ctx.fill();
           ctx.fillStyle = "#1B2A3A"; rrect(-19, -30, 38, 20, 7); ctx.fill();
           ctx.fillStyle = "#8FD3FF"; rrect(-15, -27, 30, 13, 4); ctx.fill();
+          if (d.scenery) {   // Dad at the wheel: smiles on a streak, shades at 5, winces on a bump or a miss
+            const mood = crash > 0 ? "ouch" : (boost > 0 || (R && R.streak >= 3)) ? "happy" : "ok";
+            ctx.fillStyle = "#F6C9A0"; ctx.beginPath(); ctx.arc(0, -20.5, 5.2, 0, 7); ctx.fill();
+            ctx.fillStyle = "#3A2A1A"; ctx.beginPath(); ctx.arc(0, -21.5, 5.2, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+            if (R && R.streak >= 5 && mood !== "ouch") { ctx.fillStyle = "#111"; ctx.fillRect(-4.4, -22.4, 8.8, 2.3); }
+            else { ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(-2, -21, mood === "ouch" ? 0.6 : 0.95, 0, 7); ctx.arc(2, -21, mood === "ouch" ? 0.6 : 0.95, 0, 7); ctx.fill(); }
+            ctx.strokeStyle = "#7A2E1D"; ctx.fillStyle = "#7A2E1D"; ctx.lineWidth = 1;
+            if (mood === "happy") { ctx.beginPath(); ctx.arc(0, -19.6, 2.3, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke(); }
+            else if (mood === "ouch") { ctx.beginPath(); ctx.ellipse(0, -18.2, 1.2, 1.7, 0, 0, 7); ctx.fill(); }
+            else { ctx.beginPath(); ctx.moveTo(-1.6, -18.5); ctx.lineTo(1.6, -18.5); ctx.stroke(); }
+          }
           ctx.fillStyle = "#FF5A6E"; ctx.fillRect(-24, 6, 10, 6); ctx.fillRect(14, 6, 10, 6);
           ctx.fillStyle = "#111"; ctx.fillRect(-30, -12, 6, 14); ctx.fillRect(24, -12, 6, 14); ctx.fillRect(-30, 8, 6, 12); ctx.fillRect(24, 8, 6, 12);
           ctx.fillStyle = "#2A1E00"; ctx.font = `900 11px ${FONT}`; ctx.textAlign = "center"; ctx.fillText("DAD", 0, 0);
@@ -617,7 +721,19 @@
           ctx.fillStyle = "#C9D3E6"; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 8); ctx.lineTo(-28, 20); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = look; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 8); ctx.stroke();
         }
+        if (R && R.shield) { ctx.strokeStyle = "#8FD3FF"; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(time * 6); ctx.beginPath(); ctx.ellipse(0, 0, 40, 38, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
         ctx.restore();
+        if (d.banner && gate && R) {   // the question, on the road, so your eyes stay on the lanes
+          const bf = fit(gate.q.q, W - 44, H * 0.14, 21, 12, 900), bh = bf.L.length * bf.lh + 16;
+          ctx.fillStyle = "rgba(14,10,40,.66)"; rrect(10, 8, W - 20, bh, 14); ctx.fill();
+          ctx.strokeStyle = "rgba(255,233,199,.55)"; ctx.lineWidth = 2; ctx.stroke();
+          textBlock(bf, W / 2, 8 + bh / 2, "#FFF4E0");
+        }
+        if (d.obst && R && gate) {   // coin meter and shield
+          ctx.font = `900 13px ${FONT}`; ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.9)";
+          ctx.fillText(`🪙 ${R.coins}/8`, 12, H - 16);
+          if (R.shield) { ctx.textAlign = "right"; ctx.fillStyle = "#8FD3FF"; ctx.fillText("🛡️ shield ready", W - 12, H - 16); }
+        }
         if (gate && wait > 0) {   // "get ready": read the prompt
           ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(R && R.i === 0 ? "Read the question above ↑" : "Next one…", W / 2, H * 0.36);
