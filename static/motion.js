@@ -182,6 +182,8 @@
   }
   const ring = (x, y, col, max = 120, life = 0.55) => { rings.push({ x, y, col, max, life, t: 0 }); };   // an expanding shockwave
   const floatText = (x, y, text, col, big) => floats.push({ x, y, text, col, big, t: 0 });
+  // areas floating text must stay out of (Analogy Lanes' answer plates while you're still choosing); refilled every frame
+  const keepOut = [];
   function fx(dt) {
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.grav == null ? 380 : p.grav) * dt;
@@ -203,7 +205,18 @@
     ctx.globalAlpha = 1; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (const f of floats) {
       const k = Math.min(1, f.t / 0.22), pop = 0.4 + 0.6 * k + 0.35 * Math.sin(k * Math.PI), life = f.big ? 1.3 : 1;
-      ctx.globalAlpha = Math.min(1, (1 - f.t / life) * 1.6); ctx.font = `900 ${(f.big ? 28 : 20) * pop}px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y);
+      const size = (f.big ? 28 : 20) * pop;
+      ctx.font = `900 ${size}px ${FONT}`;
+      if (keepOut.length) {   // fade out before reaching a word you still have to read, and stay gone once faded
+        const hw = ctx.measureText(f.text).width / 2 + 6;
+        for (const r of keepOut) {
+          if (f.x + hw < r.x || f.x - hw > r.x + r.w || f.y + size / 2 < r.y) continue;
+          const gap = (f.y - size / 2) - (r.y + r.h);
+          f.fade = Math.min(f.fade == null ? 1 : f.fade, clamp((gap + 2) / 26, 0, 1));
+        }
+      }
+      if (f.fade === 0) continue;
+      ctx.globalAlpha = Math.min(1, (1 - f.t / life) * 1.6) * (f.fade == null ? 1 : f.fade); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y);
     }
     ctx.globalAlpha = 1;
     if (flash) { ctx.fillStyle = flash.col; ctx.globalAlpha = 0.28 * (1 - flash.t / 0.35); ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = 1; }
@@ -272,7 +285,7 @@
     if (!qs.length) { ov.hidden = false; ov.innerHTML = `<div class="card"><h2>Still loading</h2><p class="how">Give it a second and try again.</p><button class="go" type="button" data-a="start">Try again</button></div>`; return; }
     R = { qs, i: 0, right: 0, hearts: 3, streak: 0, top: 0, xp: 0, coins: 0, shield: false };
     window.RoboSfx?.resetRun?.();
-    parts.length = 0; floats.length = 0; rings.length = 0; hitStop = 0;
+    parts.length = 0; floats.length = 0; rings.length = 0; keepOut.length = 0; hitStop = 0;
     ov.hidden = true; ov.classList.remove("full"); state = "play";
     mech = MECH[def.mech](def);
     mech.resize?.();
@@ -915,6 +928,7 @@
         ctx.beginPath(); ctx.moveTo(x - gw / 2, y); ctx.lineTo(x - gw / 2, y - gh); ctx.ellipse(x, y - gh, gw / 2, gh * 0.15, 0, Math.PI, Math.PI * 2); ctx.lineTo(x + gw / 2, y); ctx.stroke();
         ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = Math.max(1, 1.8 * k); ctx.stroke(); ctx.lineCap = "butt";
         const pcy = y - gh * 0.6, pw = refW * 0.94 * k, ph = refH * 0.46 * k;   // the word, on a glass plate
+        if (!hit) keepOut.push({ x: x - pw / 2, y: pcy - ph / 2, w: pw, h: ph });
         ctx.fillStyle = hit && isOk ? "rgba(8,48,30,.92)" : "rgba(10,8,32,.8)"; rrect(x - pw / 2, pcy - ph / 2, pw, ph, 12 * k); ctx.fill();
         ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = Math.max(1.5, 2.2 * k); ctx.stroke();
         ctx.save(); ctx.translate(x, pcy); ctx.scale(k, k); textBlock(gate.fits[i], 0, 0, hit && isOk ? "#E8FFF2" : "#FFF6D6"); ctx.restore();
@@ -1023,8 +1037,9 @@
               sparkle(gx, py - 70, ["#FFE27A", "#5EEA9A", "#FFFFFF", GATE_TINT[lane % 3]], 46, 360, { up: true, spread: 2.4, grav: 140, w: 40 });
               sparkle(gx, py - 20, "#FFE27A", 22, 220);
               ring(gx, py - 40, "#FFE27A", 150, 0.6); ring(gx, py - 40, "#5EEA9A", 100, 0.45);
-              floatText(gx, py - 96, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A", true);
-              if (R.streak + 1 >= 3) floatText(gx, py - 130, R.streak + 1 >= 5 ? `${R.streak + 1} in a row!` : "Streak!", "#FFE27A", true);
+              const above = py - Math.min(H * 0.27, 150) * 1.15 - 24;   // over the arch, so the right word stays readable
+              floatText(gx, above, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A", true);
+              if (R.streak + 1 >= 3) floatText(gx, above - 34, R.streak + 1 >= 5 ? `${R.streak + 1} in a row!` : "Streak!", "#FFE27A", true);
               flash = { col: "#FFE27A", t: 0 }; shake = Math.max(shake, 3); sfx("boatGo"); buzz(12);
             } else { crash = 0.8; burst(gx, py - 20, "#FF5A6E", 30, 300); sfx("safeNo"); }
             const g = gate;
@@ -1039,6 +1054,7 @@
         const show = wait <= 0 && !ghost, list = items.filter((it) => it.p >= 0 && it.p < 1.2).sort((a, b) => a.p - b.p);
         const gp = show && gate && gate.p > 0 ? gate.p : -1;
         if (show) for (const it of list) if (gp < 0 || it.p <= gp) drawItem(it);
+        keepOut.length = 0;
         if (gp >= 0) drawGate();
         if (show && gp >= 0) for (const it of list) if (it.p > gp) drawItem(it);
         // nitro: speed lines out of the vanishing point
