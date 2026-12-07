@@ -4,15 +4,17 @@
  *   Analogy Lanes   drive into the lane that finishes the analogy
  *   Time Warp       steer the time pod through the portal with the right verb
  *   Tense Dash      fly the paper plane through the reply that means it
- *   Word Blaster    blast the word that matches the meaning (the Vocab Duel ladder)
- *   Maths Meteors   blast the right answer before it hits the ground
- *   Phrase Meteors  blast the French, Spanish, Hindi, Marathi or Bengali for the English
+ *   Word Blaster    Dad gives the meaning; shoot the letters in order to spell the word (the Vocab Duel words)
+ *   Phrase Meteors  catch the phrase's words in order with a tractor beam, shoot the decoys (five languages)
+ *   Maths Meteors   shoot the three wrong answers, let the right one land in your reactor
+ *   Meteor Storm    today's mixed run of all three, a new one every day
  *
  * Every question comes from the same hand-checked content as the text games (grammar.js, vocab.js,
  * maths.js, lessons.js), so the learning is identical: only the way you answer changes.
- * Three mechanics drive seven games: rain (sort into bins), lanes (steer) and blast (tap to shoot).
+ * Rain (sort into bins) and lanes (steer) drive the word games; the blast games share one sky and a Dad in the cockpit,
+ * but each has its own job: spell, build or defend.
  * Get one wrong and the game stops to show the right answer and why, so a mistake still teaches.
- * /motion?g=sort|lanes|warp|dash|words|maths|phrase opens a game; /motion alone shows the menu.
+ * /motion?g=sort|lanes|warp|dash|words|phrase|maths|storm opens a game; /motion alone shows the menu.
  */
 (function () {
   "use strict";
@@ -33,6 +35,7 @@
 
   // ======================= content: decks built from the existing, hand-checked data =======================
   const KIND = { s: 0, m: 1, a: 2 };
+  const normW = (w) => String(w).toLocaleLowerCase();
   const BINS = [
     { name: "Simile", glyph: "≈", hint: "like / as", col: "#3E8ED0" },
     { name: "Metaphor", glyph: "=", hint: "says it IS", col: "#B8336A" },
@@ -62,39 +65,54 @@
     return shuffle(G.PAIRS).map((p) => mk({ k: p.sit, q: p.q, why: p.why }, p.s[p.ok], [p.s[1 - p.ok]]));
   }
   const TIERS = { easy: [1, 2], medium: [3], hard: [4, 5] };
-  function deckWords(level) {
+  // Word Blaster: spell the word from its meaning (the Vocab Duel words)
+  function deckSpell(level) {
     const V = window.VOCAB; if (!V) return [];
-    const tiers = V.DUEL.filter((d) => !d.secret && (TIERS[level] || TIERS.easy).includes(d.tier));
     const qs = [];
-    tiers.forEach((d) => {
-      d.m.forEach(([w, mean]) => {
-        const others = shuffle(d.m.filter(([x]) => x !== w)).slice(0, 3).map(([x]) => x);
-        qs.push(mk({ k: "Blast the word that means", q: mean, why: `${cap(w)}: ${mean}.` }, w, others));
-      });
-      d.u.forEach((u) => qs.push(mk({ k: `Level up the word "${u.plain}"`, q: u.ctx, why: u.why }, u.ok, u.no)));
-    });
+    V.DUEL.filter((d) => !d.secret && (TIERS[level] || TIERS.easy).includes(d.tier)).forEach((d) => d.m.forEach(([w, mean]) => {
+      qs.push({ kind: "spell", dad: "bookworm", k: "Spell the word that means", q: mean, c: `${w.length} letters · shoot them in order`, word: w, opts: [w], ok: 0, why: `${cap(w)}: ${mean}.`,
+        live: `Spell the word that means: ${mean}. ${w.length} letters. Type the letters, or tap the letter meteors in order.` });
+    }));
     return shuffle(qs);
   }
+  // Maths Meteors: shoot the three wrong answers, keep the right one
   function deckMaths(grade) {
     const M = window.MATHS; if (!M) return [];
     const qs = [];
     M.topics.filter((t) => grade === "all" || (grade === "910" ? t.grade >= 9 : t.grade === +grade)).forEach((t) =>
-      t.quiz.forEach((x) => qs.push(mk({ k: t.title, q: x.q, why: x.why }, x.ok, x.no))));
+      t.quiz.forEach((x) => qs.push(mk({ kind: "defend", dad: "labdad", k: "Shoot the 3 wrong answers", q: x.q, c: t.title, why: x.why }, x.ok, x.no))));
+    qs.forEach((q) => { q.live = `${q.q}. Answers falling, left to right: ${q.opts.join(", ")}. Shoot the three wrong ones with keys 1 to 4, and let the right one land.`; });
     return shuffle(qs);
   }
+  // Phrase Meteors: the phrase split into words (punctuation stays out of the meteors), plus decoy words from the same lesson
   const LANGS = { fr: "French", es: "Spanish", hi: "Hindi", mr: "Marathi", bn: "Bengali" };
-  function deckPhrase(lang) {
+  const tokens = (s) => String(s).replace(/[¡¿]/g, "").split(/\s+/).map((w) => w.replace(/^[«"“(]+|[.,!?;:»"”)।]+$/g, "")).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  function deckBuild(lang) {
     const L = (window.LESSONS || {})[lang]; if (!L) return [];
-    const roman = (p) => p.r || p.t, qs = [];
+    const qs = [], all = L.lessons.flatMap((les) => les.p.flatMap((x) => tokens(x.r || x.t)));
     L.lessons.forEach((les) => les.p.forEach((p) => {
-      const pool = les.p.filter((x) => x !== p && roman(x) !== roman(p));
-      const others = shuffle(pool).slice(0, 3);
-      const right = roman(p), wrong = others.map(roman);
-      const native = new Map([[right, p.r ? p.t : ""], ...others.map((x) => [roman(x), x.r ? x.t : ""])]);
-      qs.push(mk({ k: `Say it in ${L.name}`, q: p.e, c: les.title, why: `${right}${p.r ? ` (${p.t})` : ""} means "${p.e}".`, say: { text: p.t, lang: L.voice } },
-        right, wrong, p.r ? (o) => native.get(o) || "" : null));
+      const roman = p.r || p.t, tk = tokens(roman);
+      if (tk.length < 2 || tk.length > 6) return;
+      const mine = new Set(tk.map(normW)), seen = new Set(), pool = [];
+      const add = (w) => { const k = normW(w); if (!mine.has(k) && !seen.has(k)) { seen.add(k); pool.push(w); } };
+      shuffle(les.p.filter((x) => x !== p).flatMap((x) => tokens(x.r || x.t))).forEach(add);
+      if (pool.length < 2) shuffle(all).forEach(add);
+      qs.push({ kind: "build", dad: "modern", k: `Build it in ${L.name}`, q: p.e, c: les.title, tokens: tk, decoys: pool.slice(0, tk.length >= 5 ? 1 : 2), full: roman, native: p.r ? p.t : "",
+        opts: [roman], ok: 0, why: `${roman}${p.r ? ` (${p.t})` : ""} means "${p.e}"${/[.!?)]$/.test(p.e) ? "" : "."}`, say: { text: p.t, lang: L.voice },
+        live: `Build it in ${L.name}: ${p.e}. ${tk.length} words. Catch them in order and shoot the decoys. Number keys pick meteors from left to right.` });
     }));
     return shuffle(qs);
+  }
+  // Meteor Storm: today's mixed run. The same day gives the same run (with your own level, grade and language).
+  const today = () => new Date().toLocaleDateString("en-CA");
+  function deckStorm() {
+    const seed = [...today() + opt.words + opt.maths + opt.phrase].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+    const keep = Math.random; Math.random = seeded(seed);
+    try {
+      const a = deckSpell(opt.words), b = deckMaths(opt.maths), c = deckBuild(opt.phrase), out = [];
+      for (let i = 0; i < 4; i++) [a[i], b[i], c[i]].forEach((x) => x && out.push(x));
+      return out;
+    } finally { Math.random = keep; }
   }
 
   // ======================= the games =======================
@@ -107,17 +125,20 @@
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
     dash: { art: "pairs", music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Read the message and the question. Two replies fly at you: one tiny tense change, a totally different meaning. Fly through the right one.", classic: "/?go=grammar" },
-    words: { art: "blastWords", music: "blast", mech: "blast", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Blast the word that fits", deck: () => deckWords(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm",
-      how: "Word meteors are falling. Tap the one that matches before it hits the ground. Keys 1 to 4 work too.", classic: "/?go=vocab",
+    words: { art: "blastWords", music: "blast", mech: "spell", skin: "space", icon: "☄️", title: "Word Blaster", sub: "Spell it, letter by letter", deck: () => deckSpell(opt.words), n: 12, xpGame: "vocab", ev: [], dad: "bookworm", cockpit: true,
+      how: "Dad gives you the meaning, then the meteor breaks into letters. Shoot them in order to spell the word, and don't let a letter you need hit the ground. Three wrong letters and the word's gone. Tap the letters, or just type them.", classic: "/?go=vocab",
       pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
-    maths: { art: "blastMaths", music: "blast", mech: "blast", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Blast the right answer", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad",
-      how: "Work it out, then tap the meteor with the right answer before it lands. Keys 1 to 4 work too.",
+    phrase: { art: "blastPhrase", music: "blast", mech: "build", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Catch the words in order", deck: () => deckBuild(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern", cockpit: true,
+      how: "Dad says it in English. Pull the words in with your tractor beam in the right order, and shoot the decoys before they hit your base. Finish the phrase and you'll hear it out loud.",
+      pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
+    maths: { art: "blastMaths", music: "blast", mech: "defend", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Shoot the wrong answers", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad", cockpit: true,
+      how: "Four answers fall. Shoot the three wrong ones before they hit your base, and let the right one land in your reactor. Blast the right one and it's gone, so check every answer. Tap, or keys 1 to 4.",
       pick: { key: "maths", label: "Grade", opts: [["all", "All"], ["7", "Gr 7"], ["8", "Gr 8"], ["910", "Gr 9–10"]] } },
-    phrase: { art: "blastPhrase", music: "blast", mech: "blast", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Blast the right translation", deck: () => deckPhrase(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern",
-      how: "Dad says it in English. Blast the meteor that says the same thing in your language. Get it right and you'll hear it out loud.",
+    storm: { art: "blastStorm", music: "blast", mech: "storm", skin: "space", icon: "🌠", title: "Meteor Storm", sub: "Today's mixed run", deck: deckStorm, n: 12, xpGame: "storm", ev: [], dad: "bookworm", cockpit: true, daily: true,
+      how: "A new storm every day: spelling, maths and phrase waves, one after another, with a different dad in the cockpit for each. It uses your Word Blaster level, Maths Meteors grade and this language. Finish today's storm for a +30 XP bonus.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
   };
-  const ORDER = ["sort", "lanes", "warp", "dash", "words", "maths", "phrase"];
+  const ORDER = ["sort", "lanes", "warp", "dash", "words", "phrase", "maths", "storm"];
   const S0 = store();
   const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced, music: true }, S0.opt || {});
 
@@ -278,7 +299,7 @@
     $("pc").textContent = q.c || "";
     $("prompt").classList.remove("flash-ok", "flash-bad");
     const opts = q.opts.map((o, i) => `${mech.label ? mech.label(i) : i + 1}: ${o}`).join(". ");
-    $("live").textContent = `${q.k ? q.k + ". " : ""}${q.q}. ${q.read ? q.read : "Options: " + opts}`;
+    $("live").textContent = q.live || `${q.k ? q.k + ". " : ""}${q.q}. ${q.read ? q.read : "Options: " + opts}`;
   }
   function start() {
     const qs = def.deck().slice(0, def.n);
@@ -289,6 +310,7 @@
     ov.hidden = true; ov.classList.remove("full"); state = "play";
     mech = MECH[def.mech](def);
     mech.resize?.();
+    cockpit(!!def.cockpit); if (def.cockpit) cockpitDad(def.dad);
     hud(); next(true);
     gestured = true; musicSync();
     try { cv.focus({ preventScroll: true }); } catch {}
@@ -297,10 +319,12 @@
     if (R.i >= R.qs.length || R.hearts <= 0) return finish();
     const q = R.qs[R.i];
     showPrompt(q);
+    if (def.cockpit) cockpitDad(q.dad || def.dad);
     mech.load(q, first);
   }
-  // the mechanic calls this once per question: right or wrong, which option was picked (-1: too slow)
-  function resolve(right, picked) {
+  // the mechanic calls this once per question: right or wrong, which option was picked (-1: too slow or none),
+  // and an optional note for the why-card when "you picked" doesn't say what happened (a letter hit the ground)
+  function resolve(right, picked, note) {
     const q = R.qs[R.i];
     R.i++;
     window.RoboSfx?.answer?.(right);
@@ -311,27 +335,29 @@
       if (R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
       if (q.say) speak(q.say);
       hud();
+      if (def.cockpit) cockpitReact(true);
       setTimeout(() => { if (state === "play") next(); }, def.mech === "highway" ? 650 : 420);   // a longer beat in Analogy Lanes so the win plays out
     } else {
       R.streak = 0; if (R.shield) { R.shield = false; floatText(W / 2, H * 0.5, "Shield saved a heart!", "#8FD3FF"); } else R.hearts--; shake = 12; flash = { col: "#FF5A6E", t: 0 }; buzz([30, 40, 30]);
       hud();
-      whyCard(q, picked);
+      if (def.cockpit) cockpitReact(false);
+      whyCard(q, picked, note);
       musicSync();
     }
   }
-  function whyCard(q, picked) {
+  function whyCard(q, picked, note) {
     state = "why";
-    const verdict = picked < 0 ? pick(["Too slow!", "It landed!", "Missed it!"]) : pick(["Not quite.", "Close, but no taco.", "Plot twist: not that one.", "Nope. Here's the trick."]);
+    const verdict = note ? pick(["Not quite.", "Ooh, so close.", "Plot twist.", "Nope. Here's the trick."]) : picked < 0 ? pick(["Too slow!", "It landed!", "Missed it!"]) : pick(["Not quite.", "Close, but no taco.", "Plot twist: not that one.", "Nope. Here's the trick."]);
     const last = R.hearts <= 0 || R.i >= R.qs.length;
     ov.hidden = false;
     ov.innerHTML = `<div class="card why" role="alertdialog" aria-labelledby="whyV" aria-describedby="whyE">
       <p class="verdict" id="whyV">${verdict}${R.hearts <= 0 ? " Out of hearts." : ""}</p>
       ${q.card ? `<p class="ex">“${esc(q.card)}”</p>` : ""}
-      ${picked >= 0 ? `<p class="how">You picked: <s>${esc(q.opts[picked])}</s></p>` : ""}
+      ${note ? `<p class="how">${esc(note)}</p>` : picked >= 0 ? `<p class="how">You picked: <s>${esc(q.opts[picked])}</s></p>` : ""}
       <span class="right">${esc(q.opts[q.ok])}</span>
       <p class="ex" id="whyE">${esc(q.why)}</p>
       <button class="go" type="button" data-a="cont">${last ? "See results" : "Keep going"}</button></div>`;
-    $("live").textContent = `${verdict} The answer is ${q.opts[q.ok]}. ${q.why}`;
+    $("live").textContent = `${verdict} ${note ? note + " " : ""}The answer is ${q.opts[q.ok]}. ${q.why}`;
     setTimeout(() => ov.querySelector("[data-a=cont]")?.focus(), 30);
   }
   function cont() {
@@ -345,8 +371,11 @@
     state = "over";
     const total = R.qs.length, perfect = R.right === total, d = store();
     d.best ||= {}; const prev = d.best[key] || 0, firstBest = R.right > prev;
-    d.best[key] = Math.max(prev, R.right); d.plays = (d.plays || 0) + 1; saveStore(d);
-    const bonus = 10 + (perfect ? 20 : 0);
+    d.best[key] = Math.max(prev, R.right); d.plays = (d.plays || 0) + 1;
+    const stormFirst = def.daily && R.hearts > 0 && d.stormDay !== today();   // today's storm, finished for the first time
+    if (stormFirst) d.stormDay = today();
+    saveStore(d);
+    const bonus = 10 + (perfect ? 20 : 0) + (stormFirst ? 30 : 0);
     const ev = def.ev.slice(); if (def.xpGame === "grammar" && R.right >= 6) ev.push("gram_good");
     let rx = null;
     try { rx = window.RoboXP?.award(def.xpGame, R.xp + bonus, { quiet: true, finished: true, events: ev }); } catch {}
@@ -355,8 +384,10 @@
     else sfx(R.hearts > 0 ? "roundDone" : "lose");
     const say = perfect ? "Perfect run! Not one wrong. Dad's speechless." : R.hearts <= 0 ? "Out of hearts, but you learned three things. Run it back?" : R.right >= total * 0.75 ? "Strong run. Your hands and your brain were both busy." : "Not bad. One more run and it'll click.";
     ov.hidden = false; ov.classList.add("full"); ov.innerHTML = `<div class="res" id="resBox"></div>`;
+    if (pit) pit.hidden = true;
     const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
     const lines = [`Best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.right}/${total}` : `Your best here: ${d.best[key]}/${total}`, `+${bonus} XP run bonus${perfect ? " (perfect!)" : ""}`];
+    if (def.daily) lines.push(stormFirst ? "🌠 Today's storm: weathered (+30 XP)" : d.stormDay === today() ? "🌠 Today's storm is done. A new one lands tomorrow." : "🌠 Finish the storm with a heart left for +30 XP");
     if (window.RoboXP && rx) {
       window.RoboXP.results($("resBox"), { title: perfect ? "Perfect run!" : R.hearts <= 0 ? "Out of hearts" : "Run complete!", score: R.right, total, xp: R.xp + bonus, won: R.hearts > 0, dad: def.dad, say, lines, buttons });
     } else {
@@ -1096,7 +1127,11 @@
     return api;
   }
 
-  // ======================= mechanic 3: blast (Word Blaster, Maths Meteors, Phrase Meteors) =======================
+  // ======================= mechanic 3: the blast games, one sky and three different jobs =======================
+  //   spell   Word Blaster: Dad gives the meaning, a meteor breaks into letters, shoot them in order to build the word
+  //   build   Phrase Meteors: catch the phrase's words in order with the tractor beam, shoot the decoys
+  //   defend  Maths Meteors: shoot the three wrong answers, let the right one land in the reactor
+  //   storm   Meteor Storm: today's mixed run, spell, defend and build waves in turn
   const BLAST = {
     space: { bg: ["#0E0A24", "#241048"], rock: ["#8B6FD6", "#3A2A7A"], beam: "#E9E1FF", ground: "#2A1E5A",
       neb: ["rgba(180,80,220,.22)", "rgba(60,120,255,.16)"], moon: "#E9E1FF", far: "#2C2160", near: "#160F36", win: "#FF8AD8" },
@@ -1116,10 +1151,13 @@
         ctx.globalAlpha = 1;
       } },
   };
-  function Blast(d) {
-    const th = BLAST[d.skin] || BLAST.space;
-    let rocks = [], q = null, gy = 0, beam = null, aim = -Math.PI / 2, wait = 0, locked = false, sky = null, city = null, beacon = null, hitFlash = 0;
-    // the sky: gradient, a soft nebula and a moon (or a low sun on the maths skin)
+  const TRAY_X = () => W / 2 + 24;   // the ground strip's text sits right of centre, clear of Dad in the cockpit
+
+  // the base every blast game stands on: sky, skyline, cannon (or reactor), and the beams it fires
+  function Base(skinKey, ground, reactor) {
+    const th = BLAST[skinKey] || BLAST.space;
+    let gy = 0, sky = null, city = null, beacon = null, aim = -Math.PI / 2, hitFlash = 0, glow = 0, glowCol = "#5EEA9A";
+    const beams = [];
     function drawSky() {
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1132,7 +1170,7 @@
     }
     // the skyline: a far row and a near row of buildings with lit windows, a gap in the middle for the cannon
     function drawCity() {
-      const rnd = seeded(d.skin.length * 97 + 5), maxH = Math.min(H * 0.24, 150), clear = 34;
+      const rnd = seeded(skinKey.length * 97 + 5), maxH = Math.min(H * 0.24, 150), clear = 34;
       const row = (base, hmul, col, win, alpha) => {
         let x = -10;
         while (x < W + 10) {
@@ -1157,107 +1195,463 @@
       ctx.fillStyle = th.near; rrect(W / 2 - 30, gy - 10, 60, 14, 4); ctx.fill();   // the cannon's platform
     }
     return {
-      label: (i) => `Key ${i + 1}`,
-      resize() { gy = H - 46; sky = bake(drawSky); city = bake(drawCity); },
-      load(nq, first) {
-        q = nq; locked = false; wait = first ? 0.9 : 0.35; beam = null;
-        const n = q.opts.length, colW = W / n, slots = shuffle([...Array(n).keys()]);
-        const dur = 8.5 * pace();
-        rocks = q.opts.map((o, i) => {
-          const maxW = Math.min(colW - 14, 150);
-          const f = fit(o, maxW - 16, 64, 18, 11, 900);
-          const sf = q.sub && q.sub[i] ? fit(q.sub[i], maxW - 16, 22, 13, 9, 700) : null;
-          const tw = Math.max(f.w, sf ? sf.w : 0) + 18, thh = f.L.length * f.lh + (sf ? sf.lh + 2 : 0) + 14;
-          const r = clamp(Math.hypot(tw / 2, thh / 2) * 0.86, 34, colW / 2 - 4);
-          const x = colW * (slots[i] + 0.5);
-          const y0 = -r - Math.random() * 50 - (slots[i] % 2) * 30;
-          return { i, f, sf, r, x, x0: x, y: y0, vy: (gy - y0) / (dur * (0.92 + Math.random() * 0.16)), ph: Math.random() * 6, rot: 0, vr: (Math.random() - 0.5) * 0.6, st: "fall", t: 0, seed: Math.random() * 1000 };
-        });
-        pad(null);
-      },
-      clear() { rocks = []; beam = null; },
-      peek: () => rocks.map((r) => ({ i: r.i, x: r.x, y: r.y, st: r.st })),
-      order() { return rocks.filter((r) => r.st === "fall").sort((a, b) => a.x - b.x); },
-      shoot(r) {
-        if (!r || locked || state !== "play" || r.st !== "fall") return;
-        locked = true; aim = Math.atan2(r.y - gy, r.x - W / 2); beam = { r, t: 0 }; sfx("tap");
-      },
-      key(e) { if (/^[1-4]$/.test(e.key)) { e.preventDefault(); this.shoot(this.order()[+e.key - 1]); } },
-      down(x, y) {
-        let best = null, bd = 1e9;
-        for (const r of rocks) { if (r.st !== "fall") continue; const dd = Math.hypot(x - r.x, y - r.y); if (dd < r.r + 18 && dd < bd) { best = r; bd = dd; } }
-        this.shoot(best);
-      },
-      move() {}, up() {},
+      th,
+      get gy() { return gy; },
+      resize() { gy = H - ground; sky = bake(drawSky); city = bake(drawCity); },
+      // a shot (a thin hot line) or the tractor beam (a wide soft cone that pulls)
+      fire(x, y, col, tractor) { aim = Math.atan2(y - gy, x - W / 2); beams.push({ x, y, t: 0, life: tractor ? 0.42 : 0.26, col, tractor }); sfx(tractor ? "slide" : "tap"); },
+      hit() { hitFlash = 1; shake = Math.max(shake, 9); },
+      glow(col) { glow = 1; glowCol = col; },
       update(dt) {
-        if (wait > 0) { wait -= dt; return; }
-        for (const r of rocks) {
-          r.t += dt; r.rot += r.vr * dt;
-          if (r.st === "fall") {
-            r.y += r.vy * dt; r.x = r.x0 + Math.sin(r.t * 1.3 + r.ph) * 6;
-            if (!locked && r.y + r.r * 0.6 >= gy && r.i === q.ok) { locked = true; r.st = "landed"; shake = 10; hitFlash = 1; burst(r.x, gy, th.rock[0], 30, 260); sfx("safeNo"); resolve(false, -1); return; }
-            if (r.y + r.r * 0.6 >= gy) { r.st = "gone"; burst(r.x, gy, th.rock[1], 12); }
-          } else if (r.st === "boom" || r.st === "gone" || r.st === "landed") r.y += 0;
-          else if (r.st === "away") { r.y -= 300 * dt; r.x += (r.x < W / 2 ? -1 : 1) * 200 * dt; }
-        }
-        if (beam) {
-          beam.t += dt;
-          if (beam.t >= 0.12 && !beam.done) {
-            beam.done = true; const r = beam.r, right = r.i === q.ok;
-            if (right) {
-              r.st = "boom"; burst(r.x, r.y, th.rock[0], 34, 300); burst(r.x, r.y, "#FFE066", 14, 200); floatText(r.x, r.y - r.r, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("coin");
-              rocks.forEach((o) => { if (o !== r && o.st === "fall") o.st = "away"; });
-            } else { r.st = "cracked"; burst(r.x, r.y, "#FF5A6E", 16, 160); rocks.forEach((o) => { if (o.i === q.ok) o.st = "hint"; }); beam = null; }
-            resolve(right, r.i);
-            if (!beam) return;
-          }
-          if (beam.t > 0.3) beam = null;
-        }
+        for (let i = beams.length - 1; i >= 0; i--) { beams[i].t += dt; if (beams[i].t > beams[i].life) beams.splice(i, 1); }
+        hitFlash = Math.max(0, hitFlash - dt * 2); glow = Math.max(0, glow - dt * 1.4);
       },
+      clear() { beams.length = 0; },
       draw() {
         if (sky) ctx.drawImage(sky, 0, 0, W, H); else { ctx.fillStyle = th.bg[0]; ctx.fillRect(0, 0, W, H); }
         ctx.fillStyle = "#fff";
         for (const s of stars) { const y = (s.y * H + time * 12 * s.z) % (gy - 20); ctx.globalAlpha = (0.25 + 0.5 * s.z) * (th.sun ? 0.5 : 1); ctx.fillRect(s.x * W, y, s.z * 2, s.z * 2); }
         ctx.globalAlpha = 1;
-        // the skyline (baked), a blinking beacon on the tallest roof, and a flash when a meteor lands
         if (city) ctx.drawImage(city, 0, 0, W, H); else { ctx.fillStyle = th.ground; ctx.fillRect(0, gy, W, H - gy); }
         if (beacon && Math.sin(time * 3) > 0.2) { ctx.fillStyle = "#FF5A6E"; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 2.5, 0, 7); ctx.fill(); ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(beacon.x, beacon.y, 8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-        if (hitFlash > 0) { ctx.fillStyle = "#FFB547"; ctx.globalAlpha = hitFlash * 0.35; ctx.fillRect(0, gy - H * 0.25, W, H * 0.25 + 46); ctx.globalAlpha = 1; hitFlash = Math.max(0, hitFlash - 0.03); }
-        if (beam) { ctx.strokeStyle = th.beam; ctx.lineWidth = 5 * (1 - beam.t / 0.3); ctx.shadowColor = th.beam; ctx.shadowBlur = 14; ctx.beginPath(); ctx.moveTo(W / 2, gy - 8); ctx.lineTo(beam.r.x, beam.r.y); ctx.stroke(); ctx.shadowBlur = 0; }
+        if (hitFlash > 0) { ctx.fillStyle = "#FFB547"; ctx.globalAlpha = hitFlash * 0.35; ctx.fillRect(0, gy - H * 0.25, W, H * 0.25 + ground); ctx.globalAlpha = 1; }
+        for (const b of beams) {
+          const k = b.t / b.life, x0 = W / 2, y0 = gy - 10;
+          if (b.tractor) {   // a soft cone, wide at the meteor end, with rings running up it
+            const a = Math.atan2(b.y - y0, b.x - x0), len = Math.hypot(b.x - x0, b.y - y0), wd = 26;
+            ctx.save(); ctx.translate(x0, y0); ctx.rotate(a);
+            const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, b.col + "AA"); g.addColorStop(1, b.col + "22");
+            ctx.globalAlpha = 1 - k; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(len, -wd); ctx.lineTo(len, wd); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = b.col; ctx.lineWidth = 2;
+            for (let j = 0; j < 3; j++) { const p = ((k * 2 + j / 3) % 1) * len, hw = 5 + (wd - 5) * p / len; ctx.beginPath(); ctx.moveTo(p, -hw); ctx.lineTo(p, hw); ctx.stroke(); }
+            ctx.restore(); ctx.globalAlpha = 1;
+          } else {
+            ctx.strokeStyle = b.col; ctx.lineWidth = 5 * (1 - k); ctx.shadowColor = b.col; ctx.shadowBlur = 14;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.shadowBlur = 0;
+          }
+        }
+        // the cannon; Maths Meteors swaps the dome for a reactor that takes the right answer in
         ctx.save(); ctx.translate(W / 2, gy - 4); ctx.rotate(aim + Math.PI / 2);
         ctx.fillStyle = "#C9D3DC"; rrect(-6, -34, 12, 30, 4); ctx.fill(); ctx.restore();
-        ctx.fillStyle = "#E8ECF5"; ctx.beginPath(); ctx.arc(W / 2, gy, 18, Math.PI, 0); ctx.fill();
-        const ord = this.order();
-        for (const r of rocks) {
-          if (r.st === "boom" || r.st === "gone") continue;
-          ctx.save(); ctx.translate(r.x, r.y);
-          if (r.st === "away") ctx.globalAlpha = 0.5;
-          // fire trail, behind the rock
-          if (r.st === "fall") { ctx.globalAlpha = 0.4; ctx.fillStyle = "#FFB547"; ctx.beginPath(); ctx.moveTo(-r.r * 0.55, -r.r * 0.3); ctx.lineTo(0, -r.r * 1.7 - Math.sin(time * 12 + r.ph) * 6); ctx.lineTo(r.r * 0.55, -r.r * 0.3); ctx.fill(); ctx.globalAlpha = 1; }
-          // the rock: a lumpy circle with a glow when it's the answer you missed
-          ctx.save(); ctx.rotate(r.rot);
-          const rg = ctx.createRadialGradient(-r.r * 0.3, -r.r * 0.3, r.r * 0.2, 0, 0, r.r);
-          rg.addColorStop(0, r.st === "cracked" ? "#FF8A9A" : th.rock[0]); rg.addColorStop(1, r.st === "cracked" ? "#7A1020" : th.rock[1]);
-          ctx.fillStyle = rg; ctx.beginPath();
-          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, rr = r.r * (0.9 + 0.1 * Math.sin(r.seed + k * 2.3)); k ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(rr, 0); }
-          ctx.closePath(); ctx.fill();
-          if (r.st === "hint" || r.st === "landed") { ctx.strokeStyle = "#5EEA9A"; ctx.lineWidth = 5; ctx.stroke(); }
-          if (r.st === "cracked") { ctx.strokeStyle = "#2A0008"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r.r * 0.5, -r.r * 0.4); ctx.lineTo(0, 0); ctx.lineTo(-r.r * 0.1, r.r * 0.5); ctx.moveTo(0, 0); ctx.lineTo(r.r * 0.5, -r.r * 0.1); ctx.stroke(); }
-          ctx.restore();
-          // label plate so the words stay readable
-          const lh = r.f.L.length * r.f.lh + (r.sf ? r.sf.lh : 0);
-          ctx.fillStyle = "rgba(0,0,0,.5)"; rrect(-Math.max(r.f.w, r.sf ? r.sf.w : 0) / 2 - 7, -lh / 2 - 5, Math.max(r.f.w, r.sf ? r.sf.w : 0) + 14, lh + 10, 8); ctx.fill();
-          textBlock(r.f, 0, r.sf ? -r.sf.lh / 2 : 0, "#fff");
-          if (r.sf) textBlock(r.sf, 0, (r.f.L.length * r.f.lh) / 2, "rgba(255,255,255,.75)", 700);
-          const n = ord.indexOf(r);
-          if (n >= 0 && n < 4 && r.st === "fall") { const by = -lh / 2 - 16; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(0, by, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#111"; ctx.font = `900 11px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(n + 1), 0, by + 0.5); }
-          ctx.restore();
+        if (reactor) {
+          const pulse = 0.5 + 0.5 * Math.sin(time * 4);
+          ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35 + 0.25 * pulse + glow * 0.6;
+          ctx.drawImage(glowSprite(glow > 0 ? glowCol : "#5EEA9A"), W / 2 - 34 - glow * 20, gy - 34 - glow * 20, 68 + glow * 40, 68 + glow * 40);
+          ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+          ctx.fillStyle = "#1B3A2A"; ctx.beginPath(); ctx.arc(W / 2, gy, 20, Math.PI, 0); ctx.fill();
+          ctx.strokeStyle = glow > 0 ? glowCol : "#5EEA9A"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = "#5EEA9A"; ctx.globalAlpha = 0.6 + 0.4 * pulse; ctx.beginPath(); ctx.arc(W / 2, gy - 2, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        } else {
+          ctx.fillStyle = "#E8ECF5"; ctx.beginPath(); ctx.arc(W / 2, gy, 18, Math.PI, 0); ctx.fill();
         }
-        if (wait > 0 && R && R.i === 0) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Tap the right meteor ✦", W / 2, H * 0.45); }
       },
     };
   }
-  const MECH = { rain: Rain, lanes: Lanes, highway: Highway, blast: Blast };
+
+  // one meteor. label: the text on it; o: { x, y, maxW, big, small, minR, maxR }
+  function makeRock(label, sub, o) {
+    const f = fit(label, o.maxW - 16, o.maxH || 64, o.big || 18, o.small || 11, 900);
+    const sf = sub ? fit(sub, o.maxW - 16, 22, 13, 9, 700) : null;
+    const tw = Math.max(f.w, sf ? sf.w : 0) + 18, thh = f.L.length * f.lh + (sf ? sf.lh + 2 : 0) + 14;
+    const r = clamp(Math.hypot(tw / 2, thh / 2) * 0.86, o.minR || 34, Math.max(o.minR || 34, o.maxR || 80));
+    return { f, sf, r, x: o.x, x0: o.x, y: o.y, vy: o.vy || 0, ph: Math.random() * 6, rot: 0, vr: (Math.random() - 0.5) * 0.6, st: "fall", t: 0, seed: Math.random() * 1000, wob: o.wob == null ? 6 : o.wob, sc: 1 };
+  }
+  function drawRock(r, th, badge) {
+    const A = r.alpha == null ? 1 : r.alpha;
+    ctx.save(); ctx.translate(r.x, r.y); if (r.sc !== 1) ctx.scale(r.sc, r.sc);
+    ctx.globalAlpha = A;
+    if (r.st === "fall" || r.st === "home") { ctx.globalAlpha = 0.4 * A; ctx.fillStyle = "#FFB547"; ctx.beginPath(); ctx.moveTo(-r.r * 0.55, -r.r * 0.3); ctx.lineTo(0, -r.r * 1.7 - Math.sin(time * 12 + r.ph) * 6); ctx.lineTo(r.r * 0.55, -r.r * 0.3); ctx.fill(); ctx.globalAlpha = A; }
+    ctx.save(); ctx.rotate(r.rot);
+    const bad = r.st === "cracked" || r.bump > 0;
+    const rg = ctx.createRadialGradient(-r.r * 0.3, -r.r * 0.3, r.r * 0.2, 0, 0, r.r);
+    rg.addColorStop(0, bad ? "#FF8A9A" : r.c0 || th.rock[0]); rg.addColorStop(1, bad ? "#7A1020" : r.c1 || th.rock[1]);
+    ctx.fillStyle = rg; ctx.beginPath();
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, rr = r.r * (0.9 + 0.1 * Math.sin(r.seed + k * 2.3)); k ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(rr, 0); }
+    ctx.closePath(); ctx.fill();
+    if (r.ring) { ctx.strokeStyle = r.ring; ctx.lineWidth = 5; ctx.stroke(); }
+    if (r.st === "cracked") { ctx.strokeStyle = "#2A0008"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r.r * 0.5, -r.r * 0.4); ctx.lineTo(0, 0); ctx.lineTo(-r.r * 0.1, r.r * 0.5); ctx.moveTo(0, 0); ctx.lineTo(r.r * 0.5, -r.r * 0.1); ctx.stroke(); }
+    ctx.restore();
+    // a dark plate under the text so it stays readable on any meteor
+    const lh = r.f.L.length * r.f.lh + (r.sf ? r.sf.lh : 0), pw = Math.max(r.f.w, r.sf ? r.sf.w : 0);
+    ctx.fillStyle = "rgba(0,0,0,.5)"; rrect(-pw / 2 - 7, -lh / 2 - 5, pw + 14, lh + 10, 8); ctx.fill();
+    textBlock(r.f, 0, r.sf ? -r.sf.lh / 2 : 0, "#fff");
+    if (r.sf) textBlock(r.sf, 0, (r.f.L.length * r.f.lh) / 2, "rgba(255,255,255,.75)", 700);
+    if (badge && r.st === "fall") { const by = -lh / 2 - 16; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(0, by, 9, 0, 7); ctx.fill(); ctx.fillStyle = "#111"; ctx.font = `900 11px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(badge), 0, by + 0.5); }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // the nearest live meteor to a tap
+  const nearest = (list, x, y, ok = (r) => r.st === "fall") => { let best = null, bd = 1e9; for (const r of list) { if (!ok(r)) continue; const dd = Math.hypot(x - r.x, y - r.y); if (dd < r.r + 18 && dd < bd) { best = r; bd = dd; } } return best; };
+  const firstHint = (text) => { ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = `900 15px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, W / 2, H * 0.46); };
+  // three small pips at the right of the ground strip: slips used this question
+  function slipPips(base, used) {
+    for (let i = 0; i < 3; i++) { const x = W - 14 - i * 13, y = base.gy + 14; ctx.fillStyle = i < used ? "#FF5A6E" : "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill(); }
+  }
+  // the meteors fall together: the lowest one reaches the ground after dur seconds, the rest follow
+  function settle(rocks, gy, dur) {
+    const lowest = Math.max(...rocks.map((r) => r.hy + r.r * 0.6));
+    const vy = Math.max(16, (gy - lowest) / dur);
+    rocks.forEach((r) => { r.vy = vy * (0.96 + Math.random() * 0.08); });
+  }
+  // moving meteors: drift, spin, fall; the split from the big meteor; the fly-away when a question is done
+  function moveRock(r, dt) {
+    r.t += dt; r.rot += r.vr * dt; r.bump = Math.max(0, (r.bump || 0) - dt);
+    if (r.st === "split") { r.k = Math.min(1, r.k + dt / 0.45); const e = 1 - Math.pow(1 - r.k, 3); r.x = lerp(r.sx, r.hx, e); r.y = lerp(r.sy, r.hy, e); if (r.k >= 1) { r.st = "fall"; r.x0 = r.hx; } }
+    else if (r.st === "fall") { r.y += r.vy * dt; r.x = r.x0 + Math.sin(r.t * 1.3 + r.ph) * r.wob; }
+    else if (r.st === "away") { r.y -= 300 * dt; r.x += (r.x < W / 2 ? -1 : 1) * 200 * dt; r.alpha = Math.max(0, (r.alpha == null ? 0.6 : r.alpha) - dt * 1.2); }
+    else if (r.st === "cracked") { r.y += 220 * dt; r.alpha = Math.max(0, (r.alpha == null ? 1 : r.alpha) - dt * 1.8); if (r.alpha <= 0) r.st = "gone"; }
+  }
+
+  // ---------- Word Blaster: spell it ----------
+  function Spell(d, skin) {
+    const B = Base(skin || d.skin || "space", 52);
+    let q = null, rocks = [], idx = 0, slips = 0, wait = 0, locked = false, filled = 0, doneT = 0, big = null;
+    const slotW = (n) => Math.min(26, (W - 96) / n);
+    const slotX = (i, n) => TRAY_X() + (i - (n - 1) / 2) * slotW(n);
+    function fail(note) { locked = true; resolve(false, -1, note); }
+    const api = {
+      label: () => "",
+      resize() { B.resize(); },
+      load(nq, first) {
+        q = nq; idx = 0; slips = 0; locked = false; filled = 0; doneT = 0; B.clear();
+        const letters = q.word.toLowerCase().split("");
+        const decoys = shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter((c) => !letters.includes(c))).slice(0, letters.length > 8 ? 2 : 3);
+        const items = shuffle([...letters.map((c) => ({ c, need: true })), ...decoys.map((c) => ({ c, need: false }))]);
+        const cols = clamp(Math.floor((W - 12) / 50), 4, 9), colW = (W - 12) / cols, rows = Math.ceil(items.length / cols);
+        const top = Math.min(40, H * 0.08), rowGap = clamp((B.gy * 0.42) / rows, 44, 58);
+        big = { x: W / 2, y: H * 0.2, t: 0 };
+        rocks = items.map((it, k) => {
+          const col = k % cols, row = Math.floor(k / cols), inRow = Math.min(cols, items.length - row * cols);
+          const hx = W / 2 + (col - (inRow - 1) / 2) * colW + (Math.random() - 0.5) * colW * 0.2;
+          const r = makeRock(it.c.toUpperCase(), null, { x: big.x, y: big.y, maxW: 60, big: 22, small: 16, minR: 21, maxR: 23, wob: 3 });
+          return Object.assign(r, { c: it.c, need: it.need, st: "split", k: 0, sx: big.x, sy: big.y, hx, hy: top + row * rowGap + (col % 2) * 8, sc: 1 });
+        });
+        rocks.forEach((r) => { r.y = r.sy; r.x = r.sx; });
+        settle(rocks, B.gy, (6 + letters.length * 0.85) * Math.max(0.72, pace()));
+        wait = first ? 0.9 : 0.5;
+        pad(null);
+      },
+      clear() { rocks = []; big = null; B.clear(); },
+      peek: () => rocks.map((r) => ({ x: r.x, y: r.y, st: r.st, c: r.c, need: r.need })),
+      shoot(r) {
+        if (!r || locked || state !== "play" || r.st !== "fall" || wait > 0) return;
+        const need = q.word[idx].toLowerCase();
+        if (r.c === need) {
+          B.fire(r.x, r.y, B.th.beam, true);
+          r.st = "pull"; r.k = 0; r.fx = r.x; r.fy = r.y; r.slot = idx; idx++;
+          sparkle(r.x, r.y, [B.th.rock[0], "#FFFFFF"], 10, 160); sfx("tilePick");
+          if (idx >= q.word.length) {
+            locked = true; doneT = 0.75;
+            rocks.forEach((o) => { if (o.st === "fall") o.st = "away"; });
+          }
+        } else {
+          B.fire(r.x, r.y, "#FF5A6E");
+          r.st = "cracked"; burst(r.x, r.y, "#FF5A6E", 14, 160); sfx("safeNo"); buzz(25);
+          slips++; dadSay("slip");
+          if (slips >= 3) fail(`Three wrong letters. It's spelled ${q.word.toUpperCase().split("").join(" ")}.`);
+          else floatText(r.x, r.y - 26, `Not ${r.c.toUpperCase()}`, "#FF8A9A");
+        }
+      },
+      key(e) {
+        if (!/^[a-z]$/i.test(e.key) || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        const c = e.key.toLowerCase(), live = rocks.filter((r) => r.st === "fall" && r.c === c).sort((a, b) => b.y - a.y);
+        if (live.length) this.shoot(live[0]);
+      },
+      down(x, y) { this.shoot(nearest(rocks, x, y)); },
+      move() {}, up() {},
+      update(dt) {
+        B.update(dt);
+        if (big) big.t += dt;
+        if (wait > 0) { wait -= dt; if (wait <= 0 && big) { burst(big.x, big.y, B.th.rock[0], 26, 240); ring(big.x, big.y, B.th.beam, 90, 0.4); sfx("tap"); big = null; } return; }
+        for (const r of rocks) {
+          if (r.st === "pull") {   // into its slot on the ground strip
+            r.k = Math.min(1, r.k + dt / 0.3); const e = 1 - Math.pow(1 - r.k, 3);
+            r.x = lerp(r.fx, slotX(r.slot, q.word.length), e); r.y = lerp(r.fy, B.gy + 28, e); r.sc = 1 - 0.55 * e;
+            if (r.k >= 1) { r.st = "gone"; filled = Math.max(filled, r.slot + 1); }
+            continue;
+          }
+          moveRock(r, dt);
+          if (r.st === "fall" && r.y + r.r * 0.6 >= B.gy) {
+            if (r.need && !locked) { r.st = "landed"; r.ring = "#5EEA9A"; B.hit(); burst(r.x, B.gy, B.th.rock[0], 26, 240); sfx("safeNo"); fail(`The ${r.c.toUpperCase()} hit the ground before you used it.`); return; }
+            r.st = "gone"; burst(r.x, B.gy, B.th.rock[1], 10);   // a decoy just burns up
+          }
+        }
+        if (doneT > 0) {
+          doneT -= dt;
+          if (doneT <= 0) {
+            const n = q.word.length;
+            sparkle(TRAY_X(), B.gy + 26, [B.th.rock[0], "#FFE066", "#FFFFFF"], 30, 260, { up: true, w: slotW(n) * n });
+            floatText(W / 2, H * 0.4, q.word.toUpperCase(), "#FFE066", true); sfx("coin");
+            resolve(true, 0);
+          }
+        }
+      },
+      draw() {
+        B.draw();
+        if (big) {   // the whole word, still in one piece, shaking before it breaks
+          const s = Math.sin(big.t * 40) * Math.min(4, big.t * 6);
+          const br = { f: fit("?", 40, 40, 30, 20), sf: null, r: 46, x: big.x + s, y: big.y, rot: big.t * 0.6, st: "fall", seed: 3, ph: 0, sc: 1 };
+          drawRock(br, B.th);
+        }
+        for (const r of rocks) if (r.st !== "gone" && !(r.st === "split" && big)) drawRock(r, B.th);
+        // the word you're building, on the ground strip
+        if (q) {
+          const n = q.word.length, sw = slotW(n), y = B.gy + 28;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.round(sw * 0.72)}px ${FONT}`;
+          for (let i = 0; i < n; i++) {
+            const x = slotX(i, n);
+            ctx.fillStyle = i < filled ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.35)"; rrect(x - sw / 2 + 1.5, y - 13, sw - 3, 26, 5); ctx.fill();
+            if (i === idx && !locked) { ctx.strokeStyle = B.th.beam; ctx.lineWidth = 2; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * 6); ctx.stroke(); ctx.globalAlpha = 1; }
+            if (i < filled) { ctx.fillStyle = "#fff"; ctx.fillText(q.word[i].toUpperCase(), x, y + 1); }
+          }
+          slipPips(B, slips);
+        }
+        if (R && R.i === 0 && (wait > 0 || (rocks[0] && rocks[0].st === "split"))) firstHint("Shoot the letters in order ✦");
+      },
+    };
+    return api;
+  }
+
+  // ---------- Phrase Meteors: build the phrase ----------
+  function Build(d, skin) {
+    const B = Base(skin || d.skin || "phrase", 60);
+    let q = null, rocks = [], idx = 0, slips = 0, wait = 0, locked = false, doneT = 0, caught = 0;
+    function fail(note) { locked = true; resolve(false, -1, note); }
+    // a slip: a word caught out of order, or a decoy that got through. Three and the phrase falls apart.
+    function slip(shout, why, x, y) {
+      slips++; dadSay("slip"); buzz(25);
+      if (slips >= 3) return fail(`Three slips. The last one: ${why}`);
+      floatText(x, y, shout, "#FF8A9A");
+    }
+    const order = () => rocks.filter((r) => r.st === "fall").sort((a, b) => a.x - b.x);
+    const api = {
+      label: (i) => `Key ${i + 1}`,
+      resize() { B.resize(); },
+      load(nq, first) {
+        q = nq; idx = 0; slips = 0; locked = false; doneT = 0; caught = 0; B.clear();
+        const items = shuffle([...q.tokens.map((w) => ({ w, need: true })), ...q.decoys.map((w) => ({ w, need: false }))]);
+        const cols = clamp(Math.floor(W / 112), 2, 4), colW = W / cols;
+        rocks = items.map((it, k) => {
+          const col = k % cols, row = Math.floor(k / cols);
+          const x = colW * (col + 0.5) + (row % 2 ? 1 : -1) * colW * 0.12;
+          const r = makeRock(it.w, null, { x, y: 0, maxW: Math.min(colW - 6, 160), big: 18, small: 11, minR: 30, maxR: colW / 2 - 3, wob: 5 });
+          r.hy = r.y = r.r * 0.2 - row * 84 - Math.random() * 16;   // the first row peeks in at the top, the rest follow
+          return Object.assign(r, { w: it.w, need: it.need, key: normW(it.w) });
+        });
+        settle(rocks, B.gy, (7.5 + q.tokens.length * 1.4) * Math.max(0.75, pace()));
+        wait = first ? 0.9 : 0.4;
+        pad(null);
+      },
+      clear() { rocks = []; B.clear(); },
+      peek: () => rocks.map((r) => ({ x: r.x, y: r.y, st: r.st, w: r.w, need: r.need })),
+      shoot(r) {
+        if (!r || locked || state !== "play" || r.st !== "fall") return;
+        if (!r.need) {   // a decoy: blast it out of the sky
+          B.fire(r.x, r.y, B.th.beam); r.st = "boom";
+          burst(r.x, r.y, B.th.rock[0], 24, 260); burst(r.x, r.y, "#FFE066", 8, 160); floatText(r.x, r.y - r.r, "Decoy down!", "#FFE066"); sfx("coin");
+          if (R) R.xp += 2;
+        } else if (r.key === normW(q.tokens[idx])) {   // the next word: the tractor beam pulls it into the phrase
+          B.fire(r.x, r.y, "#7CF5FF", true); r.st = "pull"; r.k = 0; r.fx = r.x; r.fy = r.y; idx++;
+          sparkle(r.x, r.y, ["#7CF5FF", "#FFFFFF"], 10, 150); sfx("tilePick");
+          if (idx >= q.tokens.length) {
+            locked = true; doneT = 0.95;
+            rocks.forEach((o) => { if (o.st === "fall") { o.st = "boom"; burst(o.x, o.y, B.th.rock[1], 12, 180); } });
+          }
+        } else {   // a word from the phrase, but not the next one
+          B.fire(r.x, r.y, "#FF5A6E"); r.bump = 0.35; r.y -= 26; sfx("safeNo"); shake = Math.max(shake, 4);
+          slip("Not yet!", `"${r.w}" comes later in the phrase.`, r.x, r.y - r.r - 8);
+        }
+      },
+      key(e) { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); this.shoot(order()[+e.key - 1]); } },
+      down(x, y) { this.shoot(nearest(rocks, x, y)); },
+      move() {}, up() {},
+      update(dt) {
+        B.update(dt);
+        if (wait > 0) { wait -= dt; return; }
+        for (const r of rocks) {
+          if (r.st === "pull") {
+            r.k = Math.min(1, r.k + dt / 0.36); const e = 1 - Math.pow(1 - r.k, 3);
+            r.x = lerp(r.fx, TRAY_X(), e); r.y = lerp(r.fy, B.gy + 30, e); r.sc = 1 - 0.65 * e; r.rot *= 0.9;
+            if (r.k >= 1) { r.st = "gone"; caught++; }
+            continue;
+          }
+          moveRock(r, dt);
+          if (r.st === "fall" && r.y + r.r * 0.6 >= B.gy) {
+            if (r.need && !locked) { r.st = "landed"; r.ring = "#5EEA9A"; B.hit(); burst(r.x, B.gy, B.th.rock[0], 26, 240); sfx("safeNo"); fail(`"${r.w}" hit the base before you caught it.`); return; }
+            if (!r.need) { r.st = "gone"; B.hit(); burst(r.x, B.gy, "#FF5A6E", 18, 220); sfx("safeNo"); if (!locked) slip("Decoy hit!", `the decoy "${r.w}" hit your base.`, r.x, B.gy - 30); if (locked) return; }
+          }
+        }
+        if (doneT > 0) { doneT -= dt; if (doneT <= 0) { sparkle(TRAY_X(), B.gy + 28, ["#7CF5FF", "#FFE066", "#FFFFFF"], 30, 260, { up: true, w: W * 0.5 }); sfx("coin"); resolve(true, 0); } }
+      },
+      draw() {
+        B.draw();
+        const ord = order();
+        for (const r of rocks) if (r.st !== "gone" && r.st !== "boom") drawRock(r, B.th, ord.indexOf(r) + 1);
+        if (!q) return;
+        // the phrase so far on the ground strip: caught words, then a box for each word still to catch
+        const got = q.tokens.slice(0, caught).join(" "), left = q.tokens.length - caught;
+        const line = (got ? got + " " : "") + Array(left).fill("▢").join(" ");
+        const f = fit(line, W - 110, 40, 17, 10, 900);
+        textBlock(f, TRAY_X(), B.gy + 30, "#fff");
+        slipPips(B, slips);
+        if (doneT > 0) {   // the whole phrase, big, with its own script, before you hear it
+          const a = Math.min(1, (0.95 - doneT) * 4);
+          ctx.globalAlpha = a; ctx.fillStyle = "rgba(0,0,0,.55)"; rrect(16, H * 0.3, W - 32, q.native ? 96 : 64, 16); ctx.fill();
+          textBlock(fit(q.full, W - 60, 40, 26, 14), W / 2, H * 0.3 + 32, "#B8FFF6");
+          if (q.native) textBlock(fit(q.native, W - 60, 30, 22, 12, 800), W / 2, H * 0.3 + 70, "#fff", 800);
+          ctx.globalAlpha = 1;
+        }
+        if (wait > 0 && R && R.i === 0) firstHint("Catch the words in order ✦ shoot the decoys");
+      },
+    };
+    return api;
+  }
+
+  // ---------- Maths Meteors: defend the base ----------
+  function Defend(d, skin) {
+    const B = Base(skin || d.skin || "maths", 46, true);
+    let q = null, rocks = [], wait = 0, locked = false, cleared = 0, need = 0;
+    const order = () => rocks.filter((r) => r.st === "fall" || r.st === "dock").sort((a, b) => a.x - b.x);
+    function win(r) {
+      locked = true; r.st = "gone";
+      B.glow("#5EEA9A"); ring(W / 2, B.gy - 6, "#5EEA9A", 110, 0.5); sparkle(W / 2, B.gy - 10, ["#5EEA9A", "#FFE066", "#FFFFFF"], 28, 280, { up: true });
+      floatText(W / 2, B.gy - 60, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A"); sfx("coin");
+      resolve(true, q.ok);
+    }
+    const api = {
+      label: (i) => `Key ${i + 1}`,
+      resize() { B.resize(); },
+      load(nq, first) {
+        q = nq; locked = false; cleared = 0; need = q.opts.length - 1; wait = first ? 0.9 : 0.35; B.clear();
+        const n = q.opts.length, colW = W / n, slots = shuffle([...Array(n).keys()]);
+        const dur = 9.5 * pace();
+        rocks = q.opts.map((o, i) => {
+          const x = colW * (slots[i] + 0.5), y0 = -40 - Math.random() * 50 - (slots[i] % 2) * 30;
+          const r = makeRock(o, null, { x, y: y0, maxW: Math.min(colW - 14, 150), big: 18, small: 11, minR: 34, maxR: colW / 2 - 4 });
+          r.y = -r.r - Math.random() * 50 - (slots[i] % 2) * 30;
+          return Object.assign(r, { i, right: i === q.ok, vy: (B.gy - r.y) / (dur * (0.92 + Math.random() * 0.16)) });
+        });
+        pad(null);
+      },
+      clear() { rocks = []; B.clear(); },
+      peek: () => rocks.map((r) => ({ x: r.x, y: r.y, st: r.st, right: r.right })),
+      shoot(r) {
+        if (!r || locked || state !== "play" || (r.st !== "fall" && r.st !== "dock")) return;
+        B.fire(r.x, r.y, B.th.beam);
+        if (r.right) {   // that was the one to keep
+          locked = true; r.st = "cracked"; r.alpha = 1; burst(r.x, r.y, "#FF5A6E", 20, 200); sfx("safeNo");
+          resolve(false, -1, `You blasted the right answer. Let ${q.opts[q.ok]} land in the reactor, and shoot the other three.`);
+          return;
+        }
+        r.st = "boom"; cleared++;
+        burst(r.x, r.y, B.th.rock[0], 30, 280); burst(r.x, r.y, "#FFE066", 10, 180); floatText(r.x, r.y - r.r, "✕", "#FFE066"); sfx("tap");
+        if (cleared >= need) {   // the coast is clear: the right answer heads for the reactor
+          const k = rocks.find((o) => o.right);
+          if (k.st === "dock") win(k); else { k.st = "home"; k.fx = k.x; k.fy = k.y; k.k = 0; }
+        }
+      },
+      key(e) { if (/^[1-4]$/.test(e.key)) { e.preventDefault(); this.shoot(order()[+e.key - 1]); } },
+      down(x, y) { this.shoot(nearest(rocks, x, y, (r) => r.st === "fall" || r.st === "dock")); },
+      move() {}, up() {},
+      update(dt) {
+        B.update(dt);
+        if (wait > 0) { wait -= dt; return; }
+        for (const r of rocks) {
+          if (r.st === "home") {
+            r.k = Math.min(1, r.k + dt / 0.45); const e = r.k * r.k;
+            r.x = lerp(r.fx, W / 2, e); r.y = lerp(r.fy, B.gy - 8, e); r.sc = 1 - 0.5 * e; r.ring = "#5EEA9A";
+            if (r.k >= 1 && !locked) { win(r); return; }
+            continue;
+          }
+          if (r.st === "dock") { r.t += dt; r.rot += r.vr * dt * 0.3; continue; }
+          moveRock(r, dt);
+          if (r.st === "fall" && r.y + r.r * 0.6 >= B.gy) {
+            if (r.right) {   // it landed on its own: it waits by the reactor until the wrong ones are gone
+              r.st = "dock"; r.y = B.gy - r.r * 0.6; r.ring = "#5EEA9A"; B.glow("#5EEA9A"); ring(r.x, B.gy, "#5EEA9A", 60, 0.4); sfx("tilePlace");
+              if (cleared >= need) { win(r); return; }
+            } else if (!locked) {
+              locked = true; r.st = "landed"; r.ring = "#FF5A6E"; B.hit(); burst(r.x, B.gy, B.th.rock[0], 30, 260); sfx("safeNo");
+              resolve(false, -1, `${q.opts[r.i]} got through and hit your base. It's wrong, so it needed blasting.`);
+              return;
+            }
+          }
+        }
+      },
+      draw() {
+        B.draw();
+        const ord = order();
+        for (const r of rocks) {
+          if (r.st === "boom" || r.st === "gone") continue;
+          if (r.st === "dock") {   // a tether from the waiting answer to the reactor
+            ctx.strokeStyle = "#5EEA9A"; ctx.globalAlpha = 0.5; ctx.setLineDash([4, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(W / 2, B.gy - 8); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+          }
+          drawRock(r, B.th, ord.indexOf(r) + 1);
+        }
+        // cleared counter on the ground strip
+        ctx.font = `900 13px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(255,255,255,.75)";
+        if (q) ctx.fillText(`Wrong ones down: ${cleared}/${need}`, TRAY_X() + 40, B.gy + 24);
+        if (wait > 0 && R && R.i === 0) firstHint("Shoot the WRONG answers ✦");
+      },
+    };
+    return api;
+  }
+
+  // ---------- Meteor Storm: all three, in waves ----------
+  function Storm(d) {
+    const subs = { spell: Spell(d, "space"), build: Build(d, "phrase"), defend: Defend(d, "maths") };
+    let cur = subs.spell;
+    const api = { label: (i) => (cur.label ? cur.label(i) : "") };
+    ["key", "down", "move", "up", "update", "draw"].forEach((k) => { api[k] = (...a) => cur[k](...a); });
+    api.resize = () => Object.values(subs).forEach((s) => s.resize());
+    api.clear = () => cur.clear();
+    api.peek = () => cur.peek();
+    api.load = (q, first) => {
+      const nxt = subs[q.kind] || subs.spell;
+      if (nxt !== cur && !first) { flash = { col: "#FFFFFF", t: 0.15 }; floatText(W / 2, H * 0.4, { spell: "SPELL IT!", build: "BUILD IT!", defend: "DEFEND!" }[q.kind] || "", "#FFE066", true); }
+      cur = nxt; cur.load(q, first);
+    };
+    return api;
+  }
+  const MECH = { rain: Rain, lanes: Lanes, highway: Highway, spell: (d) => Spell(d), build: (d) => Build(d), defend: (d) => Defend(d), storm: Storm };
+
+  // ---------- Dad in the cockpit (blast games): reacts to hits and misses, calls out streaks ----------
+  const LINES = {
+    hit: ["Nice shot!", "Boom. Clean.", "That's my kid!", "Textbook.", "Smooth."],
+    miss: ["Shake it off, kiddo.", "Happens to the best of us.", "We learn, we reload.", "Eyes up. Next one's yours."],
+    slip: ["Careful!", "Whoa, not that one.", "Steady hands.", "Easy, easy."],
+    s3: ["Three in a row!", "Hat trick!"],
+    s5: ["Five straight! I'm telling your mom.", "FIVE. Who taught you this?"],
+    s8: ["Eight?! I need to sit down.", "Okay, you're officially better than me."],
+    bookworm: { hit: ["Spelled like a dictionary.", "Every letter in its place."], miss: ["Even Shakespeare had off days.", "Say it slowly. Then spell it."] },
+    labdad: { hit: ["Hypothesis confirmed.", "Checked every option. Beautiful."], miss: ["Back to the lab. Test every answer.", "Data says: try again."] },
+    modern: { hit: ["Accent on point!", "You sound local already."], miss: ["Languages take reps. Again!", "Word order is half the battle."] },
+    professor: { hit: ["Excellent work.", "Top marks."], miss: ["A fine mistake to learn from."] },
+  };
+  let pit = null, pitT = 0, pitDad = "";
+  function cockpit(show) {
+    if (!pit) {
+      pit = document.createElement("div"); pit.className = "cockpit"; pit.setAttribute("aria-hidden", "true");
+      pit.innerHTML = `<span class="pit"><svg viewBox="0 0 64 64"><use href="#av-modern"/></svg></span><span class="bub"></span>`;
+      stage.appendChild(pit);
+    }
+    pit.hidden = !show;
+  }
+  function cockpitDad(k) { if (!pit || !k || k === pitDad) return; pitDad = k; pit.querySelector("use").setAttribute("href", `#av-${k}`); pit.classList.remove("swap"); void pit.offsetWidth; pit.classList.add("swap"); }
+  function dadSay(kind, mood) {
+    if (!pit || pit.hidden) return;
+    const own = (LINES[pitDad] || {})[kind] || [], text = pick(own.length && Math.random() < 0.6 ? own : LINES[kind] || LINES.hit);
+    pit.querySelector(".bub").textContent = text;
+    pit.classList.remove("hop", "wince", "cheer"); void pit.offsetWidth;
+    pit.classList.add("talk", mood || (kind === "hit" ? "hop" : kind.startsWith("s") && kind !== "slip" ? "cheer" : "wince"));
+    clearTimeout(pitT); pitT = setTimeout(() => pit.classList.remove("talk"), 1600);
+  }
+  function cockpitReact(right) {
+    if (!pit || pit.hidden) return;
+    if (!right) return dadSay("miss");
+    const s = R.streak;
+    if (s === 3) dadSay("s3"); else if (s === 5) dadSay("s5"); else if (s === 8) dadSay("s8");
+    else if (Math.random() < 0.55) dadSay("hit"); else { pit.classList.remove("hop"); void pit.offsetWidth; pit.classList.add("hop"); }
+  }
 
   // on-screen buttons under the stage (lanes): big and thumb-friendly
   let padFn = null;
@@ -1318,7 +1712,7 @@
     const sec = (h, sub, keys, first) => `<div class="menu-sec"><h2>${h}</h2><small>${sub}</small></div><div class="menu"${first ? ' id="menu"' : ""}>${keys.map(cardOf).join("")}</div>`;
     m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p>`
       + sec("📚 Word games", "Grammar, steering and swiping", ["sort", "lanes", "warp", "dash"], true)
-      + sec("☄️ Blast games", "Vocab, maths and languages", ["words", "maths", "phrase"]);
+      + sec("☄️ Blast games", "Spell it, build it, defend it", ["words", "phrase", "maths", "storm"]);
   }
   function intro() {
     state = "intro";
@@ -1386,5 +1780,5 @@
   requestAnimationFrame(frame);
 
   // read-only peek for the tests
-  window.__motion = { GAMES, decks: { sort: deckSort, lanes: deckLanes, warp: deckWarp, dash: deckDash, words: deckWords, maths: deckMaths, phrase: deckPhrase }, state: () => ({ state, key, R }), mech: () => mech };
+  window.__motion = { GAMES, decks: { sort: deckSort, lanes: deckLanes, warp: deckWarp, dash: deckDash, words: deckSpell, maths: deckMaths, phrase: deckBuild, storm: deckStorm }, state: () => ({ state, key, R }), mech: () => mech };
 })();

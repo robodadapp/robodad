@@ -32,6 +32,24 @@ const runs = {
   words: [["easy"], ["medium"], ["hard"]],
   maths: [["all"], ["7"], ["8"], ["910"]],
   phrase: [["fr"], ["es"], ["hi"], ["mr"], ["bn"]],
+  storm: [[]],
+};
+// the blast games check their own shapes: a word to spell, a phrase to build, four answers to defend
+const shape = {
+  spell: (q, where) => {
+    check(/^[a-z]+$/.test(q.word), `${where}: spells a plain lowercase word (${q.word})`);
+    check(q.opts.length === 1 && q.opts[0] === q.word && q.ok === 0, `${where}: the answer is the word`);
+  },
+  build: (q, where) => {
+    check(q.tokens.length >= 2 && q.tokens.length <= 6, `${where}: 2 to 6 words (${q.tokens.join(" | ")})`);
+    check(q.tokens.every((w) => /[\p{L}\p{N}]/u.test(w) && !/[.,!?¡¿;:]$/.test(w)), `${where}: no bare punctuation on a meteor (${q.tokens.join(" | ")})`);
+    check(q.decoys.length >= 1 && q.decoys.length <= 2, `${where}: one or two decoys`);
+    const mine = new Set(q.tokens.map((w) => w.toLowerCase()));
+    check(q.decoys.every((w) => !mine.has(w.toLowerCase())), `${where}: no decoy is also in the phrase (${q.decoys.join(" | ")})`);
+    check(new Set(q.decoys.map((w) => w.toLowerCase())).size === q.decoys.length, `${where}: decoys differ`);
+    check(q.opts.length === 1 && q.opts[0] === q.full && q.say && q.say.text, `${where}: the answer is the whole phrase, read aloud`);
+  },
+  defend: (q, where) => check(q.opts.length === 4, `${where}: four answers fall, three to shoot`),
 };
 for (const [k, argsList] of Object.entries(runs)) {
   const g = M.GAMES[k];
@@ -42,6 +60,12 @@ for (const [k, argsList] of Object.entries(runs)) {
       if (rep === 0) check(deck.length >= g.n, `${tag}: ${deck.length} questions for a run of ${g.n}`);
       deck.forEach((q, i) => {
         const where = `${tag} #${i} "${String(q.q).slice(0, 40)}"`;
+        if (q.kind) {
+          check(!!shape[q.kind], `${where}: known kind ${q.kind}`);
+          shape[q.kind]?.(q, where);
+          check(typeof q.why === "string" && q.why.length > 3 && typeof q.live === "string", `${where}: has an explanation and a screen-reader line`);
+          if (q.kind !== "defend") return;
+        }
         check(Array.isArray(q.opts) && q.opts.length >= 2 && q.opts.length <= 4, `${where}: 2 to 4 options`);
         check(new Set(q.opts.map((o) => String(o).toLowerCase())).size === q.opts.length, `${where}: options are distinct (${q.opts.join(" | ")})`);
         check(Number.isInteger(q.ok) && q.ok >= 0 && q.ok < q.opts.length, `${where}: right answer is one of the options`);
@@ -52,6 +76,15 @@ for (const [k, argsList] of Object.entries(runs)) {
       });
     }
   }
+}
+// Meteor Storm: three of each kind, in turn, and the same run all day
+{
+  const a = M.decks.storm(), b = M.decks.storm();
+  check(a.length === 12 && ["spell", "defend", "build"].every((k) => a.filter((q) => q.kind === k).length === 4), "storm: four of each kind");
+  check(a.every((q, i) => q.kind === ["spell", "defend", "build"][i % 3]), "storm: kinds take turns");
+  check(JSON.stringify(a.map((q) => q.q)) === JSON.stringify(b.map((q) => q.q)), "storm: the same run twice in one day");
+  const r1 = Math.random(), r2 = Math.random();
+  check(r1 !== r2, "storm: Math.random is put back after the seeded build");
 }
 // the content the decks lean on: wrong answers really are wrong
 const G = window.GRAMMAR;
