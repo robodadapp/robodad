@@ -53,19 +53,146 @@
   ];
   const KIND_NAME = { s: "Simile", m: "Metaphor", a: "Analogy" };
   // finish the analogy: A is to B as C is to ?
+  // [analogy, right answer, wrong answers, why, link type]. The link type names the relation for Analogy Lanes'
+  // "Which link?" gates and its link collection; ANALOGY_LINKS groups types close enough to be confused.
   const FINISH = [
-    ["Hot is to cold as up is to ___.", "down", ["over", "high", "top"], "They're opposites."],
-    ["Puppy is to dog as kitten is to ___.", "cat", ["mouse", "pup", "litter"], "Young animal to grown-up animal."],
-    ["Glove is to hand as sock is to ___.", "foot", ["shoe", "leg", "toe"], "What it covers."],
-    ["Pilot is to plane as captain is to ___.", "ship", ["team", "car", "army"], "Who steers it."],
-    ["Chapter is to book as episode is to ___.", "series", ["movie", "remote", "actor"], "A part of the whole."],
-    ["Bird is to nest as bee is to ___.", "hive", ["honey", "flower", "sting"], "Where it lives."],
-    ["Painter is to paint as potter is to ___.", "clay", ["paper", "brush", "glass"], "What they make things from."],
-    ["Thermometer is to temperature as ruler is to ___.", "length", ["school", "pencil", "weight"], "What it measures."],
-    ["Caterpillar is to butterfly as tadpole is to ___.", "frog", ["fish", "pond", "toad egg"], "What it grows into."],
-    ["Hungry is to eat as tired is to ___.", "sleep", ["yawn", "bed", "run"], "The feeling, and what fixes it."],
-    ["Library is to books as garage is to ___.", "cars", ["houses", "roads", "drivers"], "What's kept there."],
-    ["Teacher is to student as coach is to ___.", "athlete", ["referee", "stadium", "whistle"], "Who they help get better."],
+    ["Hot is to cold as up is to ___.", "down", ["over", "high", "top"], "They're opposites.", "Opposites"],
+    ["Puppy is to dog as kitten is to ___.", "cat", ["mouse", "pup", "litter"], "Young animal to grown-up animal.", "Baby to grown-up"],
+    ["Glove is to hand as sock is to ___.", "foot", ["shoe", "leg", "toe"], "What it covers.", "What it covers"],
+    ["Pilot is to plane as captain is to ___.", "ship", ["team", "car", "army"], "Who steers it.", "Who's in charge"],
+    ["Chapter is to book as episode is to ___.", "series", ["movie", "remote", "actor"], "A part of the whole.", "Part of a whole"],
+    ["Bird is to nest as bee is to ___.", "hive", ["honey", "flower", "sting"], "Where it lives.", "Where it lives"],
+    ["Painter is to paint as potter is to ___.", "clay", ["paper", "brush", "glass"], "What they make things from.", "Made from"],
+    ["Thermometer is to temperature as ruler is to ___.", "length", ["school", "pencil", "weight"], "What it measures.", "What it measures"],
+    ["Caterpillar is to butterfly as tadpole is to ___.", "frog", ["fish", "pond", "toad egg"], "What it grows into.", "Turns into"],
+    ["Hungry is to eat as tired is to ___.", "sleep", ["yawn", "bed", "run"], "The feeling, and what fixes it.", "The fix"],
+    ["Library is to books as garage is to ___.", "cars", ["houses", "roads", "drivers"], "What's kept there.", "Where it's kept"],
+    ["Teacher is to student as coach is to ___.", "athlete", ["referee", "stadium", "whistle"], "Who they help get better.", "Who they help"],
+    // opposites
+    ["Day is to night as summer is to ___.", "winter", ["spring", "sun", "beach"], "They're opposites: the hottest season and the coldest.", "Opposites"],
+    ["Fast is to slow as loud is to ___.", "quiet", ["noisy", "music", "speaker"], "They're opposites.", "Opposites"],
+    ["Empty is to full as asleep is to ___.", "awake", ["tired", "bed", "dreaming"], "They're opposites.", "Opposites"],
+    ["Win is to lose as push is to ___.", "pull", ["shove", "door", "press"], "They're opposites.", "Opposites"],
+    ["Ancient is to modern as rare is to ___.", "common", ["unusual", "gem", "valuable"], "They're opposites: rare means hard to find, common means everywhere.", "Opposites"],
+    ["Generous is to selfish as brave is to ___.", "cowardly", ["bold", "heroic", "strong"], "They're opposites.", "Opposites"],
+    ["Arrive is to leave as remember is to ___.", "forget", ["recall", "memory", "think"], "They're opposites.", "Opposites"],
+    ["Download is to upload as inbox is to ___.", "outbox", ["email", "spam", "phone"], "They're opposites: one comes in, one goes out.", "Opposites"],
+    ["Ceiling is to floor as sky is to ___.", "ground", ["cloud", "blue", "bird"], "They're opposites: the top and the bottom.", "Opposites"],
+    // baby to grown-up
+    ["Calf is to cow as foal is to ___.", "horse", ["goat", "saddle", "barn"], "Young animal to grown-up animal.", "Baby to grown-up"],
+    ["Cub is to bear as chick is to ___.", "hen", ["egg", "nest", "feather"], "Young animal to grown-up animal.", "Baby to grown-up"],
+    ["Duckling is to duck as gosling is to ___.", "goose", ["swan", "pond", "duck"], "Young animal to grown-up animal. A gosling is a baby goose.", "Baby to grown-up"],
+    ["Fawn is to deer as lamb is to ___.", "sheep", ["goat", "wool", "cow"], "Young animal to grown-up animal.", "Baby to grown-up"],
+    ["Piglet is to pig as joey is to ___.", "kangaroo", ["lion", "wolf", "emu"], "Young animal to grown-up animal. A joey is a baby kangaroo.", "Baby to grown-up"],
+    // turns into
+    ["Bud is to flower as acorn is to ___.", "oak", ["squirrel", "leaf", "nut"], "What it grows into.", "Turns into"],
+    ["Dough is to bread as batter is to ___.", "cake", ["flour", "oven", "spoon"], "What it turns into once it's baked.", "Turns into"],
+    ["Grape is to raisin as plum is to ___.", "prune", ["peach", "cherry", "pit"], "What it turns into once it's dried.", "Turns into"],
+    ["Water is to ice as lava is to ___.", "rock", ["steam", "fire", "volcano"], "What it turns into once it cools down.", "Turns into"],
+    ["Cocoa is to chocolate as milk is to ___.", "cheese", ["cow", "glass", "cereal"], "What it gets turned into.", "Turns into"],
+    // what it covers
+    ["Hat is to head as scarf is to ___.", "neck", ["winter", "wool", "hand"], "What it covers.", "What it covers"],
+    ["Lid is to pot as cork is to ___.", "bottle", ["tree", "cup", "plate"], "What it covers.", "What it covers"],
+    ["Shell is to egg as rind is to ___.", "watermelon", ["grape", "lettuce", "bread"], "The tough outside layer, and what it covers.", "What it covers"],
+    ["Screen protector is to phone as helmet is to ___.", "head", ["bike", "football", "knee"], "What it covers to keep safe.", "What it covers"],
+    // who's in charge
+    ["Driver is to bus as jockey is to ___.", "horse", ["race", "saddle", "track"], "Who steers it.", "Who's in charge"],
+    ["Conductor is to orchestra as director is to ___.", "film", ["actor", "ticket", "popcorn"], "Who leads it.", "Who's in charge"],
+    ["Captain is to team as principal is to ___.", "school", ["teacher", "desk", "homework"], "Who leads it.", "Who's in charge"],
+    ["King is to kingdom as mayor is to ___.", "city", ["crown", "election", "queen"], "Who's in charge of it.", "Who's in charge"],
+    // part of a whole
+    ["Page is to book as leaf is to ___.", "tree", ["green", "autumn", "rake"], "A part of the whole.", "Part of a whole"],
+    ["Finger is to hand as toe is to ___.", "foot", ["shoe", "nail", "sock"], "A part of the whole.", "Part of a whole"],
+    ["Wheel is to bike as key is to ___.", "keyboard", ["lock", "door", "house"], "A part of the whole.", "Part of a whole"],
+    ["Note is to song as word is to ___.", "sentence", ["letter", "spell", "mouth"], "A part of the whole: notes make a song, words make a sentence.", "Part of a whole"],
+    ["Pixel is to screen as brick is to ___.", "wall", ["clay", "red", "builder"], "A part of the whole: lots of tiny ones make the big thing.", "Part of a whole"],
+    ["Level is to game as round is to ___.", "match", ["circle", "ball", "score"], "A part of the whole.", "Part of a whole"],
+    // group name
+    ["Fish is to school as wolf is to ___.", "pack", ["den", "howl", "moon"], "What a group of them is called.", "Group name"],
+    ["Bee is to swarm as cow is to ___.", "herd", ["milk", "barn", "calf"], "What a group of them is called.", "Group name"],
+    ["Player is to team as singer is to ___.", "choir", ["song", "stage", "microphone"], "The group they belong to.", "Group name"],
+    ["Star is to galaxy as soldier is to ___.", "army", ["war", "medal", "uniform"], "The big group they belong to.", "Group name"],
+    // where it lives
+    ["Horse is to stable as pig is to ___.", "sty", ["mud", "bacon", "oink"], "Where it lives. A pigsty, or sty, is a pig's pen.", "Where it lives"],
+    ["Spider is to web as rabbit is to ___.", "burrow", ["carrot", "ears", "hop"], "Where it lives.", "Where it lives"],
+    ["Dog is to kennel as bear is to ___.", "den", ["honey", "cub", "picnic"], "Where it lives.", "Where it lives"],
+    ["Astronaut is to space station as king is to ___.", "palace", ["crown", "queen", "knight"], "Where they live.", "Where it lives"],
+    ["Polar bear is to Arctic as camel is to ___.", "desert", ["hump", "water", "saddle"], "Where it lives.", "Where it lives"],
+    // made from
+    ["Table is to wood as window is to ___.", "glass", ["curtain", "view", "house"], "What it's made from.", "Made from"],
+    ["Sweater is to wool as candle is to ___.", "wax", ["flame", "light", "birthday"], "What it's made from.", "Made from"],
+    ["Bread is to flour as cheese is to ___.", "milk", ["mouse", "cracker", "pizza"], "What it's made from.", "Made from"],
+    ["Paper is to wood as glass is to ___.", "sand", ["window", "cup", "water"], "What it's made from. Glass is melted sand.", "Made from"],
+    ["Jam is to fruit as ketchup is to ___.", "tomatoes", ["fries", "bottle", "mustard"], "What it's made from.", "Made from"],
+    ["Jeans is to denim as tire is to ___.", "rubber", ["wheel", "road", "air"], "What it's made from.", "Made from"],
+    // what it measures
+    ["Clock is to time as scale is to ___.", "weight", ["fish", "kitchen", "numbers"], "What it measures.", "What it measures"],
+    ["Speedometer is to speed as compass is to ___.", "direction", ["map", "hike", "circle"], "What it shows you.", "What it measures"],
+    ["Measuring cup is to volume as stopwatch is to ___.", "time", ["race", "button", "runner"], "What it measures.", "What it measures"],
+    ["Battery bar is to charge as fuel gauge is to ___.", "gas", ["car", "engine", "driver"], "What it measures.", "What it measures"],
+    // the fix
+    ["Thirsty is to drink as dirty is to ___.", "wash", ["mud", "messy", "puddle"], "The problem, and what fixes it.", "The fix"],
+    ["Sleepy is to nap as sweaty is to ___.", "shower", ["run", "gym", "sun"], "The problem, and what fixes it.", "The fix"],
+    ["Cold is to jacket as dark is to ___.", "flashlight", ["night", "shadow", "moon"], "The problem, and what fixes it.", "The fix"],
+    ["Lost is to map as bored is to ___.", "game", ["couch", "yawn", "homework"], "The problem, and what fixes it.", "The fix"],
+    // where it's kept
+    ["Wallet is to money as quiver is to ___.", "arrows", ["bow", "shake", "target"], "What's kept there. A quiver is an archer's arrow holder.", "Where it's kept"],
+    ["Fridge is to food as closet is to ___.", "clothes", ["door", "bedroom", "monster"], "What's kept there.", "Where it's kept"],
+    ["Museum is to art as zoo is to ___.", "animals", ["tickets", "cages", "visitors"], "What's kept there to be seen.", "Where it's kept"],
+    ["Cloud is to files as piggy bank is to ___.", "coins", ["pig", "shelf", "hammer"], "What's kept there.", "Where it's kept"],
+    // who they help
+    ["Doctor is to patient as lawyer is to ___.", "client", ["judge", "court", "case"], "Who they help.", "Who they help"],
+    ["Waiter is to diner as tour guide is to ___.", "tourist", ["bus", "map", "museum"], "Who they help.", "Who they help"],
+    ["Lifeguard is to swimmers as crossing guard is to ___.", "kids", ["cars", "stop sign", "vest"], "Who they keep safe.", "Who they help"],
+    // tool for the job
+    ["Chef is to knife as carpenter is to ___.", "saw", ["wood", "chair", "tree"], "The tool they use.", "Tool for the job"],
+    ["Writer is to pen as painter is to ___.", "brush", ["picture", "artist", "museum"], "The tool they use.", "Tool for the job"],
+    ["Barber is to scissors as gardener is to ___.", "rake", ["flowers", "garden", "soil"], "The tool they use.", "Tool for the job"],
+    ["Gamer is to controller as DJ is to ___.", "turntable", ["party", "song", "dance floor"], "The tool they use.", "Tool for the job"],
+    // what it's for
+    ["Pen is to write as knife is to ___.", "cut", ["fork", "kitchen", "sharp"], "What it's for.", "What it's for"],
+    ["Broom is to sweep as shovel is to ___.", "dig", ["dirt", "hole", "garden"], "What it's for.", "What it's for"],
+    ["Eye is to see as ear is to ___.", "hear", ["nose", "earring", "sound"], "What it's for.", "What it's for"],
+    ["Key is to lock as password is to ___.", "account", ["secret", "hacker", "keyboard"], "What it opens.", "What it's for"],
+    // controls it
+    ["Remote is to TV as steering wheel is to ___.", "car", ["driver", "road", "horn"], "What it controls.", "Controls it"],
+    ["Controller is to console as mouse is to ___.", "computer", ["cheese", "cat", "keyboard"], "What it controls.", "Controls it"],
+    ["Thermostat is to heat as light switch is to ___.", "lamp", ["wall", "finger", "dark"], "What it controls.", "Controls it"],
+    // sound it makes
+    ["Dog is to bark as cat is to ___.", "meow", ["mouse", "whisker", "tail"], "The sound it makes.", "Sound it makes"],
+    ["Cow is to moo as snake is to ___.", "hiss", ["slither", "fang", "egg"], "The sound it makes.", "Sound it makes"],
+    ["Lion is to roar as owl is to ___.", "hoot", ["night", "fly", "feather"], "The sound it makes.", "Sound it makes"],
+    ["Bell is to ring as drum is to ___.", "boom", ["stick", "band", "loud"], "The sound it makes.", "Sound it makes"],
+    // turned up
+    ["Warm is to hot as cool is to ___.", "freezing", ["warm", "breeze", "fan"], "The same thing, turned all the way up.", "Turned up"],
+    ["Happy is to thrilled as sad is to ___.", "heartbroken", ["glad", "tears", "calm"], "The same feeling, turned all the way up.", "Turned up"],
+    ["Big is to huge as small is to ___.", "tiny", ["large", "size", "mouse"], "The same thing, turned all the way up.", "Turned up"],
+    ["Drizzle is to downpour as breeze is to ___.", "hurricane", ["kite", "fan", "calm"], "The same weather, turned all the way up.", "Turned up"],
+    ["Giggle is to laugh as whisper is to ___.", "shout", ["secret", "ear", "quiet"], "The quiet version and the loud version.", "Turned up"],
+    // same meaning
+    ["Big is to large as fast is to ___.", "quick", ["slow", "race", "car"], "They mean the same thing.", "Same meaning"],
+    ["Smart is to clever as angry is to ___.", "mad", ["happy", "red", "shout"], "They mean the same thing.", "Same meaning"],
+    ["Begin is to start as finish is to ___.", "end", ["race", "first", "line"], "They mean the same thing.", "Same meaning"],
+    // type of
+    ["Rose is to flower as oak is to ___.", "tree", ["acorn", "leaf", "wood"], "What kind of thing it is.", "Type of"],
+    ["Robin is to bird as salmon is to ___.", "fish", ["pink", "river", "bear"], "What kind of thing it is.", "Type of"],
+    ["Guitar is to instrument as soccer is to ___.", "sport", ["ball", "goal", "team"], "What kind of thing it is.", "Type of"],
+    ["Mars is to planet as sun is to ___.", "star", ["moon", "hot", "sky"], "What kind of thing it is.", "Type of"],
+    // where they work
+    ["Chef is to kitchen as teacher is to ___.", "classroom", ["student", "homework", "chalk"], "Where they work.", "Where they work"],
+    ["Actor is to stage as athlete is to ___.", "stadium", ["team", "medal", "sneakers"], "Where they perform.", "Where they work"],
+    ["Pilot is to cockpit as farmer is to ___.", "field", ["tractor", "cow", "hat"], "Where they work.", "Where they work"],
+    // what comes next
+    ["Monday is to Tuesday as June is to ___.", "July", ["May", "summer", "month"], "What comes next.", "What comes next"],
+    ["Gold is to silver as first is to ___.", "second", ["third", "medal", "winner"], "What comes next.", "What comes next"],
+    ["Breakfast is to lunch as morning is to ___.", "afternoon", ["night", "sunrise", "cereal"], "What comes next.", "What comes next"],
+  ];
+  // link types close enough to be mixed up; a "Which link?" gate never offers two from the same group
+  const ANALOGY_LINKS = [
+    ["Opposites"], ["Same meaning", "Turned up"], ["Baby to grown-up", "Turns into", "Made from"],
+    ["What it covers"], ["Who's in charge", "Controls it"], ["Tool for the job", "What it's for"],
+    ["Part of a whole", "Group name", "Type of"], ["Where it lives", "Where it's kept", "Where they work"],
+    ["What it measures"], ["The fix"], ["Who they help"], ["Sound it makes"], ["What comes next"],
   ];
 
   // ======================= Tense Trouble =======================
@@ -346,7 +473,7 @@
     else if (a === "ask") { const q = round.qs[round.n]; bridge.ask(`Grammar question: "${q.prompt}" The answer is "${q.ok}". Can you explain why, with another example?`); }
   }
 
-  window.GRAMMAR = { COMPARE_LESSON, SUBJECTS, QUALITIES, SPOT, FINISH, TENSE_LESSON, PAIRS, TM_SUBJECTS, TM_VERBS, TM_OBJECTS, TARGETS, questions };
+  window.GRAMMAR = { COMPARE_LESSON, SUBJECTS, QUALITIES, SPOT, FINISH, ANALOGY_LINKS, TENSE_LESSON, PAIRS, TM_SUBJECTS, TM_VERBS, TM_OBJECTS, TARGETS, questions };
   window.GrammarGame = {
     open(container, br){
       if (box !== container) { container.addEventListener("click", onClick); }
