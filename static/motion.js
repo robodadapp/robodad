@@ -48,10 +48,54 @@
     const G = window.GRAMMAR; if (!G) return [];
     return shuffle(G.SPOT).map(([t, k, why]) => ({ k: "Sort the falling sentence", q: "Simile, metaphor or analogy?", read: t, opts: BINS.map((b) => b.name), ok: KIND[k], why, card: t }));
   }
+  // Analogy Lanes: 108 analogies, so a run is 12 you haven't driven lately. Missed ones come back as rematches,
+  // and the run mixes four kinds of gate: finish it, flipped (the blank moves), "Which link?" and a boss gate.
+  const PROPER = /^(Monday|Tuesday|Mars|June|July|May|Arctic|DJ|TV)\b/;
+  const lcFirst = (w) => (PROPER.test(w) ? w : w.charAt(0).toLowerCase() + w.slice(1));
+  const ANALOGY = /^(.+?) is to (.+?) as (.+?) is to ___\.$/;
+  const lanesMem = () => { const m = store().lanes || {}; return { seen: Array.isArray(m.seen) ? m.seen : [], miss: Array.isArray(m.miss) ? m.miss : [], links: Array.isArray(m.links) ? m.links : [] }; };
+  const saveLanes = (m) => { const d = store(); d.lanes = { seen: m.seen.slice(-90), miss: m.miss.slice(-12), links: m.links }; saveStore(d); };
+  function laneQ(row, kind) {
+    const [t, ok, no, why, rel] = row, m = t.match(ANALOGY), base = { id: t, rel, why: `${cap(ok)}. The link: ${why.charAt(0).toLowerCase() + why.slice(1)}` };
+    if (kind === "link" && m && rel) {
+      const G = window.GRAMMAR, groups = G.ANALOGY_LINKS || [], mine = groups.find((g) => g.includes(rel)) || [rel];
+      const others = shuffle(groups.filter((g) => g !== mine)).slice(0, 2).map((g) => pick(g));
+      return mk(Object.assign(base, { fmt: "link", k: "Which link joins both pairs?", q: `${m[1]} → ${lcFirst(m[2])}.  ${cap(m[3])} → ${ok}.`, why: `${rel}. ${why}` }), rel, others);
+    }
+    if (kind === "flip" && m) return mk(Object.assign(base, { fmt: "flip", k: "Flipped! Finish the analogy", q: `${cap(m[3])} is to ___ as ${lcFirst(m[1])} is to ${m[2]}.` }), ok, shuffle(no).slice(0, 2));
+    return mk(Object.assign(base, { fmt: kind === "boss" ? "boss" : "finish", boss: kind === "boss", k: kind === "boss" ? "👑 Boss gate · double points" : "Finish the analogy", q: t }), ok, shuffle(no).slice(0, 2));
+  }
   function deckLanes() {
     const G = window.GRAMMAR; if (!G) return [];
-    return shuffle(G.FINISH).map(([t, ok, no, why]) => mk({ k: "Finish the analogy", q: t,
-      why: `${cap(ok)}. The link: ${why.charAt(0).toLowerCase() + why.slice(1)}` }, ok, shuffle(no).slice(0, 2)));
+    const mem = lanesMem(), seen = new Set(mem.seen), byId = new Map(G.FINISH.map((r) => [r[0], r]));
+    const miss = mem.miss.map((id) => byId.get(id)).filter(Boolean).slice(-2);
+    const rest = shuffle(G.FINISH.filter((r) => !miss.includes(r)));
+    const fresh = rest.filter((r) => !seen.has(r[0])), old = rest.filter((r) => seen.has(r[0]));
+    const rows = fresh.concat(old);
+    miss.forEach((r, i) => rows.splice(i ? 5 : 1, 0, r));   // last run's misses come back early, as rematches
+    // the twelve-gate run: mostly finish-it, two flipped, two "Which link?", and a boss gate to end on
+    const FMT = ["finish", "finish", "finish", "link", "finish", "flip", "finish", "finish", "link", "flip", "finish", "boss"];
+    return rows.map((r, i) => { const q = laneQ(r, FMT[i] || "finish"); if (miss.includes(r)) { q.k = "Rematch! " + q.k.replace(/^👑 /, ""); q.rematch = true; } return q; });
+  }
+  // Analogy Lanes remembers what you've driven, what you missed and which link types you've found
+  function lanesAnswer(q, right) {
+    const m = lanesMem();
+    if (!m.seen.includes(q.id)) m.seen.push(q.id);
+    m.miss = m.miss.filter((x) => x !== q.id); if (!right) m.miss.push(q.id);
+    let fresh = false; if (right && q.rel && !m.links.includes(q.rel)) { m.links.push(q.rel); fresh = true; }
+    saveLanes(m);
+    if (!right && R && !q.again) {   // a miss comes back three gates later, in a new shape, unless that's the boss gate
+      const at = R.i + 2, G = window.GRAMMAR, row = G && G.FINISH.find((r) => r[0] === q.id);
+      if (row && at < R.qs.length - 1) { const again = laneQ(row, q.fmt === "link" ? "finish" : "link"); again.k = "Rematch! " + again.k; again.again = true; R.qs[at] = again; }
+    }
+    return fresh;
+  }
+  function lanesLines() {
+    const G = window.GRAMMAR, all = G ? (G.ANALOGY_LINKS || []).flat().length : 0, m = lanesMem();
+    const out = [`🔗 Link types found: ${m.links.length}/${all}`];
+    if (R && R.newLinks && R.newLinks.length) out.push(`✨ New link${R.newLinks.length > 1 ? "s" : ""}: ${R.newLinks.slice(0, 3).join(", ")}${R.newLinks.length > 3 ? ` +${R.newLinks.length - 3} more` : ""}`);
+    if (R && (R.locked || R.clutch)) out.push(`🎯 Locked in ×${R.locked || 0} · ⚡ Clutch ×${R.clutch || 0}`);
+    return out;
   }
   function deckWarp() {
     const G = window.GRAMMAR; if (!G) return [];
@@ -119,8 +163,8 @@
   const GAMES = {
     sort: { art: "spot", music: "sort", mech: "rain", icon: "🗑️", title: "Sort It!", sub: "Simile, metaphor or analogy?", deck: deckSort, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
       how: "Sentences fall from the top. Swipe each one into the right bin before it lands. Or tap a bin, or press ← ↓ →.", classic: "/?go=grammar" },
-    lanes: { art: "finish", music: "lanes", mech: "highway", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor",
-      how: "Read the analogy, then steer through the glowing gate with the missing word before it reaches you. Dodge the traffic, swipe up to hop the low barriers, grab coins for a shield, and dodge to fill your nitro. Swipe, tap a side, or use ← → ↑.", classic: "/?go=grammar" },
+    lanes: { art: "finish", music: "lanes", mech: "highway", skin: "road", icon: "🛣️", title: "Analogy Lanes", sub: "Steer into the missing word", deck: deckLanes, n: 12, xpGame: "grammar", ev: ["gram"], dad: "professor", onAnswer: lanesAnswer, lines: lanesLines,
+      how: "Read the analogy, then steer through the glowing gate with the missing word before it reaches you. Watch for twists: flipped analogies, \"Which link?\" gates and a boss gate worth double. Line up early for Locked in, or swerve late for Clutch. Dodge the traffic, swipe up to hop the low barriers, grab coins for a shield, and dodge to fill your nitro. Swipe, tap a side, or use ← → ↑.", classic: "/?go=grammar" },
     warp: { art: "tm", music: "warp", mech: "lanes", skin: "warp", icon: "⏳", title: "Time Warp", sub: "Fly through the right verb", deck: deckWarp, n: 12, xpGame: "grammar", ev: ["gram", "tm"], dad: "professor",
       how: "Dad sends a sentence through time. Fly the pod through the portal with the verb that fits the gap. Swipe, tap a side, or use ← →.", classic: "/?go=grammar" },
     dash: { art: "pairs", music: "warp", mech: "lanes", skin: "chat", icon: "💬", title: "Tense Dash", sub: "Fly through the reply that means it", deck: deckDash, n: 10, xpGame: "grammar", ev: ["gram"], dad: "professor",
@@ -328,10 +372,12 @@
     const q = R.qs[R.i];
     R.i++;
     window.RoboSfx?.answer?.(right);
+    let newLink = false; try { newLink = !!def.onAnswer?.(q, right); } catch {}
     $("prompt").classList.add(right ? "flash-ok" : "flash-bad");
     if (right) {
       R.right++; R.streak++; R.top = Math.max(R.top, R.streak);
-      const pts = 10 + Math.min(R.streak - 1, 5) * 2; R.xp += pts;
+      const pts = (10 + Math.min(R.streak - 1, 5) * 2) * (q.boss ? 2 : 1); R.xp += pts;
+      if (newLink) (R.newLinks ||= []).push(q.rel);
       if (R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
       if (q.say) speak(q.say);
       hud();
@@ -387,6 +433,7 @@
     if (pit) pit.hidden = true;
     const buttons = `<button class="primary go" type="button" data-a="start">Play again</button><a class="ghost" href="/motion">More motion games</a>`;
     const lines = [`Best streak ${R.top}`, firstBest ? `🏅 New personal best: ${R.right}/${total}` : `Your best here: ${d.best[key]}/${total}`, `+${bonus} XP run bonus${perfect ? " (perfect!)" : ""}`];
+    if (def.lines) { try { lines.push(...def.lines()); } catch {} }
     if (def.daily) lines.push(stormFirst ? "🌠 Today's storm: weathered (+30 XP)" : d.stormDay === today() ? "🌠 Today's storm is done. A new one lands tomorrow." : "🌠 Finish the storm with a heart left for +30 XP");
     if (window.RoboXP && rx) {
       window.RoboXP.results($("resBox"), { title: perfect ? "Perfect run!" : R.hearts <= 0 ? "Out of hearts" : "Run complete!", score: R.right, total, xp: R.xp + bonus, won: R.hearts > 0, dad: def.dad, say, lines, buttons });
@@ -939,7 +986,7 @@
       if (!gate.fits) gate.fits = gate.q.opts.map((o) => fit(o, refW * 0.94 - 14, refH * 0.46 - 8, 24, 10, 900));
       for (let i = 0; i < n; i++) {
         const x = W / 2 + (i + 0.5 - n / 2) * lw, isOk = i === gate.q.ok, picked = i === gate.hit, aimed = !hit && i === lane;
-        let col = GATE_TINT[i % 3], hot = 0.5 + 0.4 * near;   // the gates wake up as they near you
+        let col = gate.q.boss ? "#FFD84D" : GATE_TINT[i % 3], hot = 0.5 + 0.4 * near;   // the gates wake up as they near you
         if (hit && isOk) { col = "#5EEA9A"; hot = 1.5; }
         else if (hit && picked) { col = "#FF5A6E"; hot = 0.8 + 0.5 * Math.abs(Math.sin(since * 40)); }
         else if (hit) hot = 0.3;
@@ -983,6 +1030,8 @@
         const G = Math.max(nextArr + 1.2, clk + dur + 0.25);
         while (planRow(G - 1.0)) {}
         gate = { q, p: 0, dur, hit: -1, t0: G - dur, G };
+        const tw = q.rematch || q.again ? ["Rematch!", "#FF9F43"] : q.boss ? ["👑 Boss gate!", "#FFD84D"] : q.fmt === "link" ? ["Which link?", "#C9B8FF"] : q.fmt === "flip" ? ["Flipped!", "#7DF3FF"] : null;
+        if (tw && !first) setTimeout(() => { if (state === "play" && gate && gate.q === q) { floatText(W / 2, H * 0.42, tw[0], tw[1], true); sfx("tap"); } }, 250);
         nextArr = G + 1.0; safe = clamp(safe, 0, 2);
         pad(["◀", "▲ Jump", "▶"], (i) => (i === 0 ? this.steer(-1) : i === 2 ? this.steer(1) : this.jump()));
       },
@@ -1069,8 +1118,17 @@
               sparkle(gx, py - 20, "#FFE27A", 22, 220);
               ring(gx, py - 40, "#FFE27A", 150, 0.6); ring(gx, py - 40, "#5EEA9A", 100, 0.45);
               const above = py - Math.min(H * 0.27, 150) * 1.15 - 24;   // over the arch, so the right word stays readable
-              floatText(gx, above, `+${10 + Math.min(R.streak, 5) * 2}`, "#5EEA9A", true);
-              if (R.streak + 1 >= 3) floatText(gx, above - 34, R.streak + 1 >= 5 ? `${R.streak + 1} in a row!` : "Streak!", "#FFE27A", true);
+              const q = gate.q, boss = !!q.boss, lastP = (lastChange.t - gate.t0) / gate.dur;
+              floatText(gx, above, `+${(10 + Math.min(R.streak, 5) * 2) * (boss ? 2 : 1)}${boss ? " ×2" : ""}`, "#5EEA9A", true);
+              const st = R.streak + 1;
+              if (st >= 3) floatText(gx, above - 34, st >= 8 ? "UNSTOPPABLE!" : st >= 5 ? `${st} in a row!` : "Streak!", "#FFE27A", true);
+              // reading rewards: lined up early and held it, or swerved in at the last moment
+              let tag = "";
+              if (lastP < 0.5) { R.locked = (R.locked || 0) + 1; R.xp += 4; tag = "🎯 Locked in +4"; }
+              else if (lastP > 0.85 && lastChange.from !== lane) { R.clutch = (R.clutch || 0) + 1; R.xp += 4; tag = "⚡ Clutch! +4"; sfx("premium"); }
+              if (tag) floatText(W / 2, H * 0.47, tag, "#7DF3FF", true);
+              if (q.rel && q.fmt !== "link") floatText(W / 2, H * 0.47 + 30, `🔗 ${q.rel}`, "#C9B8FF");
+              if (st === 8) { sfx("streak"); ring(gx, py - 40, "#FF7AE0", 200, 0.7); }
               flash = { col: "#FFE27A", t: 0 }; shake = Math.max(shake, 3); sfx("boatGo"); buzz(12);
             } else { crash = 0.8; burst(gx, py - 20, "#FF5A6E", 30, 300); sfx("safeNo"); }
             const g = gate;
