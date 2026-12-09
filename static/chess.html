@@ -332,6 +332,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/radio.js?v=50"></script>
 <script src="/static/robo-xp.js?v=2"></script>
+<script src="/static/rate-ask.js?v=1"></script>
 <script src="/static/chess-engine.js"></script>
 <script src="/static/chess-puzzles.js"></script>
 <script>
@@ -1084,6 +1085,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
     syncControls();
     $("shareBtn").hidden = !(humanWon && !daily);
     showResultCard(end, headline, st);
+    if (humanWon && !daily) window.RoboRate?.afterWin();   // a happy moment: ask for a Play rating (Android app, rarely)
     // RoboDad XP (static/robo-xp.js): every finished game counts, a win counts more, tougher dads more again
     try {
       const xp = end === "win" ? 60 + 10 * Math.max(0, ORDER.indexOf(tierKey)) : end === "draw" ? 30 : st.reason === "resign" ? 5 : 15;

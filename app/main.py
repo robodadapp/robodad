@@ -819,7 +819,16 @@ async def go(src: str, request: Request):
     if name:
         await _count("visit", name, request)
     # a parent opening a link their teen sent lands on the page written for parents
-    return RedirectResponse("/parents" if name == "parent" else "/", status_code=302)
+    if name == "parent":
+        return RedirectResponse("/parents", status_code=302)
+    # Someone on an Android phone's browser (not our own app's WebView, whose agent says "; wv)")
+    # goes straight to the Play listing, tagged with where the link came from so Play Console's
+    # acquisition report shows it. Everyone else gets the web app.
+    ua = request.headers.get("user-agent", "")
+    if name and "Android" in ua and "; wv)" not in ua:
+        ref = quote(f"utm_source={name}&utm_medium=go_link", safe="")
+        return RedirectResponse(f"https://play.google.com/store/apps/details?id=app.robodad&referrer={ref}", status_code=302)
+    return RedirectResponse("/", status_code=302)
 
 
 @app.get("/learn/{src}")
@@ -850,7 +859,7 @@ EVENTS = {
     "ob_shown", "ob_name", "ob_skip", "ob_first_q", "ob_first_answer",
     "return_d1", "return_d2_3", "return_d4_7", "return_d8plus",
     "streak_3", "streak_7", "streak_14", "streak_30",
-    "tab_play", "tab_learn", "tab_chill", "tab_me", "rate_shown", "rate_tap", "play_store_tap",
+    "tab_play", "tab_learn", "tab_chill", "tab_me", "rate_shown", "rate_shown_win", "rate_tap", "play_store_tap",
     "tour_start", "tour_done", "tour_skip", "fb_sent",
     "safe_open", "safe_win", "safe_fail", "safe_share",
     "hands_win", "hands_again", "hands_retry", "hands_next",
