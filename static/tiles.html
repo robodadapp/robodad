@@ -355,6 +355,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
 
 <script src="/static/radio.js?v=50"></script>
 <script src="/static/robo-xp.js?v=2"></script>
+<script src="/static/rate-ask.js?v=1"></script>
 <script src="/static/sfx.js?v=3"></script>
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/words.js"></script>
@@ -1260,6 +1261,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
   function victory(you, dad, fresh, bossOpened) {
     const d = DAD(), v = d.victory || { title: "YOU WIN!", jingle: "gamer", nextUp: "Next up: {next}." };
     const beaten = tierKey, beatenName = dadName();
+    window.RoboRate?.afterWin();   // a happy moment: ask for a Play rating (Android app, rarely)
     musicHold = true;
     if (RADIO) { if (musicOn && gestured && RADIO.jingle) RADIO.jingle(v.jingle, 0.6); else if (RADIO.playing) RADIO.stop(); }
     renderMusicBtn();
