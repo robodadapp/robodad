@@ -1,14 +1,14 @@
-# RoboDad: Google Play listing (v2, after closed-test feedback, Nov 2026)
+# RoboDad: Google Play listing (v3, ASO pass, 9 Dec 2026)
 
 Character limits are Play's own. Counts below are checked.
 
 ## App name (max 30)
-**RoboDad: AI Dad for Teens** (25)
+**RoboDad: AI Dad & Study Help** (28) — live from 9 Dec 2026; puts "study help" in the title, where Play's search weighs words most.
 
-Alternates: `RoboDad: Ask Dad Anything` (25) · `RoboDad: Advice, Games, Learn` (29)
+Alternates: `RoboDad: AI Dad for Teens` (25, previous) · `RoboDad: Ask Dad Anything` (25) · `RoboDad: Advice, Games, Learn` (29)
 
 ## Short description (max 80)
-**A dad to talk to, learn with and play against. AI dad for teens 13+.** (68)
+**Ask Dad anything: life advice, homework help, languages, maths & chess.** (70) — live from 9 Dec 2026. Play flags "No ads" here as price/promotion wording, so it stays in the full description only.
 
 The one promise (v1.80, after the O.T.T.O split): a dad to talk to, learn with and play against. Use it on the first screenshot too.
 
@@ -99,3 +99,20 @@ Before uploading: retake 1-chat once the Diwali look and its speech bubble are o
 - Content rating questionnaire: answer honestly for an AI chat feature that gives advice to teens
 - Data safety form: matches /privacy (no ads, no selling, anonymous counts only)
 - Target audience: 13+ only. Do not tick any under-13 age group, or the Families policy applies.
+
+
+## Store settings
+- Category: **Education** (moved from Lifestyle, 9 Dec 2026).
+
+## Custom store listing: India (heritage languages)
+- Audience: country = India, 50% rollout (compare with the default listing before raising it).
+- Short description: **Ask Dad anything, learn Hindi, Marathi & Bengali, plus maths help & chess.** (74)
+- Everything else copied from the default listing.
+
+## What's new (next Play release, max 500)
+New this month:
+• Analogy Lanes: 108 analogies, boss gates and rematches
+• Meteor games: Word Blaster, Phrase Meteors and Maths Meteors, plus a daily Meteor Storm
+• Crack Dad's Safe, rebuilt: faster, with a weekly Master Vault
+• Livelier dads on the home screen
+Got ideas? Me tab → Send feedback.
