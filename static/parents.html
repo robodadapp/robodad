@@ -133,12 +133,17 @@
 
 /* talk band */
 .talk{background:var(--mustard); color:var(--mustard-ink)}
-.talk .wrap{display:grid; grid-template-columns:1.2fr 1fr; gap:32px; align-items:end}
+.talk .wrap{display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center}
 .talk h2{color:var(--mustard-ink)}
-.talk p{font-size:1.1rem; max-width:52ch}
+.talk ol{margin:20px 0 0; padding:0; list-style:none; counter-reset:talk; display:grid; gap:14px; font-size:1.25rem; line-height:1.45; font-weight:700; max-width:40ch}
+.talk ol li{counter-increment:talk; display:grid; grid-template-columns:34px 1fr; gap:14px; align-items:start}
+.talk ol li::before{content:counter(talk); display:grid; place-items:center; width:34px; height:34px; margin-top:-2px; border-radius:50%; background:var(--mustard-ink); color:#fff; font-size:1rem; font-weight:900}
+.talk .why{margin-top:18px; font-size:1.05rem; font-weight:900}
 .talk .cta{display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-end}
-.talk .btn{background:var(--mustard-ink); color:#fff}
-.talk .btn.line{background:transparent; color:var(--mustard-ink); box-shadow:inset 0 0 0 2px var(--mustard-ink)}
+/* the extra classes outrank the dark-theme .btn colours in site.css, which made this label dark on dark */
+.talk .wrap .cta .btn:not(.line){background:var(--mustard-ink); color:#fff}
+.talk .wrap .cta .btn:not(.line):hover{background:#4A3500; color:#fff}
+.talk .wrap .cta .btn.line{background:transparent; color:var(--mustard-ink); box-shadow:inset 0 0 0 2px var(--mustard-ink)}
 @media (max-width:800px){ .talk .wrap{grid-template-columns:1fr} .talk .cta{justify-content:flex-start} }
 </style>
 </head>
@@ -306,7 +311,11 @@
     <div class="wrap">
       <div>
         <h2>Tonight, try this</h2>
-        <p style="margin-top:14px">Ask your teen what RoboDad told them this week, or which badge they're going for. Then tell them about your first job or your worst laundry disaster. That's the conversation RoboDad is trying to start.</p>
+        <ol>
+          <li>Ask your teen what RoboDad told them this week, or which badge they're going for.</li>
+          <li>Then tell them about your first job, or your worst laundry disaster.</li>
+        </ol>
+        <p class="why">That's the conversation RoboDad is trying to start.</p>
       </div>
       <div class="cta">
         <a class="btn" href="/">Try RoboDad yourself</a>
