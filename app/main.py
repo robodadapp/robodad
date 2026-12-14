@@ -188,7 +188,7 @@ LEARN_HOSTS = {"robodad.online", "www.robodad.online"}
 # It's always at robodad.app/otto; on its own address (OTTO_HOSTS) the root is the O.T.T.O home,
 # its game pages stay put, and RoboDad-only pages go back to robodad.app.
 OTTO_HOSTS = {h.strip().lower() for h in os.getenv("OTTO_HOSTS", "otto.robodad.app").split(",") if h.strip()}
-OTTO_PATHS = ("/otto", "/cartridge", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
+OTTO_PATHS = ("/otto", "/cartridge", "/same-both-ways", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
 # Set CANONICAL_HOST=robodad.app once that domain is live to send onrender.com visitors there.
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "").strip().lower()
 _KEEP_ON_ANY_HOST = ("/static/", "/health", "/api/", "/sw.js", "/manifest.webmanifest", "/.well-known/")
@@ -643,6 +643,12 @@ async def otto_manifest():
 @app.get("/cartridge")
 async def cartridge_page():
     return FileResponse(os.path.join(STATIC_DIR, "quest.html"), headers={"Cache-Control": "no-cache"})
+
+
+# Same Both Ways: the story cartridge (Kai, Dev and Otto), played one stage at a time.
+@app.get("/same-both-ways")
+async def same_both_ways_page():
+    return FileResponse(os.path.join(STATIC_DIR, "same-both-ways.html"), headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/quest")
