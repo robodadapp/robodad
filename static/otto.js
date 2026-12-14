@@ -489,6 +489,11 @@
     $("s2Line").textContent = getPref("robodad.otto.s2") || done
       ? "Dev's note was right: there's a time capsule in the garage, with a lock on it. It opens in the new year."
       : "Something else is hidden in the garage. Finish Season 1, and it opens in the new year.";
+    // Same Both Ways: the story cartridge, one stage at a time
+    if (getPref("robodad.sbw.stage")) {
+      $("sbwLine").textContent = "You finished Stage 1. Kai left the name blank. Stage 2, OBSERVE, is next.";
+      $("sbwGo").textContent = "Play stage 1 again";
+    }
   }
   $("shelfOpen").addEventListener("click", openOtto);
 

@@ -45,8 +45,13 @@ for icon in m.get("icons", []):
     check(f"icon {icon['src']} exists", client.get(icon["src"], headers=OTTO).status_code == 200)
 
 # shared game pages stay on the Otto address
-for path in ("/cartridge", "/stack", "/remote", "/attic", "/privacy", "/terms"):
+for path in ("/cartridge", "/same-both-ways", "/stack", "/remote", "/attic", "/privacy", "/terms"):
     check(f"otto {path} is served", client.get(path, headers=OTTO, follow_redirects=False).status_code == 200)
+
+# the Same Both Ways cartridge: its page, the age check, and a way back to Otto
+r = client.get("/same-both-ways", headers=APP)
+check("/same-both-ways is the story cartridge", r.status_code == 200 and "SAME BOTH WAYS" in r.text and "age-gate.js" in r.text and 'href="/otto"' in r.text)
+check("the Otto home links to Same Both Ways", 'href="/same-both-ways"' in client.get("/otto", headers=APP).text)
 
 # RoboDad-only pages go back to robodad.app, query kept, never off-site
 for path in ("/chess", "/tiles", "/motion", "/learn", "/parents", "/changelog"):
