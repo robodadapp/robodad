@@ -26,7 +26,7 @@ const want = (id) => !ONLY.length || ONLY.includes(id);
 // ---------- a static server that mirrors the app's page routes ----------
 function routes() {
   const src = fs.readFileSync(path.join(ROOT, "app", "main.py"), "utf8"), out = {};
-  const re = /@app\.get\("([^"]+)"\)[\s\S]{0,400}?FileResponse\(\s*os\.path\.join\(STATIC_DIR,\s*"([^"]+)"\)/g;
+  const re = /@app\.get\("([^"]+)"\)(?:(?!@app\.)[\s\S]){0,400}?FileResponse\(\s*os\.path\.join\(STATIC_DIR,\s*"([^"]+)"\)/g;
   for (let m; (m = re.exec(src));) if (!(m[1] in out) && !m[1].includes("{")) out[m[1]] = m[2];
   return out;
 }
