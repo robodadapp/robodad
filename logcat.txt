@@ -1,0 +1,213 @@
+V/WindowManagerShell(  840): Transition requested: android.os.BinderProxy@dbffd0f TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.robodad/.MainActivity } baseActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} topActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} origActivity=null realActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} numActivities=1 lastActiveTime=44562 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@273819c} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{753e7a5 app.robodad.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+I/ActivityTaskManager(  524): START u0 {flg=0x10000000 cmp=app.robodad/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+D/CoreBackPreview(  524): Window{1fc0cd2 u0 Splash Screen app.robodad}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a2d7059, mPriority=0, mIsAnimationCallback=false}
+I/app.robodad( 2995): Late-enabling -Xcheck:jni
+I/app.robodad( 2995): Using CollectorTypeCC GC.
+W/app.robodad( 2995): Unexpected CPU variant for x86: x86_64.
+W/app.robodad( 2995): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+I/ActivityManager(  524): Start proc 2995:app.robodad/u0a192 for next-top-activity {app.robodad/app.robodad.MainActivity}
+V/WindowManager(  524): Sent Transition #6 createdAt=12-15 05:26:29.137 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.robodad/.MainActivity } baseActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} topActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} origActivity=null realActivity=ComponentInfo{app.robodad/app.robodad.MainActivity} numActivities=1 lastActiveTime=44562 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b4ed99e Task{5659796 #8 type=standard A=10192:app.robodad}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{514fc7f app.robodad.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+V/WindowManager(  524):     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{b4ed99e Task{5659796 #8 type=standard A=10192:app.robodad}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xb6a241e sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{818644c Task{725817b #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xe6f1b2f sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+I/SdkSandboxManager(  524): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='app.robodad, mAppProcessToken='null'}
+W/ziparchive( 2995): Unable to open '/data/app/~~2kAcayiquBG8qYEyE71FFw==/app.robodad-8GXbxl3y_7Q6lzZZ9yNZaA==/base.dm': No such file or directory
+W/ziparchive( 2995): Unable to open '/data/app/~~2kAcayiquBG8qYEyE71FFw==/app.robodad-8GXbxl3y_7Q6lzZZ9yNZaA==/base.dm': No such file or directory
+I/ActivityManager(  524): Start proc 3048:com.google.android.webview:webview_service/u0a134 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+D/nativeloader( 2995): Configuring clns-6 for other apk /data/app/~~2kAcayiquBG8qYEyE71FFw==/app.robodad-8GXbxl3y_7Q6lzZZ9yNZaA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~2kAcayiquBG8qYEyE71FFw==/app.robodad-8GXbxl3y_7Q6lzZZ9yNZaA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.robodad
+V/GraphicsEnvironment( 2995): ANGLE GameManagerService for app.robodad: false
+V/GraphicsEnvironment( 2995): app.robodad is not listed in per-application setting
+W/app.robodad( 2995): Entry not found
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1201e1 com.android.cts.priv.ctsshim/10190} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{2c235c7 com.google.android.youtube/10139} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{2a26763 com.android.internal.display.cutout.emulation.corner/10025} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{aca16bf com.android.internal.display.cutout.emulation.double/10048} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1b4118c com.google.android.onetimeinitializer/10126} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{54c50d5 com.google.android.ext.shared/10101} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{bdd80ea com.android.internal.systemui.navbar.gestural_wide_back/10007} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9935fdb com.android.virtualmachine.res/10179} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{956ba78 com.google.android.federatedcompute/10186} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{78e2551 com.android.managedprovisioning.auto_generated_rro_product__/10024} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{48ac1b6 com.android.carrierconfig.auto_generated_rro_vendor__/10078} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{ede1eb7 com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a790624 com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{93ec58d com.android.systemui.emulation.pixel_fold/10009} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7f94342 com.android.simappdialog.auto_generated_rro_product__/10030} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{eabef53 com.android.htmlviewer/10115} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f526090 com.google.android.health.connect.backuprestore/10185} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{edf2d89 com.android.systemui.auto_generated_rro_product__/10031} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{3cff89a com.google.android.soundpicker/10136} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e67f5cb com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{529b1a8 com.google.android.configupdater/10130} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{6d204c1 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{3250466 com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{afe23a7 com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{73c4054 com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{5392bfd com.android.internal.emulation.pixel_3a/10053} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{76d00f2 com.android.internal.emulation.pixel_4a/10011} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{cdf5343 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f470dc0 com.android.internal.emulation.pixel_7a/10033} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9f18af9 com.google.android.overlay.googlewebview/10049} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9c63a3e com.google.android.hotspot2.osulogin/10175} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{919e09f com.android.simappdialog/10112} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{c6f45ec com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{336ddb5 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{4e7bc4a com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d45e7bb com.android.camera2/10148} BLOCKED
+W/app.robodad( 2995): Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d44a031 com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{3ce2469 com.google.android.deskclock/10152} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{13aeee com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1c22f8f com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1c6021c com.android.systemui.emulation.pixel_3/10015} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{39b9e25 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{90fcbfa com.android.systemui.emulation.pixel_5/10071} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{93c35ab com.android.systemui.emulation.pixel_6/10074} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{43f2408 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{20cf7a1 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a7eadc6 com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e068187 com.android.printspooler/10103} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9a678b4 com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{3e06cdd com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7a7e052 com.android.dreams.basic/10104} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a3faf23 com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{c8c6c20 com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{17bf9d9 com.google.android.as.oss/10122} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{ebfaf9e com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1541a7f com.google.android.devicelockcontroller/10176} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e1c2a4c com.android.internal.emulation.pixel_3/10046} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9a95a95 com.android.internal.emulation.pixel_4/10060} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{af327aa com.android.internal.emulation.pixel_5/10012} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{719df9b com.android.internal.emulation.pixel_6/10038} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{5079f38 com.android.internal.emulation.pixel_7/10067} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{4120b11 com.android.internal.emulation.pixel_8/10039} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{b341476 com.google.android.captiveportallogin/10114} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{cacda77 com.android.musicfx/10088} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9ad0257 com.google.android.apps.maps/10155} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f3376e4 com.google.android.modulemetadata/10146} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f7b474d com.google.android.markup/10135} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9c50202 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f0aa713 com.google.android.rkpdapp/10189} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{2231d50 com.google.android.contacts/10153} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7c20b49 com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{853c4e com.google.android.overlay.googleconfig/10055} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{36ea16f com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{624be7c com.google.android.apps.customization.pixel/10145} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f971305 com.google.android.tag/10083} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{5fccf5a com.google.android.overlay.permissioncontroller/10003} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d6de58b com.google.android.partnersetup/10124} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{83d4668 com.google.android.apps.wallpaper.nexus/10143} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9fada81 com.google.android.apps.nexuslauncher/10169} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f288726 com.google.android.nearby.halfsheet/10181} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{ad34f67 com.android.theme.font.notoserifsource/10066} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f799dbd com.google.android.safetycenter.resources/10177} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{205efb2 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{13b7b03 com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d207a80 com.google.android.connectivity.resources/10180} BLOCKED
+W/app.robodad( 2995): Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+W/app.robodad( 2995): Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+W/app.robodad( 2995): Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+W/app.robodad( 2995): Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{b2758b9 com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{970c45f com.google.android.feedback/10162} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{152beac com.google.android.printservice.recommendation/10110} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{b5bc775 com.google.android.apps.photos/10140} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{657c30a com.google.android.documentsui/10098} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{487477b com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9831998 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{22e65f1 com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a3705d6 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{6b8e057 com.google.mainline.telemetry/10151} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{b5c3744 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{1b2702d com.android.providers.partnerbookmarks/10100} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{6f5a962 com.android.wallpaper.livepicker/10090} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{4012af3 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a8783b0 com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{ff2e229 com.google.mainline.adservices/10137} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{8f9ae com.android.imsserviceentitlement/10117} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a79834f com.google.android.healthconnect.controller/10184} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9d92adc com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{eae77e5 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{8ef02ba com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{675056b com.android.internal.emulation.pixel_fold/10006} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{33c18c8 com.android.bookmarkprovider/10113} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{2d3ad61 com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{cfa9086 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{c5c8d47 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{25df974 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7bcbe9d com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7df2f12 com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{44ab6e3 com.google.android.settings.intelligence/10118} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{49f586a com.google.android.projection.gearhead/10123} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e1b38e0 com.google.android.uwb.resources/10170} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{c5215b com.android.cts.ctsshim/10191} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a2ba799 com.google.android.wifi.resources/10173} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{afd2a5e com.google.android.wifi.dialog/10174} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{367de3f com.google.android.apps.wallpaper/10161} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{cab030c com.google.android.odad/10121} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{7062455 com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{b6d8e6a com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{f061f5b com.google.android.apps.youtube.music/10156} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e8b43f8 com.android.bluetoothmidiservice/10107} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9d1b0d1 com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{57d5637 com.google.android.cellbroadcastreceiver/10188} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{c2ca7a4 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{6ef890d android.auto_generated_rro_product__/10069} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{ccd80c2 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{8c71ed3 com.google.android.inputmethod.latin/10141} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{25e9a10 android.auto_generated_rro_vendor__/10075} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d98a909 com.google.android.apps.restore/10120} BLOCKED
+I/cr_VariationsUtils( 2995): Failed reading seed file "/data/user/0/app.robodad/app_webview/variations_seed_new"
+I/cr_VariationsUtils( 2995): Failed reading seed file "/data/user/0/app.robodad/app_webview/variations_seed"
+I/ActivityManager(  524): Start proc 3121:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.robodad/org.chromium.content.app.SandboxedProcessService0:0}
+E/chromium( 2995): [ERROR:simple_index_file.cc(322)] Failed to write the temporary index file
+E/chromium( 2995): [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/app.robodad/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+E/chromium( 2995): [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+I/cr_WebViewApkApp( 3121): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+D/ConnectivityService(  524): requestNetwork for uid/pid:10192/2995 activeRequest: null callbackRequest: 77 [NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.robodad UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+D/WifiNetworkFactory(  524): got request NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.robodad UnderlyingNetworks: Null] ]
+D/UntrustedWifiNetworkFactory(  524): got request NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.robodad UnderlyingNetworks: Null] ]
+D/OemPaidWifiNetworkFactory(  524): got request NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.robodad UnderlyingNetworks: Null] ]
+D/MultiInternetWifiNetworkFactory(  524): got request NetworkRequest [ REQUEST id=78, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: app.robodad UnderlyingNetworks: Null] ]
+I/SafetyLabelChangedBroadcastReceiver(  841): received broadcast packageName: app.robodad, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+W/InputManager-JNI(  524): Input channel object '2fc3942 app.robodad/app.robodad.MainActivity (client)' was disposed without first being removed with the input manager!
+D/CoreBackPreview(  524): Window{b9c76c2 u0 app.robodad/app.robodad.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b01bd6c, mPriority=0, mIsAnimationCallback=false}
+I/IntentFilterIntentOp( 1464): Verification 2 complete. Success:false. Failed hosts:robodad.app. [CONTEXT service_id=244 ]
+I/WindowManager(  524): finishDrawing of relaunch: Window{b9c76c2 u0 app.robodad/app.robodad.MainActivity} 2627ms
+W/InputManager-JNI(  524): Input channel object '1fc0cd2 Splash Screen app.robodad (client)' was disposed without first being removed with the input manager!
+W/ziparchive(  524): Unable to open '/data/app/~~2kAcayiquBG8qYEyE71FFw==/app.robodad-8GXbxl3y_7Q6lzZZ9yNZaA==/base.dm': No such file or directory
+I/ActivityTaskManager(  524): Displayed app.robodad/.MainActivity for user 0: +3s334ms
+I/ActivityManager(  524): Start proc 3322:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+I/ImeTracker(  524): app.robodad:72b0d001: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  524): app.robodad:72b0d001: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1524): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=app.robodad fieldId=0 fieldName=null extras=null}, false)
+W/cr_AwContents( 2995): 	at org.chromium.android_webview.AwContents.m(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:10)
+W/cr_AwContents( 2995): 	at org.chromium.android_webview.AwContents.h(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:2)
+W/cr_AwContents( 2995): 	at com.android.webview.chromium.WebViewChromium.evaluateJavaScript(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:37)
+W/cr_AwContents( 2995): 	at app.robodad.MainActivity.lambda$js$3(MainActivity.java:305)
+W/cr_AwContents( 2995): 	at app.robodad.MainActivity.$r8$lambda$sjgCoF4wCzVOHfH84kwyOPTGcaA(Unknown Source:0)
+W/cr_AwContents( 2995): 	at app.robodad.MainActivity$$ExternalSyntheticLambda3.run(D8$$SyntheticClass:0)
+W/cr_AWNetworkFetcherTask( 3322): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+D/CarrierSvcBindHelper( 1059): onPackageAdded: app.robodad
+D/ImsResolver( 1059): maybeAddedImsService, packageName: app.robodad
+D/CarrierSvcBindHelper( 1059): onPackageModified: app.robodad
+D/ImsResolver( 1059): maybeAddedImsService, packageName: app.robodad
+D/ProfileInstaller( 2995): Installing profile for app.robodad
+I/AiAiEcho( 1615): AppFetcherImplV2 updateApps package:[app.robodad], userId:[0], reason:[package is added.].
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{64a7ba1 com.android.camera2/10148} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{4a9a587 com.google.android.rkpdapp/10189} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a14ccb4 com.google.android.apps.youtube.music/10156} BLOCKED
+I/AiAiEcho( 1615): AppFetcherImpl onPackageChanged app.robodad.
+I/AiAiEcho( 1615): AppIndexer Package:[app.robodad] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1615): AppFetcherImplV2 updateApps package:[app.robodad], userId:[0], reason:[package is updated.].
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{e3fbb9b com.google.android.settings.intelligence/10118} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{12e4b38 com.google.android.settings.intelligence/10118} BLOCKED
+I/BlockstoreStorage( 1464): Clearing Blockstore Data for package app.robodad [CONTEXT service_id=258 ]
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{af3f154 com.google.android.devicelockcontroller/10176} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{85d88fd com.google.android.rkpdapp/10189} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{9b8e381 com.google.android.projection.gearhead/10123} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{674ae46 com.google.android.youtube/10139} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{d41762c com.google.android.apps.maps/10155} BLOCKED
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{cebb807 com.google.android.contacts/10153} BLOCKED
+I/cr_CronetUrlRequestContext( 4309): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@64b04ba
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{a59fc9c com.google.android.settings.intelligence/10118} BLOCKED
+W/InputDispatcher(  524): Not sending touch gesture to bd16558 ActivityRecordInputSink app.robodad/.MainActivity because it has config NO_INPUT_CHANNEL
+I/AppsFilter(  524): interaction: PackageSetting{4e4ef48 app.robodad/10192} -> PackageSetting{4725d23 com.google.android.contacts/10153} BLOCKED
