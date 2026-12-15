@@ -15,7 +15,7 @@ A puzzle hunt and retro arcade for ages 13 and up. Android app, package `com.ott
 Progress is saved on the phone under `otto.*` keys.
 
 ## Try it
-`python3 -m http.server -d web 8000`, then open http://localhost:8000. For Android, every push builds `otto.aab` and `otto-test.apk`: open the run under Actions and download `otto-android`.
+`python3 -m http.server -d web 8000`, then open http://localhost:8000. For Android, every push builds `otto.aab` and `otto-test.apk` and saves them to the `otto-build` branch.
 
 ## Signing
 Play needs `otto.aab` signed with O.T.T.O's own upload key. Add `OTTO_KEYSTORE_B64`, `OTTO_KEYSTORE_PASSWORD`, `OTTO_KEY_ALIAS` and `OTTO_KEY_PASSWORD` under Settings > Secrets and variables > Actions.

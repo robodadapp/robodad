@@ -1,6 +1,6 @@
 # Checks the game, then builds the O.T.T.O Android app and opens it on a virtual phone with no network.
-# Download the results from the run's "otto-android" artifact: otto.aab (for Play Console),
-# otto-test.apk (to try on a phone) and screenshots.
+# The results go to the "otto-build" branch: otto.aab (for Play Console), otto-test.apk
+# (to try on a phone) and screenshots.
 #
 # For a bundle Play accepts, add O.T.T.O's own upload key to this repository's Actions secrets:
 #   OTTO_KEYSTORE_B64, OTTO_KEYSTORE_PASSWORD, OTTO_KEY_ALIAS, OTTO_KEY_PASSWORD
@@ -8,10 +8,11 @@
 name: O.T.T.O
 on:
   push:
+    branches-ignore: [otto-build]
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -74,7 +75,17 @@ jobs:
             sleep 25
             adb exec-out screencap -p > out/screen-1.png
             adb shell pidof com.ottopuzzlehunt.app > out/still-running.txt || echo "NOT RUNNING" > out/still-running.txt
+            adb shell input tap 540 1200
+            sleep 4
+            adb exec-out screencap -p > out/screen-2.png
             adb logcat -d -v brief | grep -E "chromium|AndroidRuntime|FATAL|ottopuzzlehunt" | tail -200 > out/logcat.txt || true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: otto-android, path: out }
+      - name: Save the results to the otto-build branch
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          mkdir -p out && cd out
+          echo "Built from ${GITHUB_SHA} on $(date -u)" > README.txt
+          git init -q -b otto-build
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "O.T.T.O build ${GITHUB_RUN_NUMBER}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" otto-build

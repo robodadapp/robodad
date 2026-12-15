@@ -1,7 +1,7 @@
 # O.T.T.O: Otto's Puzzle Hunt — Google Play listing (v2, Dec 2026)
 
 Package: `com.ottopuzzlehunt.app` (permanent once the first bundle is uploaded).
-Bundle: `otto.aab` from the Actions run, signed with O.T.T.O's own upload key.
+Bundle: `otto.aab` on the `otto-build` branch, signed with O.T.T.O's own upload key.
 
 Character limits are Play's own. Counts below are checked.
 
