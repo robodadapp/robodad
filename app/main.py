@@ -184,11 +184,6 @@ SECURITY_HEADERS = {
 APP_ORIGIN = os.getenv("APP_ORIGIN", "https://robodad.app").rstrip("/")
 PARENT_HOSTS = {"robodad.ca", "www.robodad.ca"}
 LEARN_HOSTS = {"robodad.online", "www.robodad.online"}
-# O.T.T.O (the puzzle hunt and arcade, split out of RoboDad in v1.83) runs on this same service.
-# It's always at robodad.app/otto; on its own address (OTTO_HOSTS) the root is the O.T.T.O home,
-# its game pages stay put, and RoboDad-only pages go back to robodad.app.
-OTTO_HOSTS = {h.strip().lower() for h in os.getenv("OTTO_HOSTS", "otto.robodad.app").split(",") if h.strip()}
-OTTO_PATHS = ("/otto", "/cartridge", "/quest", "/stack", "/remote", "/attic", "/privacy", "/terms", "/otto.webmanifest")
 # Set CANONICAL_HOST=robodad.app once that domain is live to send onrender.com visitors there.
 CANONICAL_HOST = os.getenv("CANONICAL_HOST", "").strip().lower()
 _KEEP_ON_ANY_HOST = ("/static/", "/health", "/api/", "/sw.js", "/manifest.webmanifest", "/.well-known/")
@@ -211,13 +206,6 @@ def _parents_page() -> HTMLResponse:
 @app.middleware("http")
 async def route_domains(request: Request, call_next):
     host, path = _host(request), request.url.path
-    if host in OTTO_HOSTS and request.method in ("GET", "HEAD"):
-        if path in ("/", ""):
-            return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
-        if not (path in OTTO_PATHS or path.startswith(_KEEP_ON_ANY_HOST)):
-            path = "/" + quote(path.lstrip("/"), safe="/-_.~@:")
-            query = f"?{request.url.query}" if request.url.query else ""
-            return RedirectResponse(f"{APP_ORIGIN}{path}{query}", status_code=302)
     redirecting_host = host in PARENT_HOSTS or host in LEARN_HOSTS or bool(CANONICAL_HOST and host.endswith(".onrender.com"))
     if request.method in ("GET", "HEAD") and redirecting_host:
         # redirects only ever point at our own site: collapse "//" and re-encode the path
@@ -392,9 +380,6 @@ class ChatRequest(BaseModel):
 
 class CodeRequest(BaseModel):
     code: str = Field(min_length=1, max_length=60)
-    family: str = Field(default="", max_length=64)          # lets the family preview the hunt early
-    hunt: int = Field(default=0, ge=0, le=6)                # the chapter this device has reached
-    otto: int = Field(default=0, ge=0, le=9)                # how many Otto's Log codes this device has entered
 
 
 # ---------------------------------------------------------------- secret codes
@@ -409,57 +394,12 @@ def _norm_code(c: str) -> str:
 EGG_HASHES = {hashlib.sha256(b"upupdowndown").hexdigest(): "cheat"}
 EGGS = {"cheat"}
 
-# The Lost Cartridge (an in-app puzzle hunt). Each answer opens the next chapter;
-# chapter 6 is the finale. Chapters open every 3 days from ARG_START (YYYY-MM-DD,
-# Toronto time). Answers are kept here only as hashes.
-# The finale's answer is LATERLAND (the game was renamed from DAD QUEST in Dec 2026). The old answer
-# stays as a silent alias so players already partway through, and old posts, still work.
-# Retire the alias 60 days after the rename ships (around early Feb 2027).
-HUNT_HASHES = {hashlib.sha256(w.encode()).hexdigest(): n for w, n in (
-    ("pressstart", 1), ("joypad", 2), ("attic", 3), ("badge", 4), ("392", 5), ("39200", 5),
-    ("laterland", 6), ("dadquest", 6))}
-ARG_START = os.getenv("ARG_START", "").strip()
-# Chapters up to this number open straight away, ahead of the 3-day calendar.
-HUNT_OPEN_THROUGH = int(os.getenv("HUNT_OPEN_THROUGH", "2") or 0)
-# RETRO (the five Daily Board letters) opens the next chapter early. Stored as a hash like the rest.
-HUNT_EARLY_HASH = hashlib.sha256(b"retro").hexdigest()
-
-
-# Otto's Log codes from the companion novel. Each opens one rung of Otto mode, in order
-# (OTTO first). They give flavour and extras, never the Season 1 prize, and never expire.
-BOOK_HASHES = {hashlib.sha256(w.encode()).hexdigest(): n for n, w in enumerate(
-    ("otto", "level", "lookup", "999", "lettuce", "select", "talktome", "ready", "playertwo"), 1)}
-
-
-def _hunt_opens(chapter: int):
-    """The date a chapter opens, or None if the hunt has no start date yet."""
-    from datetime import timedelta
-    try:
-        start = date.fromisoformat(ARG_START)
-    except ValueError:
-        return None
-    return start + timedelta(days=3 * (min(chapter, 5) - 1))
-
-
 def _toronto_today() -> date:
     from datetime import datetime
     from zoneinfo import ZoneInfo
     return datetime.now(ZoneInfo("America/Toronto")).date()
 
 
-async def _clicks_total(kind: str, name: str, since: str = "") -> int | None:
-    if not (SUPABASE_URL and SUPABASE_KEY):
-        return None
-    try:
-        r = await state["client"].get(
-            f"{SUPABASE_URL}/rest/v1/clicks?select=id&kind=eq.{kind}&name=eq.{name}"
-            + (f"&created_at=gte.{since}" if since else ""),
-            headers=_supabase_headers({"Prefer": "count=exact", "Range": "0-0"}),
-        )
-        total = r.headers.get("content-range", "").split("/")[-1]
-        return int(total) if total.isdigit() else None
-    except httpx.HTTPError:
-        return None
 FAMILY_CODE = _norm_code(os.getenv("FAMILY_CODE", ""))
 FAMILY_PROFILE = os.getenv("FAMILY_PROFILE", "").strip()[:3000]
 _code_hits: dict[str, deque] = defaultdict(deque)
@@ -586,7 +526,7 @@ async def index():
 
 # For search engines: what to index, and where the public pages are.
 # (/parents is left out of the sitemap because its home address is robodad.ca.)
-SITEMAP_PATHS = ("/", "/otto", "/learn", "/changelog", "/privacy", "/terms")
+SITEMAP_PATHS = ("/", "/learn", "/changelog", "/privacy", "/terms")
 
 
 @app.get("/robots.txt")
@@ -628,39 +568,6 @@ async def status():
     }
 
 
-@app.get("/otto")
-async def otto_page():
-    return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
-
-
-@app.get("/otto.webmanifest")
-async def otto_manifest():
-    return FileResponse(os.path.join(STATIC_DIR, "otto.webmanifest"), media_type="application/manifest+json")
-
-
-# The Lost Cartridge's game (LATERLAND) lives at /cartridge. Not /laterland: a readable URL would
-# spoil the name before the hunt is solved. /quest (its old DAD QUEST address) forwards here.
-@app.get("/cartridge")
-async def cartridge_page():
-    return FileResponse(os.path.join(STATIC_DIR, "quest.html"), headers={"Cache-Control": "no-cache"})
-
-
-@app.get("/quest")
-async def quest_page(request: Request):
-    query = f"?{request.url.query}" if request.url.query else ""
-    return RedirectResponse(f"/cartridge{query}", status_code=302)
-
-
-@app.get("/stack")
-async def stack_page():
-    return FileResponse(os.path.join(STATIC_DIR, "stack.html"), headers={"Cache-Control": "no-cache"})
-
-
-@app.get("/remote")
-async def remote_page():
-    return FileResponse(os.path.join(STATIC_DIR, "remote.html"), headers={"Cache-Control": "no-cache"})
-
-
 @app.get("/chess")
 async def chess_page():
     return FileResponse(os.path.join(STATIC_DIR, "chess.html"), headers={"Cache-Control": "no-cache"})
@@ -674,11 +581,6 @@ async def tiles_page():
 @app.get("/motion")
 async def motion_page():
     return FileResponse(os.path.join(STATIC_DIR, "motion.html"), headers={"Cache-Control": "no-cache"})
-
-
-@app.get("/attic")
-async def attic_page():
-    return FileResponse(os.path.join(STATIC_DIR, "attic.html"), headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/testers")
@@ -1272,7 +1174,7 @@ class DailyAnswer(BaseModel):
 
 @app.get("/api/chess/daily")
 async def chess_daily_today():
-    day, index = chess_daily.today_index(_toronto_today(), ARG_START)
+    day, index = chess_daily.today_index(_toronto_today())
     return {"day": day, "index": index}
 
 
@@ -1286,7 +1188,7 @@ async def chess_daily_answer(a: DailyAnswer, request: Request):
     if len(q) >= 30:
         return JSONResponse({"error": "Lots of guesses. Take a short break."}, status_code=429)
     q.append(now)
-    _, index = chess_daily.today_index(_toronto_today(), ARG_START)
+    _, index = chess_daily.today_index(_toronto_today())
     if a.index != index:                                    # only today's puzzle can be answered
         return JSONResponse({"error": "That's not today's board. Refresh and try again."}, status_code=400)
     letter = chess_daily.check(a.index, a.move)
@@ -1318,29 +1220,6 @@ async def secret_code(c: CodeRequest, request: Request):
     if egg:
         log.info("SECRET CODE: egg %s unlocked", egg)
         return {"kind": "egg", "egg": egg}
-    if digest == HUNT_EARLY_HASH:
-        if 1 <= c.hunt <= 4:                       # chapter 5 leads to the finale, which stays on the calendar
-            log.info("HUNT: chapter %s opened early with the Daily Board code", c.hunt + 1)
-            return {"kind": "hunt", "chapter": c.hunt + 1}
-        return JSONResponse({"error": "Nice work on the Daily Board. That code has nothing to open yet."}, status_code=404)
-    rung = BOOK_HASHES.get(digest)
-    if rung:
-        if rung > c.otto + 1:
-            return {"kind": "book_locked", "first": c.otto == 0}
-        log.info("OTTO: rung %s opened", rung)
-        return {"kind": "book", "rung": rung}
-    chapter = HUNT_HASHES.get(digest)
-    if chapter:
-        opens = _hunt_opens(chapter)
-        if not _is_family(c.family) and chapter > HUNT_OPEN_THROUGH and (opens is None or _toronto_today() < opens):
-            when = f"{opens:%A, %B} {opens.day}" if opens else None
-            return {"kind": "hunt_wait", "opens": when}
-        log.info("HUNT: chapter %s opened", chapter)
-        out = {"kind": "hunt", "chapter": chapter}
-        if chapter == 6 and not _is_family(c.family):   # family previews aren't counted
-            await _count("hunt", "solved", request)
-            out["solver"] = await _clicks_total("hunt", "solved", ARG_START)
-        return out
     return JSONResponse({"error": "Nope, that's not a code I know. Nice try, though."}, status_code=404)
 
 
