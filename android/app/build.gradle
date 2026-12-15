@@ -1,0 +1,49 @@
+plugins { id "com.android.application" }
+
+// The release is signed only when O.T.T.O's own upload key is passed in (see .github/workflows/android.yml).
+def ksFile = System.getenv("OTTO_KEYSTORE_FILE")
+def hasKey = ksFile && new File(ksFile).exists()
+
+android {
+    namespace "com.ottopuzzlehunt.app"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.ottopuzzlehunt.app"   // permanent once the first bundle is uploaded to Play
+        minSdk 24
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv("OTTO_VERSION_CODE") ?: "1")
+        versionName System.getenv("OTTO_VERSION_NAME") ?: "1.0.0"
+    }
+
+    // the game itself: everything in web/ is packed into the app
+    sourceSets { main { assets.srcDirs += ["../../web"] } }
+
+    signingConfigs {
+        if (hasKey) {
+            upload {
+                storeFile file(ksFile)
+                storePassword System.getenv("OTTO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("OTTO_KEY_ALIAS")
+                keyPassword System.getenv("OTTO_KEY_PASSWORD") ?: System.getenv("OTTO_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasKey) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+    implementation "androidx.webkit:webkit:1.12.1"
+    // keeps every Kotlin library part on one version, so none is packed twice
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")
+}

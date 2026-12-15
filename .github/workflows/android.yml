@@ -1,0 +1,80 @@
+# Checks the game, then builds the O.T.T.O Android app and opens it on a virtual phone with no network.
+# Download the results from the run's "otto-android" artifact: otto.aab (for Play Console),
+# otto-test.apk (to try on a phone) and screenshots.
+#
+# For a bundle Play accepts, add O.T.T.O's own upload key to this repository's Actions secrets:
+#   OTTO_KEYSTORE_B64, OTTO_KEYSTORE_PASSWORD, OTTO_KEY_ALIAS, OTTO_KEY_PASSWORD
+# Without them everything still builds, but otto.aab is unsigned.
+name: O.T.T.O
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nothing points outside this app
+        run: python3 scripts/check_standalone.py
+      - name: Play through the game (headless Chromium)
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/test_game.py
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - name: Unpack the upload key
+        if: github.event_name != 'pull_request'
+        env: { KS_B64: "${{ secrets.OTTO_KEYSTORE_B64 }}" }
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n\t ' | base64 -d > "$RUNNER_TEMP/upload.keystore"
+            echo "OTTO_KEYSTORE_FILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+          else echo "::notice::No upload key in secrets, so otto.aab is unsigned."; fi
+      - name: Build
+        env:
+          OTTO_KEYSTORE_PASSWORD: ${{ secrets.OTTO_KEYSTORE_PASSWORD }}
+          OTTO_KEY_ALIAS: ${{ secrets.OTTO_KEY_ALIAS }}
+          OTTO_KEY_PASSWORD: ${{ secrets.OTTO_KEY_PASSWORD }}
+          OTTO_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          gradle -p android --no-daemon bundleRelease assembleDebug
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/otto.aab
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/otto-test.apk
+          rm -f "$RUNNER_TEMP/upload.keystore"
+          AAPT=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2
+          $AAPT dump permissions out/otto-test.apk | tee out/permissions.txt
+          if grep -q "android.permission.INTERNET" out/permissions.txt; then echo "::error::The app asks for internet access"; exit 1; fi
+          gradle --stop || true
+      - name: Allow the virtual phone to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open it on a virtual phone
+        continue-on-error: true     # GitHub's virtual phone sometimes crashes on its own
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r out/otto-test.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb logcat -c
+            adb shell am start -n com.ottopuzzlehunt.app/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > out/screen-1.png
+            adb shell pidof com.ottopuzzlehunt.app > out/still-running.txt || echo "NOT RUNNING" > out/still-running.txt
+            adb logcat -d -v brief | grep -E "chromium|AndroidRuntime|FATAL|ottopuzzlehunt" | tail -200 > out/logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: otto-android, path: out }

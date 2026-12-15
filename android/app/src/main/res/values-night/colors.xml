@@ -1,0 +1,5 @@
+<resources>
+    <!-- O.T.T.O is dark-only, like its site and icon -->
+    <color name="sky">#0B0B0F</color>
+    <color name="icon_bg">#06080B</color>
+</resources>
