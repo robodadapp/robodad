@@ -92,6 +92,20 @@ function serve(pages) {
     });
   }
 
+  // a run in a Play tab grammar game counts towards the Grammar badges on the main page
+  if (want("badges")) await check("Motion grammar runs earn Grammar badges", async () => {
+    await open("/motion");
+    await page.evaluate(() => localStorage.setItem("robodad.motion", JSON.stringify({ best: { warp: 11, sort: 10, dash: 9 }, best8: { warp: 7 } })));
+    await open("/");
+    await page.waitForTimeout(1800);
+    const p = await page.evaluate(() => JSON.parse(localStorage.getItem("robodad.langProgress") || "{}").gram || {});
+    if (!(p.rounds >= 1) || p.best?.tm !== 7 || p.best?.spot !== 6 || p.best?.pairs !== 7 || p.best?.finish) throw new Error(`got ${JSON.stringify(p)}`);
+    const dates = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("robodad.badgeDates") || "{}")));
+    for (const id of ["gcool", "gtime", "gcake"]) if (!dates.includes(id)) throw new Error(`badge ${id} not unlocked (${dates})`);
+    if (dates.includes("ghawk")) throw new Error("ghawk unlocked too early");
+    await page.evaluate(() => ["robodad.motion", "robodad.langProgress", "robodad.badgeDates"].forEach((k) => localStorage.removeItem(k)));
+  });
+
   // 2. every motion game
   await open("/motion");
   const motion = await page.evaluate(() => Object.keys(window.__motion?.GAMES || {}));

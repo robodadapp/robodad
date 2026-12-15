@@ -182,7 +182,6 @@
       how: "A new storm every day: spelling, maths and phrase waves, one after another, with a different dad in the cockpit for each. It uses your Word Blaster level, Maths Meteors grade and this language. Finish today's storm for a +30 XP bonus.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
   };
-  const ORDER = ["sort", "lanes", "warp", "dash", "words", "phrase", "maths", "storm"];
   const S0 = store();
   const opt = Object.assign({ words: "easy", maths: "all", phrase: "fr", slow: reduced, music: true }, S0.opt || {});
 
@@ -417,7 +416,9 @@
     state = "over";
     const total = R.qs.length, perfect = R.right === total, d = store();
     d.best ||= {}; const prev = d.best[key] || 0, firstBest = R.right > prev;
-    d.best[key] = Math.max(prev, R.right); d.plays = (d.plays || 0) + 1;
+    d.best[key] = Math.max(prev, R.right);
+    if (def.xpGame === "grammar") { d.best8 ||= {}; d.best8[key] = Math.max(d.best8[key] || 0, Math.floor(R.right / total * 8)); }   // the main page turns this into grammar badges
+    d.plays = (d.plays || 0) + 1;
     const stormFirst = def.daily && R.hearts > 0 && d.stormDay !== today();   // today's storm, finished for the first time
     if (stormFirst) d.stormDay = today();
     saveStore(d);

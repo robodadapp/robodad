@@ -137,7 +137,6 @@
       beat:["Well, I'll be. You beat {n}. I'm telling everyone at the bingo hall.", "Back in my day nobody beat {n}. Today's a new day, apparently."],
       lose:["{n} still stands, sonny. Grandpa's still got it.", "Ha! {n}. Pull up a chair and try again. I'll put the kettle on."] },
   ];
-  const LOWER = ["lights", "river", "lock", "tiles"];   // lower beats Dad; in Blitz, higher does
   const rivalIdx = (k) => { const s = S(); return Math.min(DADS.length - 1, (s.rivals || {})[k] || 0); };
   const talkOn = () => !S().talkOff;
   const dadLine = (d, kind, n) => talkOn() ? pick(d[kind]).replaceAll("{n}", n)
@@ -792,7 +791,6 @@
   const CODES = {};
   const codesOf = (len) => CODES[len] ||= (function grow(pre){ if (pre.length === len) return [pre];
     const out = []; for (let d = 0; d < 10; d++) if (!pre.includes(String(d))) out.push(...grow(pre + d)); return out; })("");
-  const ALL_CODES = codesOf(3);
   const NUM = ["", "One digit is", "Two digits are", "Three digits are", "All four are"];
   const clueText = (A, B, len = 3) => A + B === 0 ? "Nothing is right" :
     [A ? `${A === len ? (len === 3 ? "All three are" : "All four are") : NUM[A]} right and in the right place` : "",
