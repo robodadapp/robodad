@@ -147,10 +147,8 @@
     zombie:   { n: 1, jit: 0.03, gap: 400, fn: (k, t) => k.tone(105, t, 0.55, { type: "sawtooth", vol: 0.09, to: 68, lp: 330, vib: 6, att: 0.06, keep: true }) },
     slide:    { n: 3, jit: 0.07, fn: (k, t, o) => { k.noise(t, 0.09, { freq: [800, 950, 700][o.v], to: [1400, 1200, 1100][o.v], q: 1.2, vol: 0.11 }); k.tone(160, t + 0.07, 0.05, { type: "triangle", vol: 0.08, to: 120 }); } },
 
-    // ---- arcade and prize counter
-    ticket:      { n: 2, jit: 0.04, fn: (k, t, o) => { for (let i = 0; i < 6; i++) k.noise(t + i * 0.045, 0.02, { freq: [2800, 3100][o.v] + i * 60, q: 4, vol: 0.1 }); } },
+    // ---- coins and prizes
     coin:        { n: 2, jit: 0, fn: (k, t, o) => { k.tone(mtof(83), t, 0.07, { type: "square", vol: 0.1, keep: true }); k.tone(mtof([88, 90][o.v]), t + 0.07, 0.3, { type: "square", vol: 0.1, keep: true }); } },
-    counterBell: { n: 1, jit: 0, fn: (k, t) => { k.bell(mtof(96), t, 0.12, 1.4); k.bell(mtof(103), t + 0.02, 0.05, 1); } },
     prize:       { n: 1, jit: 0, gap: 500, fn: (k, t) => { k.bell(mtof(96), t, 0.1, 1.2); [84, 88, 91, 96, 100].forEach((m, i) => k.tone(mtof(m), t + 0.1 + i * 0.07, 0.3, { type: "triangle", vol: 0.09, keep: true })); } },
 
     // ---- the daily chest

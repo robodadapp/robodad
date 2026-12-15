@@ -55,7 +55,6 @@ pipeline in charge of grounding and safety.
 | Little touches | None | RoboDad nods when you send a message or earn a plate; new belt plates get a gold shine; a gold ring around his avatar counts down the focus timer (green on breaks) |
 | Quick controls | None | A **speech bubble** (voice) and a **thought bubble** (music) beside the header avatar. One tap toggles; a caption shows the current voice or station with a **Change** button that opens the list. The thought bubble shows the look's animated player while music plays; the speech bubble bounces while RoboDad reads aloud and shows a word during some idle moves |
 | Changelog | None | A "What's new" page at `/changelog` (linked in Settings and under the chat) listing every release from the original version to now |
-| Play Store testers | None | **Help test RoboDad** page at `/testers` with a QR code (`static/testers-qr.png`): adults sign up with their Android Gmail, a live "x of 12" meter counts sign-ups, and emails are stored in a private Supabase `testers` table (duplicates ignored, spam honeypot) |
 | Audience | Kids, terminal only | Teens 13+: teen persona, teen topics (first jobs, life after high school, healthy relationships, peer pressure, budgeting, driving), neutral birth-year age check, optional nickname, privacy page |
 | Memory | None, every message stands alone | Remembers the last 16 messages of the conversation |
 | Out-of-scope questions ("help me cook pasta") | Fallback: "I didn't quite catch that" | Real answer, in RoboDad's voice |
@@ -327,22 +326,6 @@ then asks the provider for its current models and picks a chat model.
   the audio to their speech service); nothing is recorded by RoboDad.
 - Keyword guardrails can miss things. Anyone running RoboDad publicly for real
   teens should add a moderation API and human review.
-
-## Collecting Play Store testers
-
-Google needs 12 testers for 14 days before a new personal developer account can publish. Share `https://robodad.app/testers` (or print `static/testers-qr.png`). Sign-ups land in Supabase:
-
-```sql
-create table if not exists testers (
-  id bigint generated always as identity primary key,
-  created_at timestamptz default now(),
-  email text unique not null,
-  first_name text
-);
-alter table testers enable row level security;
-```
-
-When testing opens, copy the emails from **Table Editor → testers** into Play Console → Testing → Closed testing → Testers (email list). Delete the rows when testing is finished, as the privacy page promises.
 
 ## Voice limits (free tier)
 

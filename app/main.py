@@ -583,21 +583,11 @@ async def motion_page():
     return FileResponse(os.path.join(STATIC_DIR, "motion.html"), headers={"Cache-Control": "no-cache"})
 
 
+# The closed test is over and RoboDad is on Google Play, so old links and the printed QR code go to the listing.
 @app.get("/testers")
-async def testers_page():
-    return FileResponse(os.path.join(STATIC_DIR, "testers.html"), headers={"Cache-Control": "no-cache"})
-
-
-TESTER_GOAL = int(os.getenv("TESTER_GOAL", "12"))
-_EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,24}$")
-
-
-class TesterSignup(BaseModel):
-    email: str = Field(max_length=254)
-    first_name: str = Field(default="", max_length=40)
-    adult: bool = False
-    android: bool = False
-    website: str = Field(default="", max_length=200)  # honeypot: real people leave this empty
+async def testers_done():
+    ref = quote("utm_source=testers&utm_medium=old_link", safe="")
+    return RedirectResponse(f"https://play.google.com/store/apps/details?id=app.robodad&referrer={ref}", status_code=302)
 
 
 def _supabase_headers(extra: dict | None = None) -> dict:
@@ -605,64 +595,6 @@ def _supabase_headers(extra: dict | None = None) -> dict:
     if not SUPABASE_KEY.startswith("sb_"):
         h["Authorization"] = f"Bearer {SUPABASE_KEY}"
     return h | (extra or {})
-
-
-_count_cache = {"at": 0.0, "value": None}
-
-
-async def _tester_count(fresh: bool = False) -> int | None:
-    if not (SUPABASE_URL and SUPABASE_KEY):
-        return None
-    if not fresh and time.monotonic() - _count_cache["at"] < 60:
-        return _count_cache["value"]
-    try:
-        r = await state["client"].get(
-            f"{SUPABASE_URL}/rest/v1/testers?select=id",
-            headers=_supabase_headers({"Prefer": "count=exact", "Range": "0-0"}),
-        )
-        total = r.headers.get("content-range", "").split("/")[-1]
-        value = int(total) if total.isdigit() else None
-        _count_cache.update(at=time.monotonic(), value=value)
-        return value
-    except (httpx.HTTPError, ValueError):
-        return None
-
-
-@app.get("/api/testers/count")
-async def tester_count():
-    return {"count": await _tester_count(), "goal": TESTER_GOAL}
-
-
-@app.post("/api/testers")
-async def tester_signup(t: TesterSignup, request: Request):
-    """Google Play closed-test sign-up. Stores only the email and an optional first name."""
-    if _rate_limited(_client_ip(request), _misc_hits, _MISC_MAX_HITS):
-        return JSONResponse({"error": "Too many tries. Wait a minute, then try again."}, status_code=429)
-    if t.website:  # a bot filled in the hidden field
-        return {"ok": True, "count": await _tester_count(), "goal": TESTER_GOAL}
-    email = t.email.strip().lower()
-    if not _EMAIL_RE.match(email):
-        return JSONResponse({"error": "That email address doesn't look right. Check it and try again."}, status_code=400)
-    if not (t.adult and t.android):
-        return JSONResponse({"error": "Please confirm you're 18 or older and have an Android phone."}, status_code=400)
-    name = clean_nickname(t.first_name)
-    log.info("TESTER signup: %s", email.split("@")[0][:2] + "***@" + email.split("@")[-1])
-    if not (SUPABASE_URL and SUPABASE_KEY):
-        log.warning("Tester sign-up not stored (no database configured)")
-        return JSONResponse({"error": "Sign-ups aren't open yet. Please try again later."}, status_code=503)
-    try:
-        r = await state["client"].post(
-            f"{SUPABASE_URL}/rest/v1/testers?on_conflict=email",
-            headers=_supabase_headers({"Prefer": "return=minimal,resolution=ignore-duplicates"}),
-            json={"email": email, "first_name": name},
-        )
-        if r.status_code >= 300:
-            log.warning("Tester insert failed %s: %s", r.status_code, r.text[:300])
-            return JSONResponse({"error": "Something went wrong saving your sign-up. Please try again."}, status_code=502)
-    except httpx.HTTPError as exc:
-        log.warning("Supabase unreachable for tester sign-up: %s", exc)
-        return JSONResponse({"error": "Something went wrong saving your sign-up. Please try again."}, status_code=502)
-    return {"ok": True, "count": await _tester_count(fresh=True), "goal": TESTER_GOAL}
 
 
 # ---------------------------------------------------------------- learning hub + link tracking
@@ -684,7 +616,7 @@ TRACK_SOURCES = {
     "pin": "pinterest", "community": "community",
 }
 INTEREST_TOPICS = {
-    "math", "science", "coding", "lang:pa", "lang:tl", "lang:zh", "lang:ta", "lang:ur", "lang:ar", "lang:mr",
+    "math", "coding", "lang:pa", "lang:tl", "lang:zh", "lang:ta", "lang:ur", "lang:ar", "lang:mr",
     "lang:gu", "lang:bn", "lang:te", "lang:tcy", "lang:ko", "lang:ja", "lang:pt", "lang:it", "lang:de", "lang:other",
 }
 _counted: dict[str, deque] = defaultdict(deque)
