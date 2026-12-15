@@ -2392,7 +2392,6 @@ textarea::placeholder{color:var(--muted)}
       <p class="ch-text"></p>
       <div class="ch-row"><button class="primary ch-done" type="button">Done it!</button><small class="ch-count"></small></div>
     </section>
-    <div class="tiles"><a class="tile" href="/otto" id="playOtto" hidden><span class="t-ico" aria-hidden="true"><svg><use href="#ic-cart"/></svg></span><b>Hunt and arcade moved</b><small>Your progress is waiting in O.T.T.O</small></a></div>
   </div>
 </div>
 
@@ -2654,14 +2653,14 @@ textarea::placeholder{color:var(--muted)}
 
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
-<script src="/static/brainteasers.js?v=8"></script>
-<script src="/static/brain.js?v=23"></script>
+<script src="/static/brainteasers.js?v=9"></script>
+<script src="/static/brain.js?v=24"></script>
 <script src="/static/words.js?v=1"></script>
-<script src="/static/vocab.js?v=2"></script>
+<script src="/static/vocab.js?v=3"></script>
 <script src="/static/grammar.js?v=7"></script>
 <script src="/static/tiles-badges.js?v=3"></script>
 <script src="/static/radio.js?v=50"></script>
-<script src="/static/sfx.js?v=3"></script>
+<script src="/static/sfx.js?v=4"></script>
 <script src="/static/sleep.js?v=1"></script>
 <script src="/static/avatars.js?v=52"></script>
 <script src="/static/dad-clips.js?v=3"></script>
@@ -4181,9 +4180,10 @@ const PLAYERS = {
     const next = ids.find(id => !isEarned(BADGES[id]));
     return `<p class="g-badges">🏅 <b>${got.length} of ${ids.length} badges</b>${next ? ` · next up: <b>${esc(BADGES[next].name)}</b>, ${esc(BADGES[next].todo.charAt(0).toLowerCase() + BADGES[next].todo.slice(1))}` : " · all collected. Legend!"}</p>`;
   }
-  BADGES.cartridge = { id:"cartridge", name:"Cartridge Found", did:"Solved The Lost Cartridge and found what was on it.", rar:"legendary", secret:true, check: () => !!getPref("robodad.hunt.done") };
+  // a retired badge: only people who already earned it still see it
+  if (getPref("robodad.hunt.done")) BADGES.cartridge = { id:"cartridge", name:"Cartridge Found", did:"Solved The Lost Cartridge and found what was on it.", rar:"legendary", secret:true, check: () => !!getPref("robodad.hunt.done") };
   ICONS.cartridge = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v6H8zM8 17h2M14 17h2"/>';
-  const BONUS = [...SETS.map(([id]) => id), "challenge", "cartridge"];
+  const BONUS = [...SETS.map(([id]) => id), "challenge", ...(BADGES.cartridge ? ["cartridge"] : [])];
   const isBonus = (b) => !!(b.set || b.special || b.secret);
   const CH_KEY = "robodad.challenges";
   let chDone = []; try { chDone = JSON.parse(localStorage.getItem(CH_KEY) || "[]") || []; } catch { chDone = []; }
@@ -4670,7 +4670,7 @@ const PLAYERS = {
       };
       setTimeout(go, 300);
     } }
-  // ?ask=… (from the cartridge game's Dad Facts) puts a question in the chat box, ready to send
+  // ?ask=… puts a question in the chat box, ready to send
   { const ask = new URLSearchParams(location.search).get("ask");
     if (ask) {
       window.history.replaceState?.(null, "", location.pathname);
@@ -5197,16 +5197,9 @@ const PLAYERS = {
     const on = tabNow();
     document.querySelectorAll(".tab").forEach(t => { if (t.dataset.tab === on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   }
-  // Played the hunt or the arcade here before v1.83? One tile in Play points to O.T.T.O, where that progress lives now.
-  // New players never see it: RoboDad's Play is only games against Dad.
-  const ottoPlayer = () => {
-    if (getPref("robodad.hunt") || getPref("robodad.otto") || getPref("robodad.egg.dadquest")) return true;
-    try { return (JSON.parse(getPref("robodad.arcade") || "{}").lifetime || 0) > 0; } catch { return false; }
-  };
   // what the Play hub needs from this page: your dad's face and your nickname
   window.RDPlay = { avatar: () => AV?.AVATARS?.[avKind]?.svg || "", name: () => (getPref("robodad.nickname") || "").trim() };
   function refreshSheets(){
-    $("playOtto").hidden = !ottoPlayer();
     try { window.PlayHub?.render(); } catch (e) { console.warn("Play hub", e); }
     $("meName").textContent = nickname ? `RoboDad calls you ${nickname}` : "What RoboDad calls you";
   }
@@ -5698,12 +5691,11 @@ const PLAYERS = {
   requestAnimationFrame(tkStep);
 
   // Ticker chips that do something instead of asking the AI: open a feature, or a short scripted whisper
-  // from RoboDad. (The hunt whispers left with the hunt for O.T.T.O in v1.83; the book one points there.)
+  // from RoboDad.
   const WHISPERS = {
     book: () => ({
       ask: "Is there a book about you, Dad?",
-      say: "Between you and me? There's a story being written about a robot, a kid and a lost cartridge. Its puzzle hunt already has an app of its own: O.T.T.O. Fair warning, Otto thinks he's funnier than me. He isn't.",
-      btn: ["Open O.T.T.O", () => { location.href = "/otto"; }],
+      say: "About me? It'd be four hundred pages of me looking for my glasses, and they're on my head the whole time. Want a better story? Tell me about your day.",
     }),
   };
   function whisper(key){
@@ -5786,12 +5778,9 @@ const PLAYERS = {
     const code = codeInput.value.trim(); if (!code) return;
     $("codeGo").disabled = true;
     try {
-      const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code, family: getPref("robodad.family") || "" }) });
+      const r = await fetch("/api/code", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ code }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { codeMsg.textContent = j.error || "Hmm, that didn't work. Try again."; codeMsg.hidden = false; return; }
-      if (["hunt", "hunt_wait", "book", "book_locked"].includes(j.kind)) {   // hunt answers and Otto's Log codes moved to O.T.T.O
-        codeMsg.innerHTML = 'That one belongs to O.T.T.O, where the puzzle hunt lives now. <a href="/otto">Enter it in O.T.T.O →</a>'; codeMsg.hidden = false; return;
-      }
       codeDlg.hidden = true;
       const head = AV ? `<svg viewBox="0 0 64 64" aria-hidden="true">${AV.AVATARS[avKind].svg}</svg>` : "";
       if (j.kind === "family") {

@@ -1,7 +1,7 @@
-"""The Daily Board: one chess puzzle a day, tied to The Lost Cartridge hunt.
+"""The Daily Board: one chess puzzle a day, with a letter to collect for each one.
 
 Five mate-in-one puzzles cycle by day. Solving one gives a letter; the five letters spell RETRO,
-which opens the next hunt chapter early (see /api/code). Solutions are stored only as hashes of
+which unlocks the Legend board. Solutions are stored only as hashes of
 "<index>:<move>", and a letter is only ever sent after a correct answer.
 """
 
@@ -18,16 +18,12 @@ SOLUTION_HASHES = [
     "930738af896ce9c5d25541a866ed963ecd418f713aa919fa423e3324323db9de",
     "4c4b237678372069ac8b6a69b660208040e6173b4249e560e770627920eb8f66",
 ]
-FALLBACK_START = date(2026, 11, 9)
+START = date(2026, 10, 1)   # day 0
 
 
-def today_index(today: date, arg_start: str) -> tuple[int, int]:
-    """Return (day number, puzzle index) for a date. Day 0 is the hunt start, or a fixed date."""
-    try:
-        start = date.fromisoformat(arg_start)
-    except ValueError:
-        start = FALLBACK_START
-    day = max(0, (today - start).days)
+def today_index(today: date) -> tuple[int, int]:
+    """Return (day number, puzzle index) for a date. Day 0 is START."""
+    day = max(0, (today - START).days)
     return day, day % len(SOLUTION_HASHES)
 
 

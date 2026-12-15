@@ -10,7 +10,7 @@ Alternates: `RoboDad: AI Dad for Teens` (25, previous) · `RoboDad: Ask Dad Anyt
 ## Short description (max 80)
 **Ask Dad anything: life advice, homework help, languages, maths & chess.** (70) — live from 9 Dec 2026. Play flags "No ads" here as price/promotion wording, so it stays in the full description only.
 
-The one promise (v1.80, after the O.T.T.O split): a dad to talk to, learn with and play against. Use it on the first screenshot too.
+The one promise: a dad to talk to, learn with and play against. Use it on the first screenshot too.
 
 Alternates:
 - `An AI dad for teens 13+: real advice, learning, chess and word games.` (69)

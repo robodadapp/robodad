@@ -66,5 +66,9 @@ check("a missing API route still answers in JSON", r.status_code == 404 and r.he
 r = client.get("/no-such-page")
 check("a missing page answers in JSON when no page was asked for", r.status_code == 404 and r.headers["content-type"].startswith("application/json"))
 
+# the puzzle hunt and arcade are a separate app: none of its pages or files are served from here
+for path in ("/otto", "/cartridge", "/quest", "/stack", "/remote", "/attic", "/otto.webmanifest", "/static/otto.js", "/static/arcade.js"):
+    check(f"{path} is not here", client.get(path, follow_redirects=False).status_code == 404)
+
 print("\nall good" if not failed else f"\n{failed} failed")
 sys.exit(1 if failed else 0)

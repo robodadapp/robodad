@@ -48,7 +48,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- links to this app's own address (robodad.app, or otto.robodad.app for O.T.T.O) open in the app directly (verified App Link; requires
+            <!-- links to robodad.app open in the app directly (verified App Link; requires
                  /.well-known/assetlinks.json on robodad.app matching the Play signing cert) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
