@@ -61,7 +61,7 @@ import java.util.Set;
  */
 public class MainActivity extends Activity {
 
-    // Set per app in build.gradle (RoboDad or O.T.T.O).
+    // Set in build.gradle.
     private static final String START_URL = BuildConfig.START_URL;
     private static final Set<String> OUR_HOSTS = new HashSet<>(Arrays.asList(BuildConfig.OUR_HOSTS.split(",")));
     private static final Set<String> OUR_ORIGINS = new HashSet<>();
