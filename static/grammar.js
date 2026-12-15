@@ -480,7 +480,5 @@
       box = container; bridge = br; render();
     },
     tab(name){ tab = name; render(); },
-    // straight into a round from the Play hub: tm, pairs, spot or finish
-    play(kind){ if (!box || !["tm", "pairs", "spot", "finish"].includes(kind)) return; tab = kind === "tm" || kind === "pairs" ? "tense" : "compare"; render(); startRound(kind); },
   };
 })();

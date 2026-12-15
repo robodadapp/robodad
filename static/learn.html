@@ -133,8 +133,7 @@
 @media (max-width:700px){ .study{grid-template-columns:1fr} }
 
 /* coming soon */
-.soon{display:grid; grid-template-columns:1fr 1fr; gap:14px}
-@media (max-width:700px){ .soon{grid-template-columns:1fr} }
+.soon{display:grid; gap:14px; max-width:640px}
 .soon div{display:grid; grid-template-columns:auto 1fr auto; gap:6px 16px; align-items:center; padding:18px 20px; border-radius:var(--r-md); border:2px dashed var(--line)}
 .soon svg{width:52px; height:52px; overflow:visible; grid-row:span 2}
 .soon b{font-size:1.1rem}
@@ -171,7 +170,7 @@
         <div class="staff" aria-label="Your teachers">
           <figure><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-professor"/></svg><figcaption>Professor Dad<br>maths</figcaption></figure>
           <figure><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-bookworm"/></svg><figcaption>Bookworm Dad<br>languages</figcaption></figure>
-          <figure><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-labdad"/></svg><figcaption>Lab Dad<br>science, soon</figcaption></figure>
+          <figure><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-labdad"/></svg><figcaption>Lab Dad<br>brain teasers</figcaption></figure>
           <figure><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-coach"/></svg><figcaption>Coach Dad<br>badges</figcaption></figure>
         </div>
       </section>
@@ -291,9 +290,8 @@
 
   <section class="subject" id="next" aria-labelledby="nextH">
     <div class="wrap">
-      <div class="s-head"><div><h2 id="nextH">Coming next</h2><p class="lede">Tell Dad what you want. The most-asked-for subject gets built first.</p></div></div>
+      <div class="s-head"><div><h2 id="nextH">Coming next</h2><p class="lede">Want this one? Tell Dad, so he knows to build it.</p></div></div>
       <div class="soon">
-        <div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-labdad"/></svg><b>Science</b><p>Physics, chemistry and biology basics with everyday dad examples.</p><button class="btn line small" type="button" data-topic="science">I want this</button></div>
         <div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-gamer"/></svg><b>Coding</b><p>How computers think, and your first lines of code.</p><button class="btn line small" type="button" data-topic="coding">I want this</button></div>
       </div>
       <p class="thanks" id="subjThanks" aria-live="polite"></p>
@@ -317,7 +315,7 @@
       </div>
       <div><h4>RoboDad</h4><ul><li><a href="/">Open the app</a></li><li><a href="/chess">Chess</a></li><li><a href="/tiles">Tile Talk</a></li><li><a href="/changelog">What's new</a></li></ul></div>
       <div><h4>Follow along</h4><ul><li><a href="https://www.instagram.com/robodadapp/" rel="noopener">Instagram</a></li><li><a href="https://www.tiktok.com/@robodadapp" rel="noopener">TikTok</a></li><li><a href="https://www.youtube.com/@robodadapp" rel="noopener">YouTube</a></li><li><a href="https://x.com/robodadapp" rel="noopener">X</a></li></ul></div>
-      <div><h4>For grown-ups</h4><ul><li><a href="https://robodad.ca">How RoboDad keeps teens safe</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li></ul></div>
+      <div><h4>For grown-ups</h4><ul><li><a href="/parents">How RoboDad keeps teens safe</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li></ul></div>
     </div>
     <div class="foot-fine">
       <p>In an emergency, call 911. Kids Help Phone: 1-800-668-6868, or text CONNECT to 686868.</p>
@@ -326,7 +324,7 @@
   </div>
 </footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
-<script src="/static/avatars.js?v=52"></script>
+<script src="/static/avatars.js?v=53"></script>
 <script src="/static/site/site.js?v=1"></script>
 <script>
 (function(){

@@ -35,7 +35,6 @@
   };
   const eyesOf = (o = {}) => eye("l", 23, o.l || o) + eye("r", 41, o.r || o);
   const brows = (l, r, w = 1.7) => `<path class="brow brow-l" d="${l}" fill="none" stroke="${FACE}" stroke-width="${w}" stroke-linecap="round"/><path class="brow brow-r" d="${r}" fill="none" stroke="${FACE}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const softBrows = brows("M19.5 24.7 Q23 22.9 26.5 24.5", "M37.5 24.5 Q41 22.9 44.5 24.7");
   const line = (d, w = 2.4) => `<path class="mouth" d="${d}" fill="none" stroke="${FACE}" stroke-width="${w}" stroke-linecap="round"/>`;
   const MOUTH = {
     smirk: line("M25.8 40.2 Q32 43.6 38.8 38.2"),                // one corner up
@@ -530,7 +529,6 @@
   const HAIR_PARTS = { fifties:3, modern:2, eighties:2, nineties:1, chef:1, skater:1, gamer:2, bucket:1, dracula:3, filmi:2, festive:1,
     xmas:0, lucky:3, eiddad:1, grandpa:0, professor:4, labdad:1, bookworm:4, coach:1, dojo:2 };
   const HAIRS = { drawn:"As drawn", bald:"Bald", grey:"Grey temples", curls:"Curls" };
-  const HATTED = new Set(["nineties", "chef", "skater", "bucket", "xmas", "coach"]);   // their hat sits on top, so curls only show at the sides
   // Curls: his own haircut, curled. The same outline gets a scalloped edge (round dots along it) and a ring of curl marks inside,
   // so the hair keeps his silhouette instead of growing a new one. Hat dads' sideburns curl the same way.
   const pathBox = (d) => {
