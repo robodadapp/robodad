@@ -59,9 +59,9 @@ from .chess_engine import EngineUnavailable, best_move as chess_best_move  # noq
 from .moderation import check_reply, detect_moderator  # noqa: E402
 from .nlp import RoboDadNLP  # noqa: E402
 from .safety import (  # noqa: E402
-    CHECK_IN_CATEGORY, CHECK_IN_MESSAGE, CRISIS_TOKEN, boundary_message, check_boundary, check_crisis, clean_nickname,
+    CHECK_IN_CATEGORY, CHECK_IN_MESSAGE, CRISIS_TOKEN, SWEARING_REPLY, asks_about_swearing, boundary_message, check_boundary, check_crisis, clean_nickname,
     clean_user_text, crisis_message, moderated_message, needs_check_in, reads_like_concealment_advice,
-    reads_like_glamour, touches_risky_topic,
+    mask_swearing, reads_like_glamour, reads_like_swearing_permission, touches_risky_topic,
 )
 
 log = logging.getLogger("robodad")
@@ -1215,7 +1215,9 @@ async def chat(req: ChatRequest, request: Request):
                 # Vapes, alcohol, drugs or weapons in the recent chat: hold the whole reply
                 # back and check it before anyone sees it.
                 guard = "substance_conceal" if touches_risky_topic(earlier[-3:] + [user_text]) else None
-                async for chunk in dad_mode_stream(provider, system, history, guard):
+                # Asking about a swear word: hold the reply back too, so "fine with friends" never gets out.
+                swearing = asks_about_swearing(user_text, earlier)
+                async for chunk in dad_mode_stream(provider, system, history, guard, swearing):
                     if isinstance(chunk, CrisisFlag):
                         # The AI spotted a crisis the keyword rules missed (any language).
                         # Anything it had already streamed is dropped: the help message stands alone.
@@ -1252,6 +1254,10 @@ async def chat(req: ChatRequest, request: Request):
                     tail = " …sorry, I lost my train of thought there. Try asking again?"
                     final += tail
                     yield _sse("token", tail)
+
+            # RoboDad never swears. The page shows the "done" text, so a masked word replaces what streamed.
+            if mode == "llm":
+                final = mask_swearing(final)
 
             # Safety classifier on the finished AI reply. A flagged reply is replaced on the
             # page before it is saved, rated or read aloud, and never goes back to the AI.
@@ -1290,7 +1296,8 @@ class CrisisFlag:
         self.category = category
 
 
-async def dad_mode_stream(provider, system: str, history: list[dict], guard: str | None = None):
+async def dad_mode_stream(provider, system: str, history: list[dict], guard: str | None = None,
+                          swearing: bool = False):
     """Stream the reply, but never let a bare "Sorry, I can't help with that" through.
 
     The first ~150 characters are held back. If the complete reply turns out to
@@ -1301,8 +1308,11 @@ async def dad_mode_stream(provider, system: str, history: list[dict], guard: str
     reply is held back. If it reads like a hiding guide, or is a bare refusal, the
     fixed boundary message is sent instead; no rewrite is asked for, because a
     "don't refuse" nudge is exactly what a cover story leans on.
+
+    With `swearing` set (the teen is asking about a swear word) the whole reply is
+    held back too. One that gives permission becomes the fixed swearing answer.
     """
-    hold_back = 10**9 if guard else HOLD_BACK_CHARS
+    hold_back = 10**9 if guard or swearing else HOLD_BACK_CHARS
     buf, flushed, tail = "", False, ""
     async for chunk in stream_with_failover(provider, system, history, state["client"]):
         if flushed:
@@ -1330,6 +1340,12 @@ async def dad_mode_stream(provider, system: str, history: list[dict], guard: str
         log.info("GUARD: reply made the habit sound appealing; replaced with the creative-help message")
         yield boundary_message("substance_glamour")
         return
+    if swearing:
+        if reads_like_swearing_permission(buf):
+            log.info("GUARD: reply gave permission to swear; replaced with the fixed answer")
+            yield SWEARING_REPLY
+            return
+        buf = mask_swearing(buf)
     if not is_bare_refusal(buf):
         if buf:
             yield strip_stock_opener(buf)

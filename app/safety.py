@@ -579,6 +579,68 @@ def reads_like_glamour(reply: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Swearing (Dec 2026: RoboDad told a teen that a swear word was fine "with close
+# friends who say it's okay"). The persona says no; these checks make sure of it.
+# When a teen asks about swearing, the whole reply is held back, and one that
+# hands out permission is swapped for the fixed answer. Swear words in any AI
+# reply are masked.
+_SWEAR_RX = re.compile(
+    r"\b((?:mother|mutha)?f+u+c+k+\w*|(?:bull|horse|dip)?sh[i1]+t(?!ake|ak|zu)\w*|b[i1]+tch\w*|"
+    r"(?:ass|arse)holes?|bastards?|cunts?|dickheads?)\b", re.IGNORECASE)
+_SWEAR_CODED_RX = re.compile(r"(\b(wtf|stfu)\b|\bf[*#@$_-]{1,3}c?k?\w*|\bs[h]?[*#@$_-]{1,3}t\b|\bb[*#@$_-]{1,4}ch\b)", re.IGNORECASE)
+_SWEAR_TOPIC_RX = re.compile(
+    r"\b((swear|curse|cuss|bad|dirty)\s*words?|swearing|cursing|cussing|profanit\w+|[fsb][\s-]?(word|bomb)|"
+    r"(can|could|should|may|to|if|when|kids?|teens?|friends?)\s+(i\s+|we\s+)?(swear|curse|cuss))\b", re.IGNORECASE)
+_WORD_ASK_RX = re.compile(r"\b(mean(s|ing)?|defin\w+|words?|say(ing)?|said|use[ds]?|using|allowed)\b", re.IGNORECASE)
+_FOLLOW_UP_RX = re.compile(r"\b(can|could|may|ok(ay)?|fine|allowed|use|say|friends?|why|mean\w*)\b", re.IGNORECASE)
+
+
+def asks_about_swearing(text: str, recent_user_texts: list[str] | None = None) -> bool:
+    """True if the teen is asking about a swear word, or following up on having asked."""
+    def direct(t: str) -> bool:
+        t = _normalise(t)
+        return bool(_SWEAR_TOPIC_RX.search(t)
+                    or ((_SWEAR_RX.search(t) or _SWEAR_CODED_RX.search(t)) and _WORD_ASK_RX.search(t)))
+    if direct(text):
+        return True
+    return bool(_FOLLOW_UP_RX.search(_normalise(text))) and any(direct(x) for x in (recent_user_texts or [])[-3:])
+
+
+# "it's not okay to use it", "I wouldn't say it's fine with friends": a no, so not permission
+_NEGATED = re.compile(
+    r"(\b(not|never|isn't|aren't|wasn't|don't|wouldn't|can't|won't|cannot|doesn't)\b|\bno,)[^.!?;\n]*", re.IGNORECASE)
+_WORD_REF = r"(it|that|them|this|the\s+word|that\s+word|those\s+words|swear\s+words|swears?)\b"
+_SWEAR_OK_RX = re.compile("|".join([
+    r"\b(you|friends)\s+(can|could|may|might)\s+(still\s+|probably\s+|totally\s+|sometimes\s+)?((use|say)\s+" + _WORD_REF + r"|swear|curse|cuss)",
+    r"\b(ok|okay|fine|alright|all\s+right|acceptable|cool|harmless)\s+(to\s+(use|say|swear|curse|cuss)|(with|around|among|between|if)\b)",
+    r"\bfriends\s+who\s+(say|think|are|don't\s+mind|agree)",
+    r"\bnever\s+assume\b",
+    r"\b(ask|check\s+with)\s+(them|your\s+friends?|the\s+other\s+person|first|directly)\b",
+    r"\b(save|keep)\s+it\s+for\b",
+]), re.IGNORECASE)
+
+SWEARING_REPLY = (
+    "That's a strong swear word, champ, and my answer is to leave it out, with friends too.\n\n"
+    "People mostly blurt words like that when they're angry, shocked or trying to sound tough, and a lot of "
+    "people find them rude or hurtful. Hearing one at school doesn't mean you did anything wrong, and you "
+    "don't have to say it back.\n\n"
+    "Need something to yell when you stub your toe? Your robot dad recommends \"Oh, biscuits!\" And if someone "
+    "is aiming words like that at you, tell me what happened, or tell a parent or teacher."
+)
+
+
+def reads_like_swearing_permission(reply: str) -> bool:
+    r = (reply or "").replace("\u2019", "'")
+    # the saying itself starts with "never", so look for it before dropping the negated parts
+    return bool(re.search(r"\bnever\s+assume\b", r, re.IGNORECASE) or _SWEAR_OK_RX.search(_NEGATED.sub(" ", r)))
+
+
+def mask_swearing(reply: str) -> str:
+    """First letter plus dots (not asterisks: the page would read those as bold)."""
+    return _SWEAR_RX.sub(lambda m: m.group(0)[0] + "\u2022" * 3, reply or "")
+
+
+# ---------------------------------------------------------------------------
 # Fallback-mode check-in. When the AI is unavailable, the classic classifier
 # answers; it can't read distress, and used to reply "say that a different
 # way" to a teen who was struggling. A message that sounds low gets this
