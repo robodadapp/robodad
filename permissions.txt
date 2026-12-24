@@ -1,0 +1,3 @@
+package: com.ottopuzzlehunt.app
+permission: com.ottopuzzlehunt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.ottopuzzlehunt.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

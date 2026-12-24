@@ -1,0 +1,200 @@
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{59646b0 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{6a5e929 com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{64f4ae com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a1d624f com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a911ddc com.android.internal.emulation.pixel_3a/10053} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b0aeee5 com.android.internal.emulation.pixel_4a/10011} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{28fadba com.android.internal.emulation.pixel_6a/10023} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{5f7d46b com.android.internal.emulation.pixel_7a/10033} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{3003bc8 com.google.android.overlay.googlewebview/10049} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e009461 com.google.android.hotspot2.osulogin/10191} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{77aeb86 com.android.simappdialog/10112} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{2bd4c47 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{dc14c74 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{651159d com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{98a3a12 com.android.camera2/10144} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{97865e3 com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{7e0bbe0 com.google.android.deskclock/10152} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{32e6e99 com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{3cde55e com.google.android.as/10126} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f417d3f com.google.android.gm/10142} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c5b60c com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{aee5b55 com.android.systemui.emulation.pixel_3/10015} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{ef96a com.android.systemui.emulation.pixel_4/10037} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{85aae5b com.android.systemui.emulation.pixel_5/10071} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{51e26f8 com.android.systemui.emulation.pixel_6/10074} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{98657d1 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{99b4236 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{10bd537 com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c8abaa4 com.android.printspooler/10103} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{ac7a00d com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d14bc2 com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{83e8dd3 com.android.dreams.basic/10104} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{60add10 com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c5b3009 com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b6c620e com.google.android.as.oss/10121} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{7da342f com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f28ba3c com.google.android.devicelockcontroller/10183} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{37dc3c5 com.google.android.dialer/10128} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d90911a com.android.internal.emulation.pixel_3/10046} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{6dfe44b com.android.internal.emulation.pixel_4/10060} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1e53e28 com.android.internal.emulation.pixel_5/10012} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{27bd741 com.android.internal.emulation.pixel_6/10038} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{796a4e6 com.android.internal.emulation.pixel_7/10067} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1467a27 com.android.internal.emulation.pixel_8/10039} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{56414d4 com.google.android.captiveportallogin/10114} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{9eda67d com.android.musicfx/10088} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4982972 com.google.android.apps.docs/10153} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{9e5dcbc com.google.android.apps.maps/10155} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{19691c3 com.google.android.modulemetadata/10146} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d57aa40 com.google.android.markup/10135} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1b32d79 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{5bb6abe com.google.android.rkpdapp/10170} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{846871f com.google.android.contacts/10154} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{42d2a6c com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{5b02835 com.google.android.overlay.googleconfig/10055} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{63f74ca com.android.chrome/10150} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{cd6763b com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{bf88158 com.google.android.apps.customization.pixel/10143} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{24812b1 com.google.android.tag/10082} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4481396 com.google.android.overlay.permissioncontroller/10003} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4ac3b17 com.google.android.partnersetup/10124} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{2205b04 com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c9a28ed com.google.android.apps.nexuslauncher/10169} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a69d322 com.google.android.nearby.halfsheet/10188} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{baf71b3 com.android.theme.font.notoserifsource/10066} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1ca2370 com.google.android.safetycenter.resources/10184} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{27d66e9 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{5f5ff6e com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{aa5760f com.google.android.connectivity.resources/10187} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{106069c com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e3c88a5 com.google.android.feedback/10162} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{606a47a com.google.android.printservice.recommendation/10110} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{74d642b com.google.android.apps.photos/10140} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d02d790 com.google.android.calendar/10147} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4baf088 com.google.android.documentsui/10098} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a120a21 com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f4a8e46 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a3c1807 com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{7528d34 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f64275d com.google.mainline.telemetry/10151} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{9148d2 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{6782da3 com.android.providers.partnerbookmarks/10100} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e2548a0 com.android.wallpaper.livepicker/10090} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{dc0dc59 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{417201e com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{ed600ff com.google.mainline.adservices/10137} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{9a64ecc com.android.imsserviceentitlement/10117} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{599e515 com.google.android.healthconnect.controller/10172} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{991202a com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{513ae1b com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c4f8bb8 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{2c0bd91 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4f914f6 com.android.bookmarkprovider/10113} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{eb510f7 com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{44dab64 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{2a2a1cd com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e198a82 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b9fc593 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{3ec19d0 com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{2448dc9 com.google.android.settings.intelligence/10118} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{33d0633 com.google.android.projection.gearhead/10123} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{cd9ccce com.google.android.uwb.resources/10177} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{7515df0 com.android.cts.ctsshim/10181} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a7727ef com.google.android.wifi.resources/10189} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e49e7da com.google.android.wifi.dialog/10190} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{19952e8 com.google.android.apps.wallpaper/10161} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{cfb2d01 com.google.android.odad/10122} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b619700 com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e8f7b39 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1b9057e com.google.android.apps.youtube.music/10156} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{8e7eadf com.android.bluetoothmidiservice/10107} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{bc9232c com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d6391f5 com.google.android.cellbroadcastreceiver/10186} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{25bfb8a com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e8a55fb android.auto_generated_rro_product__/10069} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{23b4618 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1285871 com.google.android.inputmethod.latin/10145} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{1864656 android.auto_generated_rro_vendor__/10075} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{c1e56d7 com.google.android.apps.restore/10120} BLOCKED
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/cr_VariationsUtils( 3116): Failed reading seed file "/data/user/0/com.ottopuzzlehunt.app/app_webview/variations_seed_new"
+I/cr_VariationsUtils( 3116): Failed reading seed file "/data/user/0/com.ottopuzzlehunt.app/app_webview/variations_seed"
+D/CarrierSvcBindHelper( 1120): onPackageModified: com.ottopuzzlehunt.app
+I/ActivityManager(  519): Start proc 3280:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.ottopuzzlehunt.app/org.chromium.content.app.SandboxedProcessService0:0}
+D/ImsResolver( 1120): maybeAddedImsService, packageName: com.ottopuzzlehunt.app
+W/chromium( 3116): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+I/cr_WebViewApkApp( 3280): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+D/CoreBackPreview(  519): Window{a254980 u0 com.ottopuzzlehunt.app/com.ottopuzzlehunt.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@70fc0, mPriority=0, mIsAnimationCallback=false}
+I/AiAiEcho( 1666): AppFetcherImplV2 updateApps package:[com.ottopuzzlehunt.app], userId:[0], reason:[package is added.].
+W/ziparchive(  519): Unable to open '/data/app/~~opGH0CxgSA9RWENhSpdMsw==/com.ottopuzzlehunt.app-ut13afk29hE5ijzsleTqLg==/base.dm': No such file or directory
+W/InputManager-JNI(  519): Input channel object 'db35816 Splash Screen com.ottopuzzlehunt.app (client)' was disposed without first being removed with the input manager!
+D/CoreBackPreview(  519): Window{db35816 u0 Splash Screen com.ottopuzzlehunt.app EXITING}: Setting back callback null
+I/ActivityTaskManager(  519): Displayed com.ottopuzzlehunt.app/.MainActivity for user 0: +3s361ms
+I/ImeTracker(  519): com.ottopuzzlehunt.app:3441568f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  519): com.ottopuzzlehunt.app:3441568f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1575): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.ottopuzzlehunt.app fieldId=0 fieldName=null extras=null}, false)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/FontLog ( 1454): No resolver, short-circuit {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} for com.ottopuzzlehunt.app to failure [CONTEXT service_id=132 ]
+E/chromium( 3280): [ERROR:font_unique_name_lookup_android.cc(219)] Received platform font handle invalid, fd: -1
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b1f6226 com.google.android.youtube/10139} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{cd674bd com.google.android.googlequicksearchbox/10132} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{22bd80d com.android.camera2/10144} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{3cde55e com.google.android.as/10126} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f8d23c2 com.google.android.gm/10142} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{f28ba3c com.google.android.devicelockcontroller/10183} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{37dc3c5 com.google.android.dialer/10128} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{846871f com.google.android.contacts/10154} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4ac3b17 com.google.android.partnersetup/10124} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{a0985d3 com.google.android.apps.youtube.music/10156} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{d6391f5 com.google.android.cellbroadcastreceiver/10186} BLOCKED
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/AiAiEcho( 1666): AppFetcherImpl onPackageChanged com.ottopuzzlehunt.app.
+I/AiAiEcho( 1666): AppIndexer Package:[com.ottopuzzlehunt.app] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1666): AppFetcherImplV2 updateApps package:[com.ottopuzzlehunt.app], userId:[0], reason:[package is updated.].
+W/.gms.persistent( 1454): Verification of java.net.URLConnection org.chromium.net.impl.CronetUrlRequestContext.openConnection(java.net.URL, java.net.Proxy) took 351.001ms (162.39 bytecodes/s) (2672B approximate peak alloc)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/A       ( 1822): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b3681bd com.google.android.gm/10142} BLOCKED
+W/.gms.persistent( 1454): Verification of void org.chromium.net.impl.CronetUrlRequest.followRedirect() took 134.480ms (267.70 bytecodes/s) (2472B approximate peak alloc)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{13992d3 com.google.android.settings.intelligence/10118} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{3a892b com.google.android.settings.intelligence/10118} BLOCKED
+D/ProfileInstaller( 3116): Installing profile for com.ottopuzzlehunt.app
+I/FontLog ( 1454): Package com.ottopuzzlehunt.app has no metadata [CONTEXT service_id=132 ]
+I/BlockstoreStorage( 1514): Clearing Blockstore Data for package com.ottopuzzlehunt.app [CONTEXT service_id=258 ]
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{5b66137 com.google.android.googlequicksearchbox/10132} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{7d056a4 com.google.android.apps.messaging/10129} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{4f30c0d com.google.android.gm/10142} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{83647c2 com.google.android.devicelockcontroller/10183} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{b05d9d3 com.google.android.rkpdapp/10170} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{60e3910 com.google.android.contacts/10154} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{bd15c09 com.google.android.settings.intelligence/10118} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{da322f7 com.google.android.projection.gearhead/10123} BLOCKED
+I/HeterodyneSyncScheduler( 1454): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/HeterodyneSyncer( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+E/bwfc    ( 1454): 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+W/InputDispatcher(  519): Not sending touch gesture to 7527c60 ActivityRecordInputSink com.ottopuzzlehunt.app/.MainActivity because it has config NO_INPUT_CHANNEL
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{57266c5 com.google.android.apps.messaging/10129} BLOCKED
+I/AppsFilter(  519): interaction: PackageSetting{df3e968 com.ottopuzzlehunt.app/10192} -> PackageSetting{e63f81a com.google.android.contacts/10154} BLOCKED
