@@ -583,6 +583,27 @@ async def motion_page():
     return FileResponse(os.path.join(STATIC_DIR, "motion.html"), headers={"Cache-Control": "no-cache"})
 
 
+# Otto: the shelf of games that play with no internet. The service worker saves these pages on the first visit.
+@app.get("/otto")
+async def otto_page():
+    return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/stack")
+async def otto_stack():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/stack.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/remote")
+async def otto_remote():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/remote.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/cartridge")
+async def otto_cartridge():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/cartridge.html"), headers={"Cache-Control": "no-cache"})
+
+
 # The closed test is over and RoboDad is on Google Play, so old links and the printed QR code go to the listing.
 @app.get("/testers")
 async def testers_done():

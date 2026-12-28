@@ -46,6 +46,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
           node scripts/test_games.js
+          node scripts/test_offline.js
       - name: Link previews, sitemap and the page-not-found screen
         run: python scripts/test_seo.py
       # The gitleaks CLI is MIT-licensed and free for organisation repos. The

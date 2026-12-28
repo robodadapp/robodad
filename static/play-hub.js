@@ -196,6 +196,8 @@
           <small>${Math.min(W.prog, W.n)} / ${W.n} · <b>+${W.xp} XP</b></small></span></div>
       </details>
 
+      <a class="ph-otto" href="/otto"><span aria-hidden="true"><i></i><i></i></span><b>${navigator.onLine === false ? "No signal? Otto's got you" : "Otto's offline shelf"}<small>${navigator.onLine === false ? "20 games that need no internet" : "3 new games, and 17 that work with no internet"}</small></b></a>
+
       <div class="ph-h2"><h3>⚡ Quick Play</h3><small>Daily boards and 1-minute games</small></div>
       <div class="ph-rail">${quick().map((g) => card(g, "mini")).join("")}</div>
       ${CATS.map((c) => `<div class="ph-h2"><h3>${c.icon} ${esc(c.name)}</h3><small>${esc(c.blurb)}</small></div>
@@ -234,6 +236,9 @@
 .ph-h2{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:8px 2px -4px}
 .ph-h2 h3{margin:0; font:900 1.05rem/1.2 var(--display, Nunito), Nunito, sans-serif; color:var(--ink)} .ph-h2 small{color:var(--muted); font-weight:700; font-size:.75rem; text-align:right}
 .ph-welcome{padding:10px 12px; border-radius:16px; font-weight:700; font-size:.88rem; color:var(--ink); background:color-mix(in srgb, var(--mustard) 22%, var(--surface)); border:1px dashed var(--mustard)}
+.ph-otto{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; background:#111827; border:1px solid #2F8EE0; color:#F3F7FC !important; text-decoration:none}
+.ph-otto span{display:flex; gap:8px} .ph-otto i{width:20px; height:20px; border-radius:50%; border:4px solid #7FD8FF; background:#1A2A44; box-shadow:0 0 10px rgba(127,216,255,.6)}
+.ph-otto b{line-height:1.25} .ph-otto small{display:block; color:#A3AEBF; font-weight:700}
 .ph-welcome button{margin-left:6px; padding:4px 10px}
 .ph-me{position:relative; display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; width:100%; padding:12px 14px; border:0; border-radius:22px; text-align:left; cursor:pointer;
   color:#fff; font:inherit; box-shadow:0 8px 22px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.25); overflow:hidden; isolation:isolate}
