@@ -7,10 +7,15 @@ Character limits are Play's own. Counts below are checked.
 
 Alternates: `RoboDad: AI Dad for Teens` (25, previous) · `RoboDad: Ask Dad Anything` (25) · `RoboDad: Advice, Games, Learn` (29)
 
-## Short description (max 80)
-**Ask Dad anything: life advice, homework help, languages, maths & chess.** (70) — live from 9 Dec 2026. Play flags "No ads" here as price/promotion wording, so it stays in the full description only.
+## Headline (first screenshot, websites and posts)
+**Practise Spanish. Win at chess. Survive laundry day.** Chosen 27 Dec 2026.
 
-The one promise: a dad to talk to, learn with and play against. Use it on the first screenshot too.
+## Short description (max 80)
+**AI dad for teens: languages, maths, word games, chess and real-life skills.** (75). Proposed 27 Dec 2026, not in Play Console yet.
+
+Live now: **Ask Dad anything: life advice, homework help, languages, maths & chess.** (70) — live from 9 Dec 2026. Play flags "No ads" here as price/promotion wording, so it stays in the full description only.
+
+Use the headline above on the first screenshot.
 
 Alternates:
 - `An AI dad for teens 13+: real advice, learning, chess and word games.` (69)
@@ -20,7 +25,9 @@ Alternates:
 
 ## Full description (max 4000)
 
-Some questions are hard to ask out loud. How do I do laundry? How do I stop stressing about exams? What do I say in a job interview? RoboDad is the patient, slightly corny AI dad for teens who's always around to answer them, and to help you learn, play and unwind.
+Practise Spanish. Win at chess. Survive laundry day.
+
+RoboDad is the patient, slightly corny AI dad for teens. Practise a language, sharpen your maths, beat him at chess, or ask what to say in your first job interview.
 
 RoboDad is for teens 13 and older. He's an AI, not a real parent, and he says so. He doesn't replace a parent or a trusted adult, and when something serious comes up he points you to real people and real help.
 
@@ -63,7 +70,7 @@ RoboDad is for teens 13 and older. He's an AI, not a real parent, and he says so
 • A short age check on first open. 13+ only
 • Parents: a plain-language page explains what RoboDad is and what happens to your teen's information (robodad.ca)
 
-RoboDad is built by a dad in Toronto and keeps growing, with new lessons, games and looks added often. Got an idea or found a bug? Tap Send feedback in the Me tab, or email dad@robodad.app.
+RoboDad keeps growing, with new lessons, games and looks added often. Got an idea or found a bug? Tap Send feedback in the Me tab, or email dad@robodad.app.
 
 Emergency? Call 911. In Canada, Kids Help Phone is free any time: 1-800-668-6868, or text CONNECT to 686868.
 
@@ -83,7 +90,7 @@ Avoid claims Play rejects: "best", "#1", "free" in the title, price or ranking c
 ## Screenshots
 Draft raw screens are in `store/screenshots/` (1080 x 1919, portrait). Play needs at least 2 and allows 8. Suggested order and caption to overlay on each:
 
-1. `1-chat.png`: "Ask Dad anything"
+1. `1-chat.png`: "Practise Spanish. Win at chess. Survive laundry day."
 2. `3-learn.png`: "Learn languages, maths and more"
 3. `2-play.png`: "Chess, word games and brain teasers"
 4. `4-chill.png`: "Sleep sounds and a calm corner"

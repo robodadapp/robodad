@@ -8,26 +8,24 @@ app_port: 7860
 pinned: false
 ---
 
-# RoboDad: from intent classifier to a hosted LLM chatbot
+# RoboDad
+
+**Practise Spanish. Win at chess. Survive laundry day.**
+
+RoboDad is a free AI dad for teens 13+. He helps you learn, play and handle real life, with jokes you didn't ask for.
 
 **Live: https://robodad.app** · for parents: https://robodad.ca · Learn with Dad: https://robodad.online
 
 (Free hosting: the first visit after a quiet spell can take up to a minute to wake up. The old robodad.onrender.com address forwards to robodad.app.)
 
-## Why RoboDad exists
+## What teens can do with him
 
-I lost my dad before I became a teenager, and life was never the same again.
+- **Languages:** French, Spanish, Hindi, Marathi and Bengali. Fluent speakers are still checking the Marathi and Bengali lessons.
+- **Words:** vocabulary and grammar games, plus Tile Talk, a word game against the dads
+- **Thinking:** maths for Grades 7 to 10, brain teasers and a chess ladder
+- **Real life:** cooking, budgeting, laundry and first job interviews
 
-The years that followed were full of questions, the kind a kid would normally
-take to his dad. I figured most of them out eventually, on my own and often the
-hard way. But the answers always came later. When I needed them most, there was
-no one to ask.
-
-RoboDad is the dad I wish I could have asked. He's patient, a bit corny, and
-always there for **teenagers (13+)** who need a straight answer, some
-encouragement, or just someone to think out loud with. He doesn't replace a
-parent or a trusted adult, and when something serious comes up, he points you
-to real people and real help.
+He's an AI, not a real parent, and he says so. When something serious comes up, he points teens to real people and real help.
 
 ## How it works
 
