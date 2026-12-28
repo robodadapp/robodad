@@ -247,6 +247,10 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
 .res-card.lose h2{color:#FF8FA3}
 .res-card .sc{margin:2px 0 8px}
 .res-card .q{margin:0 auto 12px; max-width:30ch; color:var(--muted); font-style:italic}
+.rv{margin:0 0 12px} .rv p{margin:6px 0} .rv-d{font-style:italic} .rv-f{font-size:.92rem; color:var(--muted)}
+.rv-board{display:grid; grid-template-columns:repeat(8, 1fr); width:200px; margin:0 auto; border-radius:8px; overflow:hidden} .rv-board i{aspect-ratio:1; display:grid; place-items:center; font:normal 19px/1 "Segoe UI Symbol", "Noto Sans Symbols2", sans-serif; color:#14121F}
+.rv-board .l{background:#D9D2EE} .rv-board .d{background:#8E82BF} .rv-board .w{color:#fff; text-shadow:0 0 2px #000, 0 0 2px #000} .rv-board .was{box-shadow:inset 0 0 0 2px #F5C518} .rv-board .bad{background:#E8788A} .rv-board .good{background:#5FBF93}
+.rv-key{font-size:.8rem} .rv-key b{display:inline-block; width:11px; height:11px; border-radius:3px; margin:0 2px 0 8px} .rv-key .bad{background:#E8788A} .rv-key .good{background:#5FBF93}
 .res-card .row{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
 .res-card .row .btn{flex:1 1 auto}
 @keyframes resin{from{transform:scale(.85); opacity:0} to{transform:none; opacity:1}}
@@ -333,6 +337,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
 <script src="/static/radio.js?v=50"></script>
 <script src="/static/robo-xp.js?v=2"></script>
 <script src="/static/rate-ask.js?v=1"></script>
+<script src="/static/needs-signal.js?v=1"></script>
 <script src="/static/chess-engine.js"></script>
 <script src="/static/chess-puzzles.js"></script>
 <script>
@@ -1117,6 +1122,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
       <p class="q"></p>
       <div class="row">
         ${end === "win" && !daily ? `<button class="btn" type="button" data-r="share">📤 Share your win</button>` : ""}
+        ${!daily && sanLog.length > 5 && sanLog.length <= 200 ? `<button class="btn" type="button" data-r="review">🔍 My worst move</button>` : ""}
         <button class="btn primary" type="button" data-r="again">Rematch</button>
         <button class="btn" type="button" data-r="close">Close</button>
       </div></div>`;
@@ -1130,11 +1136,43 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
     wrap.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
       if (b.dataset.r === "share") { shareWin(); return; }
+      if (b.dataset.r === "review") { review(wrap, b); return; }
       close();
-      if (b.dataset.r === "again") startGame();
+      if (b.dataset.r === "again" && NeedsSignal.ok()) startGame();
     });
     wrap.querySelector('[data-r="again"]').focus();
   }
+  // Dad explains the move that cost you most. The server's engine finds it (app/chess_engine.py, worst_move).
+  function reviewBoard(fen, played, better) {
+    const rows = fen.split(" ")[0].split("/"), from = played.slice(0, 2), to = played.slice(2, 4), good = better.slice(2, 4), goodFrom = better.slice(0, 2);
+    let out = "";
+    rows.forEach((row, r) => { let f = 0;
+      const cell = (pc) => { const sq = "abcdefgh"[f] + (8 - r), cls = sq === to ? " bad" : sq === good ? " good" : sq === from || sq === goodFrom ? " was" : "";
+        out += `<i class="${(r + f) % 2 ? "d" : "l"}${cls}${pc && pc === pc.toUpperCase() ? " w" : ""}">${pc ? GLYPH[pc.toLowerCase()] + "\uFE0E" : ""}</i>`; f++; };
+      for (const ch of row) if (/\d/.test(ch)) for (let n = +ch; n--;) cell(""); else cell(ch); });
+    return `<div class="rv-board" aria-hidden="true">${out}</div><p class="rv-key"><b class="bad"></b> you played <b class="good"></b> better</p>`;
+  }
+  async function review(wrap, btn) {
+    btn.disabled = true; btn.textContent = "Dad's checking…";
+    const log = sanLog.slice(), row = wrap.querySelector(".row"), box = document.createElement("div");
+    box.className = "rv"; box.setAttribute("role", "status");
+    let d = null, msg = "Dad couldn't look at this one. Check your connection and try again.";
+    try {
+      const r = await fetch("/api/chess/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ moves: log }) });
+      d = await r.json(); if (!r.ok) { msg = d.error || msg; d = null; }
+    } catch { d = null; }
+    if (!wrap.isConnected) return;
+    wrap.querySelector(".rv")?.remove();
+    const add = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; box.append(p); };
+    if (!d) { add("rv-f", msg); btn.disabled = false; btn.textContent = "🔍 My worst move"; }
+    else {
+      btn.remove();
+      if (d.clean) add("rv-f", "No real blunders. Dad went over it twice, looking for one.");
+      else { box.innerHTML = reviewBoard(d.fen, d.played_uci, d.better_uci); if (d.dad) add("rv-d", `“${d.dad}”`); add("rv-f", d.facts); }
+    }
+    row.before(box);
+  }
+
   const moveCount = () => { const n = Math.ceil(sanLog.length / 2); return `${n} move${n === 1 ? "" : "s"}`; };
 
   // A picture of the win to post or send (phone share sheet, or a download on a computer).
@@ -1450,7 +1488,7 @@ button.btn.primary{background:var(--gold); color:#1B1530; border-color:var(--gol
     tierKey = b.dataset.k;
     setOpponent(); renderSetup();
   });
-  $("setupPlay").addEventListener("click", () => { hideSetup(); startGame(); });
+  $("setupPlay").addEventListener("click", () => { if (!NeedsSignal.ok()) return; hideSetup(); startGame(); });
   $("setupBack").addEventListener("click", () => { hideSetup(); musicSync(); });
   $("setupDaily").addEventListener("click", () => { hideSetup(); startDaily(); });
   $("moreBtn").addEventListener("click", () => {

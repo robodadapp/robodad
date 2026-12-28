@@ -8,7 +8,6 @@
   "use strict";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
-  const safeNo = () => { const n = new Date(); return Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 10, 16)) / 86400000) + 1; };
 
   // ---------- the drawings: one little scene per game (viewBox 0 0 160 96) ----------
   const ART = {
@@ -95,25 +94,18 @@
   // go: an index.html GO route (data-go); href: its own page
   const CATS = [
     { id: "brain", icon: "🧠", name: "Brain & Logic", blurb: "Think it through, beat the dad", games: [
-      { k: "chess", title: "Beat Dad at Chess", sub: "Nine dads, beginner to boss", href: "/chess", feat: true, tag: "Classic" },
+      { k: "chess", title: "Beat Dad at Chess", sub: "Nine dads, beginner to boss", href: "/chess", feat: true, tag: "Live" },
       { k: "run", title: "Puzzle Run", sub: "5 stops, 3 hearts, 1 boss", go: "b-run", tag: "3 min" },
-      { k: "escape", title: "Escape Dad's Garage", sub: "4 rooms, 1 secret code", go: "b-escape", tag: "Story" },
-      { k: "lights", title: "Blackout", sub: "Switch the whole house off", go: "b-lights" },
-      { k: "lock", title: "Crack Dad's Safe", sub: "Code-breaking with clues", go: "b-lock" },
-      { k: "river", title: "Crossings", sub: "Dog, cat, pizza and a boat", go: "b-river" },
-      { k: "scramble", thumb: "tiles", title: "Scramble", sub: "Slide the picture back", go: "b-tiles" },
     ] },
     { id: "words", icon: "📚", name: "Word Adventures", blurb: "Words, grammar and big comebacks", games: [
-      { k: "tiles", title: "Tile Talk", sub: "Build words, beat Dad on the board", href: "/tiles", feat: true, tag: "Classic" },
+      { k: "tiles", title: "Tile Talk", sub: "Build words, beat Dad on the board", href: "/tiles", feat: true, tag: "Live" },
       { k: "duel", title: "Vocab Duel", sub: "Battle 6 dads with words", go: "v-duel", tag: "Battle" },
-      { k: "warp", art: "tm", title: "Time Warp", sub: "Fly through the right verb", href: "/motion?g=warp", tag: "Motion" },
       { k: "dash", art: "pairs", title: "Tense Dash", sub: "Fly through the reply that means it", href: "/motion?g=dash", tag: "Motion" },
       { k: "sort", art: "spot", title: "Sort It!", sub: "Swipe falling sentences into bins", href: "/motion?g=sort", tag: "Motion" },
-      { k: "lanes", art: "finish", title: "Analogy Lanes", sub: "Steer into the missing word", href: "/motion?g=lanes", tag: "Motion" },
     ] },
     { id: "blast", icon: "☄️", name: "Blast & Learn", blurb: "Spell it, build it, defend it", games: [
       { k: "blastWords", title: "Word Blaster", sub: "Spell it, letter by letter", href: "/motion?g=words", tag: "Motion" },
-      { k: "blastPhrase", title: "Phrase Meteors", sub: "Catch the words in order", href: "/motion?g=phrase", tag: "Motion" },
+      { k: "blastPhrase", title: "Phrase Meteors", sub: "Hear it, then build it", href: "/motion?g=phrase", tag: "Live" },
       { k: "blastMaths", title: "Maths Meteors", sub: "Shoot the wrong answers", href: "/motion?g=maths", tag: "Motion" },
       { k: "blastStorm", title: "Meteor Storm", get sub() { return stormDone() ? "Weathered today ✓" : "Spell, build, defend. New daily"; }, get done() { return stormDone(); }, href: "/motion?g=storm", tag: "Daily" },
     ] },
@@ -124,21 +116,20 @@
   const QUEST_HREF = { chess: "/chess", tiles: "/tiles", tm: "/motion?g=warp", pairs: "/motion?g=dash" };
 
   function quick() {
-    const b = (read("robodad.langProgress") || {}).brain || {}, no = safeNo();
-    const sd = b.safeDay && b.safeDay.no === no ? b.safeDay : null, safeDone = sd && (sd.won || sd.lost);
+    const b = (read("robodad.langProgress") || {}).brain || {};
     const dailyDone = b.daily === new Date().toLocaleDateString("en-CA");
     return [
-      { k: "lock", thumb: "lock", title: `Dad's Safe #${no}`, sub: safeDone ? (sd.won ? "Cracked ✓" : "Stayed shut") : "Same code for everyone", go: "b-safe", done: safeDone, tag: "Daily" },
       { k: "daily", title: "Today's Puzzle", sub: dailyDone ? "Solved ✓" : "Double points today", go: "b-daily", done: dailyDone, tag: "Daily" },
-      { k: "blitz", title: "Blackout Blitz", sub: "How many in 60 s?", go: "b-blitz", tag: "1 min" },
+      { k: "blastStorm", title: "Meteor Storm", sub: stormDone() ? "Weathered today ✓" : "New daily", done: stormDone(), href: "/motion?g=storm", tag: "Daily" },
       { k: "duel", title: "Quick Duel", sub: "8 words, 2 minutes", go: "v-duel", tag: "2 min" },
     ];
   }
 
   function card(g, cls = "") {
-    const inner = `<span class="ph-art">${art(g)}</span>${g.tag ? `<span class="ph-tag">${esc(g.tag)}</span>` : ""}${g.done ? `<span class="ph-done" aria-hidden="true">✓</span>` : ""}
+    const noSig = g.tag === "Live" && navigator.onLine === false;
+    const inner = `<span class="ph-art">${art(g)}</span>${g.tag ? `<span class="ph-tag">${noSig ? "Needs signal" : esc(g.tag)}</span>` : ""}${g.done ? `<span class="ph-done" aria-hidden="true">✓</span>` : ""}
       <span class="ph-tx"><b>${esc(g.title)}</b><small>${esc(g.sub)}</small></span>`;
-    const c = `ph-game${g.feat ? " feat" : ""}${g.done ? " is-done" : ""}${cls ? " " + cls : ""}`;
+    const c = `ph-game${noSig ? " nosig" : ""}${g.feat ? " feat" : ""}${g.done ? " is-done" : ""}${cls ? " " + cls : ""}`;
     return g.href ? `<a class="${c}" href="${g.href}">${inner}</a>` : `<button class="${c}" type="button" data-go="${g.go}">${inner}</button>`;
   }
 
@@ -158,6 +149,7 @@
   let root = null, picker = false, chestAnim = false, questsOpen = false;   // quests fold away so the games come first
   function render() {
     root = document.getElementById("playHub");
+    if (!render.wired) { render.wired = true; ["online", "offline"].forEach((e) => addEventListener(e, () => { if (root?.offsetParent) render(); })); }
     if (!root || !window.RoboXP) return;
     addCSS();
     const I = RoboXP.info(), R = window.RDPlay || {};
@@ -196,7 +188,7 @@
           <small>${Math.min(W.prog, W.n)} / ${W.n} · <b>+${W.xp} XP</b></small></span></div>
       </details>
 
-      <a class="ph-otto" href="/otto"><span aria-hidden="true"><i></i><i></i></span><b>${navigator.onLine === false ? "No signal? Otto's got you" : "Otto's offline shelf"}<small>${navigator.onLine === false ? "20 games that need no internet" : "3 new games, and 17 that work with no internet"}</small></b></a>
+      <a class="ph-otto" href="/otto"><span aria-hidden="true"><i></i><i></i></span><b>${navigator.onLine === false ? "No signal? Otto's got you" : "Otto's offline shelf"}<small>${navigator.onLine === false ? "Ten games that need no internet" : "Ten more games, no internet needed"}</small></b></a>
 
       <div class="ph-h2"><h3>⚡ Quick Play</h3><small>Daily boards and 1-minute games</small></div>
       <div class="ph-rail">${quick().map((g) => card(g, "mini")).join("")}</div>
@@ -238,6 +230,7 @@
 .ph-welcome{padding:10px 12px; border-radius:16px; font-weight:700; font-size:.88rem; color:var(--ink); background:color-mix(in srgb, var(--mustard) 22%, var(--surface)); border:1px dashed var(--mustard)}
 .ph-otto{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; background:#111827; border:1px solid #2F8EE0; color:#F3F7FC !important; text-decoration:none}
 .ph-otto span{display:flex; gap:8px} .ph-otto i{width:20px; height:20px; border-radius:50%; border:4px solid #7FD8FF; background:#1A2A44; box-shadow:0 0 10px rgba(127,216,255,.6)}
+.ph-game.nosig .ph-art{filter:grayscale(1) opacity(.6)}
 .ph-otto b{line-height:1.25} .ph-otto small{display:block; color:#A3AEBF; font-weight:700}
 .ph-welcome button{margin-left:6px; padding:4px 10px}
 .ph-me{position:relative; display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; width:100%; padding:12px 14px; border:0; border-radius:22px; text-align:left; cursor:pointer;

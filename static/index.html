@@ -2656,7 +2656,7 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
 <script src="/static/brainteasers.js?v=9"></script>
-<script src="/static/brain.js?v=25"></script>
+<script src="/static/brain.js?v=26"></script>
 <script src="/static/words.js?v=1"></script>
 <script src="/static/vocab.js?v=3"></script>
 <script src="/static/grammar.js?v=8"></script>
@@ -2667,7 +2667,7 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/avatars.js?v=53"></script>
 <script src="/static/dad-clips.js?v=3"></script>
 <script src="/static/robo-xp.js?v=2"></script>
-<script src="/static/play-hub.js?v=5"></script>
+<script src="/static/play-hub.js?v=6"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -3334,7 +3334,8 @@ textarea::placeholder{color:var(--muted)}
     share: (q) => shareJoke(q, "Brain teaser from RoboDad", { tag:"Can you crack it? 🧠", file:"robodad-brain-teaser.png", title:"A RoboDad brain teaser", text:"Can you crack this brain teaser? Try it with RoboDad:", bg:["#D9F7E6", "#63CFA0"] }),
   };
   const openBrain = () => { brainDlg.hidden = false; if (window.BrainGame) window.BrainGame.open(brainBody, BRAIN_BRIDGE); else brainBody.textContent = "Brain teasers are still loading. Try again in a moment."; };
-  const closeBrain = () => { brainDlg.hidden = true; $("playTab").focus(); };
+  const fromOtto = new URLSearchParams(location.search).get("from") === "otto";   // opened from Otto's shelf: closing goes back there
+  const closeBrain = () => { if (fromOtto) { location.href = "/otto"; return; } brainDlg.hidden = true; $("playTab").focus(); };
   $("brainClose").addEventListener("click", closeBrain);
   brainDlg.addEventListener("click", (e) => { if (e.target === brainDlg) closeBrain(); });
   brainDlg.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBrain(); });

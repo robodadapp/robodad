@@ -1,7 +1,7 @@
-// RoboDad offline test: open the home page ONCE with a signal, go into airplane mode, then open every game on Otto's shelf.
+// RoboDad offline test: open the home page ONCE with a signal, go into airplane mode, then try all twenty games.
 //
-// Fails if a game doesn't open, crashes, or needs a file that wasn't saved on the phone. If a game starts needing the
-// network, this is the test that says so: fix it, or move it to the online list in static/otto/home.js.
+// Otto's ten must open and play. RoboDad's live ones must say they need a signal, and his others must still open.
+// Also fails if any game is on both sides, crashes, or needs a file that wasn't saved on the phone.
 //
 // Needs Playwright with Chromium, like scripts/test_games.js. Run: node scripts/test_offline.js   (SHOTS=folder for pictures)
 "use strict";
@@ -62,19 +62,41 @@ function serve(pages) {
   await check("Otto's shelf", async () => {
     await open("/otto");
     links = await page.$$eval(".shelf a", (as) => as.map((a) => [a.querySelector("b").textContent, a.getAttribute("href")]));
-    must(links.length === 20, `expected 20 games, found ${links.length}`);
+    must(links.length === 10, `expected 10 games, found ${links.length}`);
     must(/No signal/.test(await page.textContent("#sigTx")), "Otto should know there's no signal");
   });
   await check("RoboDad says so at once and points at Otto", async () => {
     await open("/"); await page.waitForTimeout(500);
     must(await page.locator("#wakeOtto").isVisible(), "no Play with Otto link");
     await open("/?tab=play"); await page.waitForTimeout(500);
-    must(/20 games/.test(await page.textContent(".ph-otto")), "no Otto card on the Play tab");
+    must(/Ten games/.test(await page.textContent(".ph-otto")), "no Otto card on the Play tab");
   });
   for (const [name, href] of links) await check(name, async () => {
     await open(href);
     if (href.startsWith("/?go=")) must(await page.locator(".overlay:not([hidden])").first().isVisible(), "the game didn't open");
     if (href.startsWith("/motion")) { must(await page.locator("canvas, button").first().isVisible(), "nothing to play"); await page.keyboard.press("Enter"); await page.waitForTimeout(400); }
+  });
+
+  let dads = [];
+  await check("the split: ten each, none on both sides", async () => {
+    await open("/?tab=play"); await page.waitForTimeout(400);
+    dads = await page.$$eval("#playHub .ph-grid .ph-game", (gs) => gs.map((g) => [g.querySelector("b").textContent, g.getAttribute("href") || "/?go=" + g.dataset.go, g.classList.contains("nosig")]));
+    must(dads.length === 10, `expected 10 RoboDad games, found ${dads.length}`);
+    const both = dads.filter(([n]) => links.some(([o]) => o === n)); must(!both.length, `on both sides: ${both}`);
+    must(dads.filter((d) => d[2]).length === 3, "Chess, Tile Talk and Phrase Meteors should be marked as needing a signal");
+  });
+  for (const [name, href, live] of dads) await check(`RoboDad: ${name} ${live ? "asks for a signal" : "still opens"}`, async () => {
+    await open(href);
+    must((await page.locator(".ns-card").count()) === (live ? 1 : 0), live ? "it started with no signal" : "it was blocked for no reason");
+  });
+  await check("the card goes away when the signal comes back", async () => {
+    await open("/chess"); await ctx.setOffline(false); await page.waitForTimeout(400);
+    must(!(await page.locator(".ns-card").count()), "still blocked"); await ctx.setOffline(true);
+  });
+  await check("closing one of Otto's puzzles goes back to Otto, whose menu has no RoboDad games", async () => {
+    await open("/?go=b-lights&from=otto"); for (const back of ["← Hands-on", "← Menu"]) { await page.locator("#brainBody button", { hasText: back }).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
+    must(!/Puzzle Run|Today's puzzle/.test(await page.textContent("#brainBody")), "RoboDad's puzzles are in Otto's menu");
+    await page.click("#brainClose"); await page.waitForURL("**/otto");
   });
 
   // play Otto's own games for real, with no signal

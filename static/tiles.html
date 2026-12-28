@@ -353,6 +353,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
 </section>
 
 
+<script src="/static/needs-signal.js?v=1"></script>
 <script src="/static/radio.js?v=50"></script>
 <script src="/static/robo-xp.js?v=2"></script>
 <script src="/static/rate-ask.js?v=1"></script>
@@ -586,6 +587,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
   function stats() { try { return JSON.parse(store.get(STATS_KEY) || "{}") || {}; } catch { return {}; } }
   function bumpStats(fn) { const st = stats(); fn(st); store.set(STATS_KEY, JSON.stringify(st)); }
   function noteWords(ev) {
+    if (!pers.top || ev.score > pers.top.score) pers.top = { word: ev.main, score: ev.score };
     bumpStats((st) => {
       st.bank = st.bank || {};
       for (const w of ev.words) st.bank[w.word] = (st.bank[w.word] || 0) + 1;
@@ -1300,6 +1302,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
       <div class="row">
         ${nxt ? `<button class="btn primary" type="button" data-w="next">${avatarSVG(nxt, 28)}Challenge ${esc(T.TIERS[nxt].name)} →</button>` : ""}
         ${beatBadge ? `<button class="btn${nxt ? "" : " primary"}" type="button" data-w="share">📤 Share my win</button>` : ""}
+        ${bestBtn("w")}
         <button class="btn" type="button" data-w="again">Rematch</button>
         <button class="btn" type="button" data-w="close">Close</button>
       </div></div>`;
@@ -1320,12 +1323,17 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
     wrap.addEventListener("click", (e) => {
       const b = e.target.closest("[data-w]"); if (!b) return;
       const w = b.dataset.w;
+      if (w === "word") { close(); askAboutBest(); return; }
       if (w === "share") { shareWin(beatenName, you, dad, beatBadge, fromThisWin); return; }
       close();
       if (w === "next" && nxt) { tierKey = nxt; startGame(); window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); }
       else if (w === "again") startGame();
     });
   }
+
+  // Your best word this game: Dad explains what it means and where it comes from
+  const bestBtn = (k) => pers.top ? `<button class="btn" type="button" data-${k}="word">📖 Your best word: ${up(pers.top.word)}</button>` : "";
+  function askAboutBest() { explainWord(pers.top.word); $("explain").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); }
 
   // You lost, or it's a tie: a pop-up like the victory card, so every ending gets a result the dad reacts to.
   // A loss gets his own winning line as a taunt and his wink; a tie gets no taunt.
@@ -1341,6 +1349,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
       <p class="sc">You ${you}, ${esc(dadName())} ${dad}. ${esc(how)}</p>
       <p class="q">“${esc(quote)}”</p>
       <div class="row">
+        ${bestBtn("r")}
         <button class="btn primary" type="button" data-r="again">Rematch</button>
         <button class="btn" type="button" data-r="close">Close</button>
       </div></div>`;
@@ -1353,6 +1362,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
     wrap.addEventListener("click", (e) => {
       const b = e.target.closest("[data-r]"); if (!b) return;
       close();
+      if (b.dataset.r === "word") askAboutBest();
       if (b.dataset.r === "again") { startGame(); window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); }
     });
     wrap.querySelector('[data-r="again"]').focus();
@@ -1445,6 +1455,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
 
   // ---------------------------------------------------------------- new game
   function startGame() {
+    if (!NeedsSignal.ok()) return;
     s = T.newGame();
     pending = []; sel = -1; swapMode = false; swapSel.clear(); hintsLeft = tierKey === "grandpa" ? 4 : 3; busy = false; lastDad = []; askBlank = null; hintKeys.clear();
     confirmNew = false; confirmPass = false; plays = 0; lastBonus = ""; pers = newPers(); musicHold = false;
@@ -1752,6 +1763,7 @@ body.setting .bonus, body.setting .explain, body.setting .log{display:none !impo
   // ---------------------------------------------------------------- start
   if (!T.TIERS[tierKey] || isLocked(tierKey)) tierKey = "gamer";
   const resumed = load();
+  if (resumed) document.documentElement.dataset.resuming = "1";   // a game in progress can be finished with no signal
   if (!resumed) { s = T.newGame(); clockMs = capMs(); }
   setOpponent(); renderAll();
   if (!resumed) showSetup();

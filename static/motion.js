@@ -173,7 +173,7 @@
       how: "Dad gives you the meaning, then the meteor breaks into letters. Shoot them in order to spell the word, and don't let a letter you need hit the ground. Three wrong letters and the word's gone. Tap the letters, or just type them.", classic: "/?go=vocab",
       pick: { key: "words", label: "Level", opts: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]] } },
     phrase: { art: "blastPhrase", music: "blast", mech: "build", skin: "phrase", icon: "🌍", title: "Phrase Meteors", sub: "Catch the words in order", deck: () => deckBuild(opt.phrase), n: 12, xpGame: "lang", ev: [], dad: "modern", cockpit: true,
-      how: "Dad says it in English. Pull the words in with your tractor beam in the right order, and shoot the decoys before they hit your base. Finish the phrase and you'll hear it out loud.",
+      how: "Listen: a real voice says the phrase. Now build it. Pull the words in with your tractor beam in the right order, and shoot the decoys before they hit your base. Finish the phrase and you'll hear it again.",
       pick: { key: "phrase", label: "Language", opts: Object.entries(LANGS) } },
     maths: { art: "blastMaths", music: "blast", mech: "defend", skin: "maths", icon: "🔢", title: "Maths Meteors", sub: "Shoot the wrong answers", deck: () => deckMaths(opt.maths), n: 12, xpGame: "maths", ev: [], dad: "labdad", cockpit: true,
       how: "Four answers fall. Shoot the three wrong ones before they hit your base, and let the right one land in your reactor. Blast the right one and it's gone, so check every answer. Tap, or keys 1 to 4.",
@@ -364,6 +364,7 @@
     showPrompt(q);
     if (def.cockpit) cockpitDad(q.dad || def.dad);
     mech.load(q, first);
+    if (key === "phrase" && q.say) { speakLive(q.say); const nx = R.qs[R.i + 1]; if (nx?.say) clip(nx.say); }
   }
   // the mechanic calls this once per question: right or wrong, which option was picked (-1: too slow or none),
   // and an optional note for the why-card when "you picked" doesn't say what happened (a letter hit the ground)
@@ -378,7 +379,7 @@
       const pts = (10 + Math.min(R.streak - 1, 5) * 2) * (q.boss ? 2 : 1); R.xp += pts;
       if (newLink) (R.newLinks ||= []).push(q.rel);
       if (R.streak === 5) { try { window.RoboXP?.track("streak5"); } catch {} }
-      if (q.say) speak(q.say);
+      if (q.say) (key === "phrase" ? speakLive : speak)(q.say);
       hud();
       if (def.cockpit) cockpitReact(true);
       setTimeout(() => { if (state === "play") next(); }, def.mech === "highway" ? 650 : 420);   // a longer beat in Analogy Lanes so the win plays out
@@ -443,6 +444,25 @@
     }
     $("live").textContent = `Run over. ${R.right} of ${total} right.`;
     setTimeout(() => ov.querySelector("[data-a=start]")?.focus(), 60);
+  }
+  // Phrase Meteors: a native-sounding voice from RoboDad's server. You hear the phrase first, then build it from memory.
+  // Each clip is fetched once per visit; if it can't be had, the phone's own voice says it instead.
+  const clips = new Map(); let voice = null, voiceNo = 0;
+  function clip(s) {
+    if (!clips.has(s.text)) clips.set(s.text, fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: s.text, lang: s.lang.slice(0, 2), fixed: true }) })
+      .then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b)).catch(() => { setTimeout(() => clips.delete(s.text), 60000); return null; }));
+    return clips.get(s.text);
+  }
+  async function speakLive(s) {
+    if (window.RoboSfx?.muted) return;
+    const n = ++voiceNo, url = await clip(s);
+    if (n !== voiceNo || (state !== "play" && state !== "why")) return;   // the game moved on while the clip was loading
+    if (!url) return speak(s);
+    voice?.pause(); voice = new Audio(url);
+    if (RADIO?.playing) RADIO.duck(true);
+    const back = () => { if (state === "play") RADIO?.duck?.(false); };
+    voice.onended = voice.onerror = back;
+    voice.play().catch(() => { back(); speak(s); });
   }
   function speak(s) {
     try {
@@ -1770,7 +1790,7 @@
     };
     const sec = (h, sub, keys, first) => `<div class="menu-sec"><h2>${h}</h2><small>${sub}</small></div><div class="menu"${first ? ' id="menu"' : ""}>${keys.map(cardOf).join("")}</div>`;
     m.outerHTML = `<p class="menu-h">Same learning, but your hands are busy.</p>`
-      + sec("📚 Word games", "Grammar, steering and swiping", ["sort", "lanes", "warp", "dash"], true)
+      + sec("📚 Word games", "Grammar, steering and swiping", ["sort", "dash"], true)
       + sec("☄️ Blast games", "Spell it, build it, defend it", ["words", "phrase", "maths", "storm"]);
   }
   function intro() {
@@ -1828,6 +1848,7 @@
   else {
     document.title = `${def.title} · RoboDad`;
     $("title").textContent = def.title;
+    if (key === "lanes" || key === "warp") { const x = $("exitBtn"); x.href = "/otto"; x.textContent = "← Otto"; x.setAttribute("aria-label", "Exit to Otto"); }   // Otto's games
     $("game").style.display = "contents"; $("menu").hidden = true;
     // a static first frame behind the intro card, so the game is visible before you start
     mech = MECH[def.mech](def);
