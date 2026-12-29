@@ -362,13 +362,14 @@
   }
 
   /* The shared end-of-round reward card.
-     opts: { title, score, total, stars (0-3), xp, won, dad (avatar id), say, lines: [..], buttons: html } */
+     opts: { title, score, total, stars (0-3), xp, won, dad (avatar id), say, lines: [..], buttons: html, share: false to hide the share button } */
   function results(box, o) {
     addCSS();
     const L1 = levelOf(S ? S.xp : load().xp), L0 = levelOf(Math.max(0, S.xp - (o.xp || 0)));
     const stars = o.stars != null ? o.stars : o.total ? (o.score >= o.total ? 3 : o.score >= Math.ceil(o.total * 0.75) ? 2 : o.score >= Math.ceil(o.total / 2) ? 1 : 0) : 0;
     const el = document.createElement("div");
     el.className = "rxp-res" + (o.won === false ? " lost" : "");
+    const shareBtn = o.share !== false ? `<button class="btn" type="button" data-rxp="share">📤 Share</button>` : "";
     el.innerHTML = `${stars === 3 && !reduced() ? confettiHTML(36) : ""}
       ${o.dad ? `<div class="dad"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#av-${esc(o.dad)}"/></svg></div>` : ""}
       ${o.say ? `<p class="say">${esc(o.say)}</p>` : ""}
@@ -378,18 +379,98 @@
       <div class="rxp-xpline"><span class="rxp-coin" aria-hidden="true">★</span><span>+<span class="rxp-count">0</span> XP</span></div>
       <div class="rxp-lv"><span>Lv ${L1.lv}</span><span class="rxp-bar" aria-hidden="true"><i style="width:${L1.lv > L0.lv ? 0 : L0.pct}%"></i></span><span>${esc(titleOf(L1.lv))}</span></div>
       ${(o.lines || []).length ? `<div class="lines">${o.lines.map((l) => `<p>${l}</p>`).join("")}</div>` : ""}
-      ${o.buttons ? `<div class="row">${o.buttons}</div>` : ""}`;
+      ${o.buttons || shareBtn ? `<div class="row">${o.buttons || ""}${shareBtn}</div>` : ""}`;
     box.append(el);
     const cnt = el.querySelector(".rxp-count"), target = o.xp || 0, t0 = performance.now(), dur = reduced() ? 1 : 900;
     const step = (t) => { const k = Math.min(1, (t - t0) / dur); cnt.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
     setTimeout(() => { const i = el.querySelector(".rxp-bar i"); if (i) i.style.width = L1.pct + "%"; }, 450);
     if (stars) for (let i = 0; i < stars; i++) setTimeout(() => sfx("correct", { streak: i + 1 }), 300 + i * 250);
+    if (o.share !== false) {
+      const btn = el.querySelector('[data-rxp="share"]');
+      btn.addEventListener("click", () => { btn.disabled = true; shareResult(o, L1).finally(() => { btn.disabled = false; }); });
+    }
     return el;
   }
 
+  // One shareable picture for any game's result card: title, score, dad (if given), level, and
+  // a caption with the already-tracked /go/share link, so sharing from any game adds to the
+  // same "share" source count that Tile Talk's own win-share already feeds (see app/main.py TRACK_SOURCES).
+  function flash(label, sub) {
+    if (!document.body) return;
+    addCSS();
+    tray ||= document.getElementById("rxp-toasts");
+    if (!tray) { tray = document.createElement("div"); tray.id = "rxp-toasts"; tray.setAttribute("aria-live", "polite"); document.body.append(tray); }
+    const el = document.createElement("div");
+    el.className = "rxp-toast"; el.setAttribute("role", "status");
+    el.innerHTML = `<span class="rxp-coin" aria-hidden="true">📤</span><span class="rxp-tx"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>`;
+    tray.append(el);
+    while (tray.children.length > 3) tray.firstChild.remove();
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 380); }, 3000);
+  }
+  function wrapLines(x, text, cx, y, maxW, lh, maxLines) {
+    const words = String(text).split(/\s+/);
+    let line = "", lines = [];
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (line && x.measureText(test).width > maxW) { lines.push(line); line = w; } else line = test;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…"; }
+    lines.forEach((l, i) => x.fillText(l, cx, y + i * lh));
+    return y + (lines.length - 1) * lh;
+  }
+  async function shareResult(o, L1) {
+    L1 ||= levelOf(S ? S.xp : load().xp);
+    try {
+      const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      const bg = x.createRadialGradient(W / 2, 480, 40, W / 2, 480, 950); bg.addColorStop(0, "#3A2F6B"); bg.addColorStop(1, "#0B0B14");
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      x.save(); x.translate(W / 2, 480); x.fillStyle = "rgba(245,197,24,.06)";
+      for (let i = 0; i < 18; i++) { x.rotate(Math.PI * 2 / 18); x.beginPath(); x.moveTo(0, 0); x.lineTo(-70, -1100); x.lineTo(70, -1100); x.closePath(); x.fill(); }
+      x.restore();
+      try { await document.fonts.load("900 70px Nunito"); } catch {}
+      const F = (w, px) => `${w} ${px}px Nunito, ui-rounded, system-ui, sans-serif`;
+      x.textAlign = "center";
+      x.fillStyle = "#F5C518"; x.font = F(900, 40); x.fillText("★  ROBODAD  ★", W / 2, 140);
+      const AV = window.RoboAvatars;
+      let topY = 420;
+      if (AV && o.dad && AV.AVATARS[o.dad]) {
+        const PAL = { ink: "#1B2A3A", metal: "#B9C7D4", jacket: "#3D7CB8", jacket2: "#1B2A3A", hair: "#3A2A1E", lens: "#1B2A3A" };
+        const svg = AV.toneSvg(AV.AVATARS[o.dad].svg).replace(/var\(--([a-z0-9-]+)\)/g, (m, kk) => PAL[kk] || "#8896A5");
+        const img = new Image();
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="380" height="380">${svg}</svg>`);
+        await img.decode();
+        x.fillStyle = "#FFF6D6"; x.beginPath(); x.arc(W / 2, topY, 210, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = "#F5C518"; x.lineWidth = 11; x.stroke();
+        x.drawImage(img, W / 2 - 190, topY - 190, 380, 380);
+      } else topY = 180;
+      let y = topY + 290;
+      x.fillStyle = "#FFF6D6"; x.font = F(900, 60);
+      y = wrapLines(x, o.title || "Round complete", W / 2, y, 920, 70, 2) + 90;
+      if (o.total) { x.font = F(800, 46); x.globalAlpha = .9; x.fillText(`${o.score} of ${o.total} right`, W / 2, y); x.globalAlpha = 1; y += 70; }
+      x.fillStyle = "#F5C518"; x.font = F(900, 46);
+      x.fillText(`+${o.xp || 0} XP · Lv ${L1.lv} ${titleOf(L1.lv)}`, W / 2, y); y += 80;
+      if (o.say) { x.fillStyle = "#FFF6D6"; x.globalAlpha = .85; x.font = F(700, 36); y = wrapLines(x, `"${o.say}"`, W / 2, y, 880, 48, 3); x.globalAlpha = 1; }
+      x.fillStyle = "#FFF6D6"; x.globalAlpha = .7; x.font = F(800, 30); x.fillText("RoboDad · robodad.app", W / 2, H - 60); x.globalAlpha = 1;
+      const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+      const slug = (o.title || "robodad").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const file = new File([blob], `robodad-${slug || "result"}.png`, { type: "image/png" });
+      const text = `${o.title || "Playing RoboDad"} — ${o.total ? `${o.score}/${o.total}, ` : ""}Lv ${L1.lv} on RoboDad. Think you can beat it? https://robodad.app/go/share`;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: o.title || "RoboDad", text });
+      } else {
+        const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = file.name;
+        document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+        try { await navigator.clipboard.writeText(text); flash("Picture saved", "Caption copied — post it anywhere!"); }
+        catch { flash("Picture saved", "Post it anywhere!"); }
+      }
+    } catch (e) { if (!e || e.name !== "AbortError") flash("Couldn't make the picture", "Try again."); }
+  }
+
   window.RoboXP = {
-    award, track, info, openChest, setCard, seenWelcome, results, levelOf, titleOf,
+    award, track, info, openChest, setCard, seenWelcome, results, shareResult, levelOf, titleOf,
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
     // for the test script
     _questsFor: questsFor, _weeklyFor: weeklyFor, _need: need, _dayKey: dayKey, _weekKey: weekKey, DAILY, WEEKLY, CARDS, TITLES,

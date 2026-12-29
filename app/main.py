@@ -707,6 +707,79 @@ async def learn_go(src: str, request: Request):
     return RedirectResponse("/learn", status_code=302)
 
 
+# A read-only view of the anonymous click counts above, grouped by source, for the
+# last 7 and 30 days. Off by default: set ADMIN_STATS_KEY in the hosting env and
+# open /admin/stats?key=that-value to turn it on. No key set means no endpoint.
+ADMIN_STATS_KEY = clean_secret(os.getenv("ADMIN_STATS_KEY"))
+
+
+@app.get("/admin/stats")
+async def admin_stats(key: str = ""):
+    if not ADMIN_STATS_KEY or not hmac.compare_digest(key, ADMIN_STATS_KEY):
+        raise HTTPException(status_code=404)
+    if not (SUPABASE_URL and SUPABASE_KEY):
+        return HTMLResponse("<p>No Supabase configured.</p>")
+
+    from datetime import datetime, timezone
+
+    rows: list[dict] = []
+    has_created_at = True
+    try:
+        r = await state["client"].get(
+            f"{SUPABASE_URL}/rest/v1/clicks",
+            headers=_supabase_headers(),
+            params={"select": "kind,name,created_at", "order": "created_at.desc", "limit": "20000"},
+        )
+        if r.status_code >= 300:
+            raise ValueError(r.text)
+        rows = r.json()
+    except Exception:
+        has_created_at = False
+        try:
+            r = await state["client"].get(
+                f"{SUPABASE_URL}/rest/v1/clicks",
+                headers=_supabase_headers(),
+                params={"select": "kind,name", "limit": "20000"},
+            )
+            rows = r.json() if r.status_code < 300 else []
+        except Exception:
+            rows = []
+
+    now = datetime.now(timezone.utc)
+
+    def _age_days(row: dict) -> float:
+        if not has_created_at:
+            return 0.0
+        try:
+            dt = datetime.fromisoformat(row.get("created_at", "").replace("Z", "+00:00"))
+            return (now - dt).total_seconds() / 86400
+        except Exception:
+            return 99999.0
+
+    def _bucket(max_days: float | None) -> dict[tuple[str, str], int]:
+        counts: dict[tuple[str, str], int] = defaultdict(int)
+        for row in rows:
+            if max_days is not None and _age_days(row) > max_days:
+                continue
+            counts[(row.get("kind", "?"), row.get("name", "?"))] += 1
+        return counts
+
+    windows = [("Last 7 days", 7.0), ("Last 30 days", 30.0), ("All time", None)] if has_created_at else [("All time", None)]
+
+    def _table(counts: dict[tuple[str, str], int]) -> str:
+        items = sorted(counts.items(), key=lambda kv: -kv[1])
+        if not items:
+            return "<p>No clicks yet.</p>"
+        body_rows = "".join(f"<tr><td>{k}</td><td>{n}</td><td>{c}</td></tr>" for (k, n), c in items)
+        return (
+            "<table border=1 cellpadding=6 style='border-collapse:collapse'>"
+            f"<tr><th>kind</th><th>source</th><th>count</th></tr>{body_rows}</table>"
+        )
+
+    body = "".join(f"<h2>{label}</h2>{_table(_bucket(days))}" for label, days in windows)
+    return HTMLResponse(f"<html><body style='font-family:system-ui'><h1>RoboDad link clicks</h1>{body}</body></html>")
+
+
 class Interest(BaseModel):
     topic: str = Field(max_length=24)
 
