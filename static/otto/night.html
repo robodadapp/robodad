@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0F">
+<script src="/static/age-gate.js?v=3"></script>
+<title>Otto's Night Shift</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<style>
+:root{--sky:#0B0B0F; --surface:#15171F; --ink:#F3F7FC; --muted:#A3AEBF; --line:#2A2F3D; --eye:#8FD8FF; --mustard:#F5C518; --mustard-ink:#1A1400; --denim:#2F8EE0; --denim-ink:#fff; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none !important}
+body{margin:0; min-height:100vh; color:var(--ink); background:var(--sky); font:16px/1.5 "Nunito", ui-rounded, system-ui, sans-serif}
+main{max-width:520px; margin:0 auto; padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit}
+.ghost,.primary,.chipbtn{min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; color:var(--ink); background:transparent; border:2px solid var(--line); border-radius:12px; padding:0 14px; font-weight:800; text-decoration:none; cursor:pointer}
+.primary{background:var(--mustard); border-color:var(--mustard); color:var(--mustard-ink)}
+.row{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+:focus-visible{outline:3px solid var(--eye); outline-offset:2px}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+h1{font-size:1.6rem; margin:14px 0 2px} p{color:var(--muted); margin:4px 0 12px} h2{font-size:1.1rem; margin:24px 0 8px}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.tile{min-height:84px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface); color:var(--ink); border:2px solid var(--line); border-radius:16px; font-weight:800; font-size:.85rem; cursor:pointer}
+.tile i{font-style:normal; font-size:1.6rem}
+[aria-pressed="true"],[aria-checked="true"]{border-color:var(--eye); background:color-mix(in srgb, var(--eye) 16%, transparent)}
+#vols label{display:flex; gap:10px; align-items:center; margin-top:8px} #vols input{flex:1; accent-color:var(--eye)}
+#days{font-size:2.2rem; font-weight:900}
+#cdForm{display:flex; flex-direction:column; gap:8px} #cdForm input{min-height:44px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink); padding:0 12px}
+.dark{position:fixed; inset:0; z-index:10; background:#05060A; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:24px}
+.dark b{font-size:2.6rem; color:#5E6880}
+</style>
+</head>
+<body>
+<main>
+  <a class="ghost" href="/otto">← Otto</a>
+  <h1>Night Shift</h1>
+  <p>Mix a few sounds. I'll keep watch. Keep this screen open while they play.</p>
+  <div class="grid" id="grid"></div>
+  <div id="vols"></div>
+  <h2 id="timerH">Fade out after</h2>
+  <div class="row" role="radiogroup" aria-labelledby="timerH" id="timer">
+    <button class="chipbtn" type="button" role="radio" data-t="15">15 min</button>
+    <button class="chipbtn" type="button" role="radio" data-t="30">30 min</button>
+    <button class="chipbtn" type="button" role="radio" data-t="60">1 hour</button>
+    <button class="chipbtn" type="button" role="radio" data-t="0">No timer</button>
+  </div>
+  <p id="now" aria-live="polite"></p>
+  <div class="row"><button class="primary" id="out" type="button">🌙 Lights out</button><button class="ghost" id="stop" type="button" hidden>Stop</button></div>
+
+  <h2>Countdown</h2>
+  <div id="cdShow" hidden><div id="days"></div><p id="cdText"></p><div class="row"><button class="chipbtn" id="cdClear" type="button">Clear</button></div></div>
+  <form id="cdForm">
+    <label class="sr" for="cdName">What are you counting down to?</label>
+    <input id="cdName" maxlength="30" placeholder="e.g. Math exam" required>
+    <label class="sr" for="cdDate">Date</label>
+    <input id="cdDate" type="date" required>
+    <button class="chipbtn" type="submit">Start countdown</button>
+  </form>
+</main>
+<div class="dark" id="dark" role="dialog" aria-modal="true" aria-label="Lights out" hidden>
+  <p>Goodnight. You did enough today.</p><b id="left"></b>
+  <button class="ghost" id="back" type="button">Back</button>
+</div>
+<script src="/static/sleep.js?v=1"></script>
+<script src="/static/otto/night.js"></script>
+</body>
+</html>
