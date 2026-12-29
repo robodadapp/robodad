@@ -250,27 +250,31 @@
     const d = today(); let x = 0; for (const c of d) x = (x * 31 + c.charCodeAt(0)) >>> 0;
     return P[x % P.length];
   }
+  // The hands-on puzzles and the escape room are Otto's (they never need the internet); the teasers are RoboDad's.
+  let side = "dad";
+  const OTTOS = ["safe", "vault", "hands", "escape", "blitz", ...HKINDS];
   function hub(say){
     view = "hub"; ctx = null;
+    const otto = side === "otto";
     const s = S(), dailyDone = s.daily === today(), E = D.escape;
     const roomsDone = E.rooms.filter((_, i) => (s.rooms[i] || 0) >= 3).length;
     const mk = (icon, title, sub, fn, cls) => { const b = btn("", "bz-tile" + (cls ? " " + cls : ""), fn);
       b.append(h("span", { class:"bz-ic", "aria-hidden":"true" }, icon), h("b", {}, title), h("small", {}, sub)); return b; };
     paint(
-      topBar("Brain Teasers"),
+      topBar(otto ? "Otto's puzzles" : "Brain Teasers"),
       bubble(say || sayText || pick(SAY.hello)),
       h("div", { class:"bz-tiles" },
-        mk("⚡", "Puzzle Run", s.runs ? `Five stops, three hearts, one boss. Best: ${s.runBest || 0} of ${RUN_LEN} stops.` : "Five stops, three hearts, one boss puzzle at the end.", () => startRun(true), "bz-focus"),
-        (() => { const no = safeNo(), d = s.safeDay && s.safeDay.no === no ? s.safeDay : null, done = d && (d.won || d.lost);
+        otto ? null : mk("⚡", "Puzzle Run", s.runs ? `Five stops, three hearts, one boss. Best: ${s.runBest || 0} of ${RUN_LEN} stops.` : "Five stops, three hearts, one boss puzzle at the end.", () => startRun(true), "bz-focus"),
+        !otto ? null : (() => { const no = safeNo(), d = s.safeDay && s.safeDay.no === no ? s.safeDay : null, done = d && (d.won || d.lost);
           return mk(done ? (d.won ? "🔓" : "🔒") : "🔐", `Dad's Safe #${no}`,
             done ? (d.won ? `Cracked in ${d.tries.length + 1}. A new safe at midnight.` : "Stayed shut today. A new safe at midnight.")
               : d && d.tries.length ? `${d.tries.length} of ${d.max || 6} tries used. Pick up where you left off.` : dailySpec(no).len === 4 ? "Sunday safe: four digits, seven tries." : `${dailySpec(no).day}'s safe. Same code for everyone, six tries.`,
             () => startHands("lock", { mode:"daily" })); })(),
-        (() => { const v = vaultState(); return mk(v.won ? "🏆" : "🏦", "Master Vault", vaultSub(), () => startHands("lock", { mode:"vault" })); })(),
-        mk(dailyDone ? "✅" : "📅", "Today's puzzle", dailyDone ? "Done! A new one tomorrow." : "Double points, once a day.", () => dailyDone ? hub("You already cracked today's puzzle. Come back tomorrow for a new one!") : startPuzzle(dailyPuzzle(), { mode:"daily" })),
-        mk("🧩", "Hands-on", `Four games, a dad to beat in each. Today's four: ${dailiesDone()} of 4 done.`, handsMenu),
-        mk("🚪", E.title, s.escaped ? "Escaped! Play it again any time." : `${roomsDone} of ${E.rooms.length} rooms cracked.`, escapeMenu)),
-      h("p", { class:"bz-foot" }, `Solved ${P.filter(p => s.done.includes(p.id)).length} of ${P.length} puzzles · Best streak ${s.best}`));
+        !otto ? null : (() => { const v = vaultState(); return mk(v.won ? "🏆" : "🏦", "Master Vault", vaultSub(), () => startHands("lock", { mode:"vault" })); })(),
+        otto ? null : mk(dailyDone ? "✅" : "📅", "Today's puzzle", dailyDone ? "Done! A new one tomorrow." : "Double points, once a day.", () => dailyDone ? hub("You already cracked today's puzzle. Come back tomorrow for a new one!") : startPuzzle(dailyPuzzle(), { mode:"daily" })),
+        !otto ? null : mk("🧩", "Hands-on", `Four games, a dad to beat in each. Today's four: ${dailiesDone()} of 4 done.`, handsMenu),
+        !otto ? null : mk("🚪", E.title, s.escaped ? "Escaped! Play it again any time." : `${roomsDone} of ${E.rooms.length} rooms cracked.`, escapeMenu)),
+      otto ? null : h("p", { class:"bz-foot" }, `Solved ${P.filter(p => s.done.includes(p.id)).length} of ${P.length} puzzles · Best streak ${s.best}`));
     sayText = ""; focusFirst();
   }
 
@@ -2131,13 +2135,14 @@
 
   window.BrainGame = {
     open(el, br){
-      bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); hub();
+      bridge = br || null; if (root !== el) el.addEventListener("keydown", safeKeys); root = el; addCSS(); side = "dad"; hub();
       const dlg = el.closest(".overlay");
       if (dlg && !dlg.dataset.bzMusic) { dlg.dataset.bzMusic = "1"; new MutationObserver(() => music(dlg.hidden ? null : wantTune)).observe(dlg, { attributes:true, attributeFilter:["hidden"] }); }
     },
     // deep links from the Play hub: run, safe, daily, hands, lights, lock, river, tiles, blitz, escape
     go(what){
       if (!root) return;
+      side = OTTOS.includes(what) ? "otto" : "dad";
       if (what === "run") startRun(true);
       else if (what === "safe") startHands("lock", { mode:"daily" });
       else if (what === "vault") startHands("lock", { mode:"vault" });

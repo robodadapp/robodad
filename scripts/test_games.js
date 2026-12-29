@@ -76,12 +76,16 @@ function serve(pages) {
   await page.waitForSelector("#playHub [data-go]", { state: "attached", timeout: 15000 });
   // every [data-go] on the page: the hub's games first, then the other tiles (Brain Gym, Looks, Badges...)
   const gos = await page.$$eval("[data-go]", (els) => [...new Set(els.sort((a, b) => !!b.closest("#playHub") - !!a.closest("#playHub")).map((e) => e.dataset.go))]);
-  if (gos.filter((g) => /^[bv]-/.test(g)).length < 8) { console.log(`FAIL the Play hub lists only ${gos.length} games`); failed++; }
-  for (const go of gos.filter(want)) {
+  const hub = await page.$$eval("#playHub .ph-grid .ph-game", (els) => els.length);
+  if (hub !== 10) { console.log(`FAIL the Play hub lists ${hub} games, not RoboDad's ten`); failed++; }
+  // Otto's five puzzles open on this page too, from his shelf (static/otto/home.js)
+  const ottos = [...fs.readFileSync(path.join(STATIC, "otto", "home.js"), "utf8").matchAll(/\/\?go=([\w-]+)&from=otto/g)].map((m) => m[1]);
+  if (ottos.length !== 5) { console.log(`FAIL Otto's shelf has ${ottos.length} puzzles, not 5`); failed++; }
+  for (const go of [...new Set([...gos, ...ottos])].filter(want)) {
     await check(`Main page: ${go}`, async () => {
-      await open("/?tab=play");
-      await page.waitForSelector(`[data-go="${go}"]`, { state: "attached", timeout: 10000 });
-      await page.evaluate((g) => (document.querySelector(`#playHub [data-go="${g}"]`) || document.querySelector(`[data-go="${g}"]`)).click(), go);
+      if (ottos.includes(go)) await open(`/?go=${go}&from=otto`);
+      else { await open("/?tab=play"); await page.waitForSelector(`[data-go="${go}"]`, { state: "attached", timeout: 10000 }); }
+      if (!ottos.includes(go)) await page.evaluate((g) => (document.querySelector(`#playHub [data-go="${g}"]`) || document.querySelector(`[data-go="${g}"]`)).click(), go);
       await page.waitForTimeout(900);
       const shown = await page.evaluate(() => !!document.querySelector(".side.open")
         || [...document.querySelectorAll(".overlay")].some((o) => !o.hidden && o.id !== "gate" && o.textContent.trim().length > 20));

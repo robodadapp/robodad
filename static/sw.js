@@ -4,9 +4,11 @@
 // version shows up on the next open. If the network is slow (the free server
 // waking up) or missing, the saved copy is used instead. Chat requests always
 // go to the network.
-const CACHE = "robodad-v170";
-const SHELL = ["/", "/privacy", "/changelog", "/manifest.webmanifest", "/static/favicon.svg", "/static/radio.js", "/static/sfx.js", "/static/words.js", "/static/vocab.js", "/static/grammar.js", "/static/tiles-badges.js", "/static/glowup.js", "/static/tenses.js", "/static/lessons.js", "/static/maths.js", "/static/avatars.js", "/static/dad-clips.js", "/static/brainteasers.js", "/static/brain.js", "/static/robo-xp.js", "/static/rate-ask.js", "/static/play-hub.js", "/static/motion.js", "/static/chess-engine.js", "/static/chess-worker.js", "/static/chess-puzzles.js", "/static/sleep.js", "/static/icon-192.png", "/static/icon-512.png"];
-const PAGES = ["/", "/privacy", "/terms", "/changelog", "/parents", "/learn", "/chess", "/tiles", "/motion"];
+const CACHE = "robodad-v172";
+const SHELL = ["/", "/privacy", "/changelog", "/manifest.webmanifest", "/static/favicon.svg", "/static/radio.js", "/static/sfx.js", "/static/words.js", "/static/vocab.js", "/static/grammar.js", "/static/tiles-badges.js", "/static/glowup.js", "/static/tenses.js", "/static/lessons.js", "/static/maths.js", "/static/avatars.js", "/static/dad-clips.js", "/static/brainteasers.js", "/static/brain.js", "/static/robo-xp.js", "/static/rate-ask.js", "/static/play-hub.js", "/static/motion.js", "/static/chess-engine.js", "/static/chess-worker.js", "/static/chess-puzzles.js", "/static/sleep.js", "/static/icon-192.png", "/static/icon-512.png",
+  // every game, saved on the first visit: Otto's ten always work offline, and RoboDad's can be finished if the signal drops
+  "/chess", "/tiles", "/motion", "/otto", "/otto/stack", "/otto/remote", "/otto/cartridge", "/static/age-gate.js", "/static/needs-signal.js", "/static/avatar-moves.css", "/static/game-look.js", "/static/tiles-dads.js", "/static/tiles-engine.js", "/static/tiles-words.txt", "/static/tiles-common.txt", "/static/otto/arcade.js", "/static/otto/home.js", "/static/otto/laterland.js", "/static/otto/otto-hero.js", "/static/otto/remote.js", "/static/otto/sfx.js", "/static/otto/stack.js"];
+const PAGES = ["/", "/privacy", "/terms", "/changelog", "/parents", "/learn", "/chess", "/tiles", "/motion", "/otto", "/otto/stack", "/otto/remote", "/otto/cartridge"];
 const WAIT_MS = 3500;   // how long to wait for the network before using the saved copy
 
 self.addEventListener("install", (e) => {

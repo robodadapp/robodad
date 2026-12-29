@@ -755,6 +755,7 @@ body.thinking .bot:not(.talking) .eye{transform:translate(1px, -1px)}
 .meter.shine span{background:linear-gradient(90deg, var(--mustard), #FFF3B0, var(--mustard)); background-size:200% 100%; animation:metershine 1.2s ease-out 1}
 @keyframes metershine{from{background-position:100% 0} to{background-position:-100% 0}}
 @keyframes poweron{0%{opacity:0} 12%{opacity:1; filter:brightness(2)} 18%{opacity:.2} 30%{opacity:1} 38%{opacity:.5} 46%,100%{opacity:1; filter:none}}
+.wake-otto{margin-left:8px; font-weight:900; color:inherit; text-decoration:underline; white-space:nowrap}
 .thinking .bot .glint, .is-waking .bot .glint{animation:glint .8s ease-in-out infinite}
 @keyframes glint{50%{opacity:.05}}
 
@@ -2019,6 +2020,7 @@ textarea::placeholder{color:var(--muted)}
 
 <div class="wake" id="wake" role="status" hidden>
   <span id="wakeText">Blowing on the cartridge… RoboDad will be ready in about 30 seconds.</span>
+  <a class="wake-otto" id="wakeOtto" href="/otto" hidden>Play with Otto</a>
 </div>
 
 <main id="scroller">
@@ -2654,7 +2656,7 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
 <script src="/static/brainteasers.js?v=9"></script>
-<script src="/static/brain.js?v=25"></script>
+<script src="/static/brain.js?v=26"></script>
 <script src="/static/words.js?v=1"></script>
 <script src="/static/vocab.js?v=3"></script>
 <script src="/static/grammar.js?v=8"></script>
@@ -2665,7 +2667,7 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/avatars.js?v=53"></script>
 <script src="/static/dad-clips.js?v=3"></script>
 <script src="/static/robo-xp.js?v=2"></script>
-<script src="/static/play-hub.js?v=4"></script>
+<script src="/static/play-hub.js?v=6"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -3077,15 +3079,18 @@ textarea::placeholder{color:var(--muted)}
         clearTimeout(t);
         if (r.ok) { awake = true; setStatus(await r.json()); break; }
       } catch {}
-      if (Date.now() - started > 120000) {
-        wakeText.textContent = "Signal lost. RoboDad can't be reached right now. Check your internet connection, then refresh the page.";
+      if (navigator.onLine === false || Date.now() - started > 120000) {   // no connection at all: say so now, don't wait two minutes
+        wakeText.textContent = navigator.onLine === false ? "Signal lost. RoboDad needs the internet to chat, but Otto's games don't."
+          : "Signal lost. RoboDad can't be reached right now. Check your internet connection, then refresh the page.";
+        $("wakeOtto").hidden = false;
+        window.addEventListener("online", connect, { once:true });
         statusEl.innerHTML = `<span class="dot"></span>Offline`;
         clearTimeout(slow); wake.hidden = false; document.body.classList.remove("is-waking");
         return;
       }
       await new Promise(res => setTimeout(res, 3000));
     }
-    clearTimeout(slow);
+    clearTimeout(slow); $("wakeOtto").hidden = true;
     wake.hidden = true; document.body.classList.remove("is-waking");
     loadDaily(false);
   }
@@ -3161,6 +3166,7 @@ textarea::placeholder{color:var(--muted)}
     } catch (err) {
       bubble.innerHTML = md(err.message && !/fetch|network/i.test(err.message) ? err.message
         : "Signal's fuzzy. Check your internet connection and hit Send again.");
+      if (navigator.onLine === false) bubble.insertAdjacentHTML("beforeend", `<p><a href="/otto">Play with Otto while you wait</a>. His games work with no internet.</p>`);
       bubble.classList.add("safety");
       const last = history.pop(); input.value = last?.content || ""; autosize();
     } finally {
@@ -3328,7 +3334,8 @@ textarea::placeholder{color:var(--muted)}
     share: (q) => shareJoke(q, "Brain teaser from RoboDad", { tag:"Can you crack it? 🧠", file:"robodad-brain-teaser.png", title:"A RoboDad brain teaser", text:"Can you crack this brain teaser? Try it with RoboDad:", bg:["#D9F7E6", "#63CFA0"] }),
   };
   const openBrain = () => { brainDlg.hidden = false; if (window.BrainGame) window.BrainGame.open(brainBody, BRAIN_BRIDGE); else brainBody.textContent = "Brain teasers are still loading. Try again in a moment."; };
-  const closeBrain = () => { brainDlg.hidden = true; $("playTab").focus(); };
+  const fromOtto = new URLSearchParams(location.search).get("from") === "otto";   // opened from Otto's shelf: closing goes back there
+  const closeBrain = () => { if (fromOtto) { location.href = "/otto"; return; } brainDlg.hidden = true; $("playTab").focus(); };
   $("brainClose").addEventListener("click", closeBrain);
   brainDlg.addEventListener("click", (e) => { if (e.target === brainDlg) closeBrain(); });
   brainDlg.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBrain(); });
@@ -5259,7 +5266,7 @@ const PLAYERS = {
   // Deep links from the public pages (robodad.online, robodad.ca): ?go=vocab|grammar|mind|brain opens that game,
   // ?tab=play|learn|chill opens that tab. Waits for the age check and anything else on screen, like ?learn= does.
   { const q = new URLSearchParams(location.search), go = q.get("go"), tab = q.get("tab");
-    const DEEP_GO = ["vocab", "grammar", "mind", "brain"], DEEP_TAB = ["play", "learn", "chill"];
+    const DEEP_GO = ["vocab", "grammar", "mind", "brain", "v-duel", ...Object.keys(GO).filter(k => k.startsWith("b-"))], DEEP_TAB = ["play", "learn", "chill"];
     if ((go && DEEP_GO.includes(go)) || (tab && DEEP_TAB.includes(tab))) {
       window.history.replaceState?.(null, "", location.pathname);
       let tries = 0;

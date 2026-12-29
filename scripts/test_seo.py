@@ -69,8 +69,11 @@ check("a missing page answers in JSON when no page was asked for", r.status_code
 r = client.get("/testers", follow_redirects=False)
 check("the old tester link goes to the Play listing", r.status_code == 302 and r.headers["location"].startswith("https://play.google.com/store/apps/details?id=app.robodad"), str(r.status_code))
 
-# the puzzle hunt and arcade are a separate app: none of its pages or files are served from here
-for path in ("/otto", "/cartridge", "/quest", "/stack", "/remote", "/attic", "/otto.webmanifest", "/static/otto.js", "/static/arcade.js"):
+# Otto is RoboDad's offline side (Dec 2026): his shelf is here, but the puzzle hunt, tickets and prize counter are not
+for path in ("/otto", "/otto/stack", "/otto/remote", "/otto/cartridge"):
+    r = client.get(path)
+    check(f"{path} opens and stays out of search", r.status_code == 200 and 'content="noindex"' in r.text)
+for path in ("/cartridge", "/quest", "/stack", "/remote", "/attic", "/otto.webmanifest", "/static/otto.js", "/static/arcade.js"):
     check(f"{path} is not here", client.get(path, follow_redirects=False).status_code == 404)
 
 print("\nall good" if not failed else f"\n{failed} failed")

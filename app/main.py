@@ -41,6 +41,9 @@ def _load_dotenv(path: str) -> None:
 
 _load_dotenv(os.path.join(BASE_DIR, ".env"))
 
+from functools import lru_cache  # noqa: E402
+from typing import Annotated  # noqa: E402
+
 import httpx  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse  # noqa: E402
@@ -55,7 +58,7 @@ from .llm import (  # noqa: E402
 from fastapi.exceptions import RequestValidationError  # noqa: E402
 
 from . import chess_daily, onthisday  # noqa: E402
-from .chess_engine import EngineUnavailable, best_move as chess_best_move  # noqa: E402
+from .chess_engine import EngineUnavailable, best_move as chess_best_move, worst_move as chess_worst_move  # noqa: E402
 from .moderation import check_reply, detect_moderator  # noqa: E402
 from .nlp import RoboDadNLP  # noqa: E402
 from .safety import (  # noqa: E402
@@ -583,6 +586,27 @@ async def motion_page():
     return FileResponse(os.path.join(STATIC_DIR, "motion.html"), headers={"Cache-Control": "no-cache"})
 
 
+# Otto: the shelf of games that play with no internet. The service worker saves these pages on the first visit.
+@app.get("/otto")
+async def otto_page():
+    return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/stack")
+async def otto_stack():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/stack.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/remote")
+async def otto_remote():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/remote.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/cartridge")
+async def otto_cartridge():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/cartridge.html"), headers={"Cache-Control": "no-cache"})
+
+
 # The closed test is over and RoboDad is on Google Play, so old links and the printed QR code go to the listing.
 @app.get("/testers")
 async def testers_done():
@@ -803,6 +827,7 @@ _tts_hits: dict[str, deque] = defaultdict(deque)
 class TTSRequest(BaseModel):
     text: str = Field(min_length=1, max_length=200)
     voice: str = Field(default="", max_length=20)
+    fixed: bool = False                                     # a set phrase from the lessons: keep the clip so it is only made once
     lang: str = Field(default="", max_length=4)             # "fr", "es", "hi", "mr" or "bn" for language practice; "en" = Azure English backup voice
 
 
@@ -831,6 +856,18 @@ EN_TTS_DAILY_CHARS = int(os.getenv("EN_TTS_DAILY_CHARS", "10000"))
 _en_usage = {"day": date.today(), "chars": 0, "off_until": 0.0}
 
 
+# Clips for Phrase Meteors, kept in memory until the server restarts. Only phrases that are really in the lessons
+# are kept, never anything from a chat.
+_clips: dict[tuple[str, str], bytes] = {}
+CLIPS_MAX = 1500                                            # about 15 MB at most
+
+
+@lru_cache(maxsize=1)
+def _lesson_text() -> str:
+    with open(os.path.join(STATIC_DIR, "lessons.js"), encoding="utf-8") as f:
+        return f.read()
+
+
 async def _lang_tts(req: TTSRequest, request: Request) -> Response:
     key = clean_secret(os.getenv("AZURE_SPEECH_KEY"))
     region = re.sub(r"[^a-z0-9]", "", (os.getenv("AZURE_SPEECH_REGION") or "canadacentral").lower())
@@ -848,9 +885,12 @@ async def _lang_tts(req: TTSRequest, request: Request) -> Response:
     if usage["day"] != date.today():
         usage.update(day=date.today(), chars=0)
     text = re.sub(r"\s+", " ", req.text).strip()
+    q.append(now)
+    clip_key = (req.lang, text) if req.fixed and not english and json.dumps(text, ensure_ascii=False) in _lesson_text() else None
+    if clip_key in _clips:
+        return Response(_clips[clip_key], media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
     if usage["chars"] + len(text) > daily:
         return JSONResponse({"error": "Daily voice limit reached."}, status_code=503)
-    q.append(now)
     usage["chars"] += len(text)
     if english:
         locale, voice = "en-US", EN_VOICES.get(req.voice, EN_VOICES["guy"])
@@ -875,6 +915,8 @@ async def _lang_tts(req: TTSRequest, request: Request) -> Response:
         log.warning("Language TTS error %s: %s", r.status_code, r.text[:300])
         usage["off_until"] = now + (3600.0 if r.status_code in (401, 403) else 120.0)
         return JSONResponse({"error": "Voice unavailable."}, status_code=503)
+    if clip_key and len(_clips) < CLIPS_MAX:
+        _clips[clip_key] = r.content
     return Response(r.content, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 
@@ -1093,6 +1135,59 @@ async def chess_move(req: ChessMoveRequest, request: Request):
     except EngineUnavailable:
         return JSONResponse({"error": "The big engine is napping. Try a lower dad for now."}, status_code=503)
     return {"move": move}
+
+
+# ---------------------------------------------------------------- after a chess game: Dad explains your worst move
+# Stockfish finds the move and every fact shown. The AI only puts those facts in Dad's words, and the page
+# shows the facts either way, so a busy or missing AI never means a wrong or empty review.
+_review_hits: dict[str, deque] = defaultdict(deque)
+CHESS_REVIEW_PROMPT = (
+    "You are RoboDad, a warm, funny dad. A teenager (13+) just finished a chess game against you. "
+    "In under 45 words, tell them kindly why their move was a mistake and what to look for next time. "
+    "Use ONLY the facts given. Do not name any other move, square, piece or threat, and do not guess. Plain words, PG, no lists."
+)
+
+
+class ChessReviewRequest(BaseModel):
+    moves: list[Annotated[str, Field(min_length=2, max_length=10)]] = Field(min_length=2, max_length=200)
+
+
+def _review_facts(w: dict) -> str:
+    cost = (f"it let Dad force checkmate in {w['mate_in']}" if w["mate_in"] else
+            f"it lost about {w['material']} point{'s' if w['material'] != 1 else ''} of pieces" if w["material"] else "it gave Dad a much better position")
+    answer = f" Dad's best answer was {w['reply']}." if w["reply"] else ""
+    return f"On move {w['number']} you played {w['played']}, and {cost}.{answer} {w['better']} was better."
+
+
+@app.post("/api/chess/review")
+async def chess_review(req: ChessReviewRequest, request: Request):
+    if _rate_limited(_client_ip(request), _review_hits, 10):
+        return JSONResponse({"error": "That's a lot of reviews. Play a game, then come back."}, status_code=429)
+    try:
+        worst = await asyncio.to_thread(chess_worst_move, req.moves)
+    except ValueError:
+        return JSONResponse({"error": "That game doesn't look right."}, status_code=400)
+    except EngineUnavailable:
+        return JSONResponse({"error": "Dad's reading glasses are missing. Try again in a bit."}, status_code=503)
+    if not worst:
+        return {"clean": True}
+    out = {"clean": False, "facts": _review_facts(worst), "dad": ""} | {k: worst[k] for k in ("number", "played", "better", "fen", "played_uci", "better_uci")}
+    provider = state.get("provider")
+    if provider and _llm_budget_left():
+        _daily["count"] += 1
+        said = ""
+        try:
+            async def collect():
+                nonlocal said
+                async for chunk in stream_with_failover(provider, CHESS_REVIEW_PROMPT, [{"role": "user", "content": out["facts"]}], state["client"]):
+                    said += chunk
+                    if len(said) > 600:
+                        break
+            await asyncio.wait_for(collect(), timeout=12)
+            out["dad"] = said.strip()[:400]
+        except Exception as exc:  # network, quota, timeout: the facts stand on their own
+            log.warning("Chess review wording failed: %s", exc)
+    return out
 
 
 # ---------------------------------------------------------------- the Daily Board
