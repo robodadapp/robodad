@@ -118,6 +118,15 @@ Before uploading: retake 1-chat once the Diwali look and its speech bubble are o
 
 ## What's new (next Play release, max 500)
 New this month:
+• No signal? Meet Otto. Ten games now work with zero internet: hands, puzzles and logic
+• RoboDad's other ten got live upgrades: Chess, Tile Talk and Phrase Meteors
+• Chess: Dad shows the move that cost you most, and what would've been better
+• Tile Talk: Dad explains your best word of the game and where it comes from
+• Phrase Meteors: hear the phrase in a real voice, then build what you heard
+Got ideas? Me tab → Send feedback.
+
+## Previous "What's new" (Dec 2026, superseded above)
+New this month:
 • Analogy Lanes: 108 analogies, boss gates and rematches
 • Meteor games: Word Blaster, Phrase Meteors and Maths Meteors, plus a daily Meteor Storm
 • Crack Dad's Safe, rebuilt: faster, with a weekly Master Vault
