@@ -592,6 +592,16 @@ async def otto_page():
     return FileResponse(os.path.join(STATIC_DIR, "otto.html"), headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/otto/puzzles")
+async def otto_puzzles():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/puzzles.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/otto/night")
+async def otto_night():
+    return FileResponse(os.path.join(STATIC_DIR, "otto/night.html"), headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/otto/stack")
 async def otto_stack():
     return FileResponse(os.path.join(STATIC_DIR, "otto/stack.html"), headers={"Cache-Control": "no-cache"})

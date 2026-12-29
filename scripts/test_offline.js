@@ -61,7 +61,7 @@ function serve(pages) {
   let links = [];
   await check("Otto's shelf", async () => {
     await open("/otto");
-    links = await page.$$eval(".shelf a", (as) => as.map((a) => [a.querySelector("b").textContent, a.getAttribute("href")]));
+    links = await page.$$eval("#handsShelf a, #logicShelf a", (as) => as.map((a) => [a.querySelector("b").textContent, a.getAttribute("href")]));
     must(links.length === 10, `expected 10 games, found ${links.length}`);
     must(/No signal/.test(await page.textContent("#sigTx")), "Otto should know there's no signal");
   });
@@ -73,6 +73,7 @@ function serve(pages) {
   });
   for (const [name, href] of links) await check(name, async () => {
     await open(href);
+    if (href.startsWith("/otto/puzzles")) must(await page.locator("#brainBody button").first().isVisible() && !(await page.locator(".tabbar").count()), "not on Otto's own screen");
     if (href.startsWith("/?go=")) must(await page.locator(".overlay:not([hidden])").first().isVisible(), "the game didn't open");
     if (href.startsWith("/motion")) { must(await page.locator("canvas, button").first().isVisible(), "nothing to play"); await page.keyboard.press("Enter"); await page.waitForTimeout(400); }
   });
@@ -93,10 +94,18 @@ function serve(pages) {
     await open("/chess"); await ctx.setOffline(false); await page.waitForTimeout(400);
     must(!(await page.locator(".ns-card").count()), "still blocked"); await ctx.setOffline(true);
   });
-  await check("closing one of Otto's puzzles goes back to Otto, whose menu has no RoboDad games", async () => {
-    await open("/?go=b-lights&from=otto"); for (const back of ["← Hands-on", "← Menu"]) { await page.locator("#brainBody button", { hasText: back }).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
+  await check("Otto's puzzles stay with Otto, both ways", async () => {
+    await open("/otto/puzzles?g=lights"); for (const back of ["← Hands-on", "← Menu"]) { await page.locator("#brainBody button", { hasText: back }).first().click({ timeout: 5000 }); await page.waitForTimeout(300); }
     must(!/Puzzle Run|Today's puzzle/.test(await page.textContent("#brainBody")), "RoboDad's puzzles are in Otto's menu");
-    await page.click("#brainClose"); await page.waitForURL("**/otto");
+    await page.click("a[href='/otto']"); await page.waitForURL("**/otto");
+  });
+  await check("Night Shift plays a sound and keeps a countdown", async () => {
+    await open("/otto"); await page.click("#nightShelf a"); await page.waitForURL("**/otto/night");
+    await page.click("[data-s=rain]"); await page.waitForTimeout(1500);
+    must(await page.evaluate(() => window.RoboSleep.playing), "rain didn't start");
+    await page.click("#out"); must(await page.locator("#dark").isVisible(), "no lights out"); await page.click("#back"); await page.click("#stop");
+    await page.fill("#cdName", "Trip"); await page.fill("#cdDate", "2099-01-01"); await page.click("#cdForm button");
+    must(/until Trip/.test(await page.textContent("#cdText")), "countdown not saved");
   });
 
   // play Otto's own games for real, with no signal

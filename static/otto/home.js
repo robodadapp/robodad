@@ -11,11 +11,11 @@
     ["🛣️", "Analogy Lanes", "Steer into the missing word", "/motion?g=lanes"],
   ];
   const LOGIC = [
-    ["🔐", "Crack Dad's Safe", "Code-breaking with clues", "/?go=b-lock&from=otto"],
-    ["💡", "Blackout", "Switch the whole house off", "/?go=b-lights&from=otto"],
-    ["🛶", "Crossings", "Dog, cat, pizza and a boat", "/?go=b-river&from=otto"],
-    ["🧩", "Scramble", "Slide the picture back", "/?go=b-tiles&from=otto"],
-    ["🚪", "Escape Dad's Garage", "4 rooms, 1 secret code", "/?go=b-escape&from=otto"],
+    ["🔐", "Crack Dad's Safe", "Code-breaking with clues", "/otto/puzzles?g=lock"],
+    ["💡", "Blackout", "Switch the whole house off", "/otto/puzzles?g=lights"],
+    ["🛶", "Crossings", "Dog, cat, pizza and a boat", "/otto/puzzles?g=river"],
+    ["🧩", "Scramble", "Slide the picture back", "/otto/puzzles?g=tiles"],
+    ["🚪", "Escape Dad's Garage", "4 rooms, 1 secret code", "/otto/puzzles?g=escape"],
   ];
   const LIVE = [
     ["💬", "Chat", "Ask him anything"],
@@ -23,9 +23,11 @@
     ["🔤", "Tile Talk", "He checks your sentences and explains your best word"],
     ["🌍", "Phrase Meteors", "Hear a real voice, then build what it said"],
   ];
+  const NIGHT = [["🌙", "Night Shift", "Sleep sounds, timer, countdown", "/otto/night"]];
   const card = ([i, t, s, h]) => `<li><a href="${h}"><span aria-hidden="true">${i}</span><b>${t}</b><small>${s}</small></a></li>`;
   document.getElementById("handsShelf").innerHTML = HANDS.map(card).join("");
   document.getElementById("logicShelf").innerHTML = LOGIC.map(card).join("");
+  document.getElementById("nightShelf").innerHTML = NIGHT.map(card).join("");
   document.getElementById("liveList").innerHTML = LIVE.map(([i, t, s]) => `<li><span aria-hidden="true">${i}</span><div><b>${t}</b><small>${s}</small></div></li>`).join("");
 
   // Is RoboDad reachable? navigator.onLine only knows about the phone's own connection, so ask the server too.

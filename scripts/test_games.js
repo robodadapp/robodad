@@ -79,15 +79,15 @@ function serve(pages) {
   const hub = await page.$$eval("#playHub .ph-grid .ph-game", (els) => els.length);
   if (hub !== 10) { console.log(`FAIL the Play hub lists ${hub} games, not RoboDad's ten`); failed++; }
   // Otto's five puzzles open on this page too, from his shelf (static/otto/home.js)
-  const ottos = [...fs.readFileSync(path.join(STATIC, "otto", "home.js"), "utf8").matchAll(/\/\?go=([\w-]+)&from=otto/g)].map((m) => m[1]);
+  const ottos = [...fs.readFileSync(path.join(STATIC, "otto", "home.js"), "utf8").matchAll(/\/otto\/puzzles\?g=([\w-]+)/g)].map((m) => m[1]);
   if (ottos.length !== 5) { console.log(`FAIL Otto's shelf has ${ottos.length} puzzles, not 5`); failed++; }
   for (const go of [...new Set([...gos, ...ottos])].filter(want)) {
     await check(`Main page: ${go}`, async () => {
-      if (ottos.includes(go)) await open(`/?go=${go}&from=otto`);
+      if (ottos.includes(go)) await open(`/otto/puzzles?g=${go}`);
       else { await open("/?tab=play"); await page.waitForSelector(`[data-go="${go}"]`, { state: "attached", timeout: 10000 }); }
       if (!ottos.includes(go)) await page.evaluate((g) => (document.querySelector(`#playHub [data-go="${g}"]`) || document.querySelector(`[data-go="${g}"]`)).click(), go);
       await page.waitForTimeout(900);
-      const shown = await page.evaluate(() => !!document.querySelector(".side.open")
+      const shown = ottos.includes(go) ? await page.locator("#brainBody button").first().isVisible() : await page.evaluate(() => !!document.querySelector(".side.open")
         || [...document.querySelectorAll(".overlay")].some((o) => !o.hidden && o.id !== "gate" && o.textContent.trim().length > 20));
       if (!shown) throw new Error("nothing opened");
       // one real move: whatever the screen offers first

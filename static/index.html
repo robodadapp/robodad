@@ -2210,25 +2210,9 @@ textarea::placeholder{color:var(--muted)}
     <small>Played live by RoboDad's built-in synth, so nothing is downloaded. Canon in D by Johann Pachelbel (public domain).</small>
   </section>
 
-  <section class="widget sleepw" aria-label="Sleep Sounds">
-    <div class="radio-head">
-      <span class="sw-moon" aria-hidden="true">🌙</span>
-      <div><span class="w-title">Sleep Sounds</span><small id="sleepNowSide">Rain, noise, waves and more, with a sleep timer.</small></div>
-      <button class="chipbtn" id="sleepOpenSide" type="button">Open</button>
-    </div>
-  </section>
-
-  <section class="widget" aria-label="Countdown">
-    <b>Countdown</b>
-    <div id="cdShow" hidden><div class="big-num" id="cdDays"></div><p id="cdText"></p><div class="row"><button class="chipbtn" id="cdEdit" type="button">Change</button><button class="chipbtn" id="cdClear" type="button">Clear</button></div></div>
-    <form id="cdForm" style="display:flex; flex-direction:column; gap:8px">
-      <small>Counting down to an exam, a trip or a birthday?</small>
-      <label class="sr" for="cdName">What are you counting down to?</label>
-      <input id="cdName" maxlength="30" placeholder="e.g. Math exam" required>
-      <label class="sr" for="cdDate">Date</label>
-      <input id="cdDate" type="date" required>
-      <div class="row"><button class="chipbtn" type="submit">Start countdown</button></div>
-    </form>
+  <section class="widget sleepw" aria-label="Night Shift">
+    <b>Night Shift</b><small>Sleep sounds and your countdown are with Otto now.</small>
+    <a class="chipbtn" href="/otto/night">Open with Otto</a>
   </section>
 
 </aside>
@@ -2493,7 +2477,6 @@ textarea::placeholder{color:var(--muted)}
   </div>
 </div>
 <button class="study-pill" id="studyPill" type="button" hidden></button>
-<button class="study-pill sleep-pill" id="sleepPill" type="button" hidden></button>
 
 <div class="overlay" id="mathDlg" role="dialog" aria-modal="true" aria-labelledby="mathTitle" hidden>
   <div class="card lang-card">
@@ -2535,36 +2518,6 @@ textarea::placeholder{color:var(--muted)}
     <h2>RoboDad is for teens 13 and up</h2>
     <p>It isn't available for you yet. Ask a parent, guardian or teacher about apps made for your age.</p>
   </div>
-</div>
-
-<div class="overlay" id="sleepDlg" role="dialog" aria-modal="true" aria-labelledby="sleepTitle" hidden>
-  <div class="card sleepc">
-    <p class="sl-kick">🌙 SLEEP SOUNDS</p>
-    <h2 id="sleepTitle">Wind down with RoboDad</h2>
-    <p>Tap a few to mix them. Everything fades out on its own when the timer runs out.</p>
-    <div class="sl-grid" id="sleepGrid"></div>
-    <div class="sl-timer">
-      <b>Fade out after</b>
-      <div class="row" role="radiogroup" aria-label="Sleep timer" id="sleepTimer">
-        <button class="chipbtn" type="button" role="radio" data-t="15" aria-checked="false">15 min</button>
-        <button class="chipbtn" type="button" role="radio" data-t="30" aria-checked="true">30 min</button>
-        <button class="chipbtn" type="button" role="radio" data-t="60" aria-checked="false">1 hour</button>
-        <button class="chipbtn" type="button" role="radio" data-t="0" aria-checked="false">No timer</button>
-      </div>
-    </div>
-    <p class="sl-now" id="sleepNow" aria-live="polite">Nothing playing yet.</p>
-    <div class="row"><button class="primary" id="sleepLights" type="button">🌙 Lights out</button><button class="ghost" id="sleepStop" type="button" hidden>Stop</button><button class="ghost" id="sleepClose" type="button">Close</button></div>
-  </div>
-</div>
-
-<div class="lightsout" id="lightsOut" role="dialog" aria-modal="true" aria-label="Lights out" hidden>
-  <div class="lo-stars" aria-hidden="true"></div>
-  <div class="lo-moon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="mglowB" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#mglowB)"/><path d="M40 14a19 19 0 1 0 10 32A16 16 0 0 1 40 14z" fill="#FFE9A8" stroke="#1E1E24" stroke-width="2"/><circle cx="31" cy="38" r="2.4" fill="#E9CF86"/><circle cx="25" cy="29" r="1.6" fill="#E9CF86"/><path d="M12 12l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z M52 50l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFF3B0"/></svg></div>
-  <p class="lo-say" id="loSay">Phones down, eyes closed. I've got the sounds covered.</p>
-  <p class="lo-mix" id="loMix"></p>
-  <p class="lo-left" id="loLeft"></p>
-  <div class="lo-btns"><button class="lo-btn" id="loStop" type="button">Stop sounds</button><button class="lo-btn" id="loBack" type="button">Back</button></div>
-  <p class="lo-tip">You can lock your phone. The sounds keep playing.</p>
 </div>
 
 <div class="overlay" id="vaultDlg" role="dialog" aria-modal="true" aria-labelledby="vaultTitle" hidden>
@@ -2656,14 +2609,13 @@ textarea::placeholder{color:var(--muted)}
 <script src="/static/lessons.js?v=41"></script>
 <script src="/static/maths.js?v=40"></script>
 <script src="/static/brainteasers.js?v=9"></script>
-<script src="/static/brain.js?v=26"></script>
+<script src="/static/brain.js?v=27"></script>
 <script src="/static/words.js?v=1"></script>
 <script src="/static/vocab.js?v=3"></script>
 <script src="/static/grammar.js?v=8"></script>
 <script src="/static/tiles-badges.js?v=3"></script>
 <script src="/static/radio.js?v=50"></script>
 <script src="/static/sfx.js?v=5"></script>
-<script src="/static/sleep.js?v=1"></script>
 <script src="/static/avatars.js?v=53"></script>
 <script src="/static/dad-clips.js?v=3"></script>
 <script src="/static/robo-xp.js?v=2"></script>
@@ -5305,14 +5257,13 @@ const PLAYERS = {
   // ---------- the Back button / swipe-back closes the top layer instead of leaving the app ----------
   // Everything here is an overlay on one page, so without a history entry Back used to exit RoboDad.
   // While any layer is open we keep one extra history entry; Back pops it and closes the top layer.
-  const layerEls = [...document.querySelectorAll(".overlay")].filter(o => o.id !== "gate").concat($("lightsOut") || []);
+  const layerEls = [...document.querySelectorAll(".overlay")].filter(o => o.id !== "gate");
   const openOverlays = () => layerEls.filter(o => !o.hidden);
   const layerCount = () => openOverlays().length + (side.classList.contains("open") ? 1 : 0) + (playBar.hidden ? 0 : 1);
   let guarded = false, skipPop = false;
   function closeTopLayer(){
     const ov = openOverlays().sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)).pop();
     // a lesson, a maths topic or a Brain Teasers game is a screen inside its overlay: Back steps up one screen first
-    if (ov && ov.id === "lightsOut") { $("loBack").click(); return; }
     if (ov) { const up = ov.querySelector('[data-act="home"], .bz-back'); if (up && up.offsetParent !== null) { up.click(); return; } }
     if (ov) { const x = ov.querySelector('[data-sheet-close], button[id$="Close"]'); if (x) x.click(); if (!ov.hidden) ov.hidden = true; return; }
     if (side.classList.contains("open")) { side.classList.remove("open"); return; }
@@ -5740,29 +5691,6 @@ const PLAYERS = {
     if (kind === "mind") openMind(arg); else if (kind === "whisper") whisper(arg); else if (kind === "page") location.href = arg;
   }));
 
-  // Countdown
-  const CD_KEY = "robodad.countdown";
-  function cdRender(){
-    let cd = null; try { cd = JSON.parse(localStorage.getItem(CD_KEY) || "null"); } catch {}
-    $("cdShow").hidden = !cd; $("cdForm").hidden = !!cd;
-    if (!cd) return;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const [y, m, d] = cd.date.split("-").map(Number); const target = new Date(y, m - 1, d);
-    const days = Math.round((target - today) / 86400000);
-    $("cdDays").textContent = days > 0 ? `${days} day${days === 1 ? "" : "s"}` : days === 0 ? "Today!" : `${-days} day${days === -1 ? "" : "s"} ago`;
-    $("cdText").textContent = days > 0 ? `until ${cd.name}` : days === 0 ? `${cd.name} is today. You've got this.` : `since ${cd.name}. How did it go?`;
-  }
-  $("cdForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    setPref(CD_KEY, JSON.stringify({ name: $("cdName").value.trim().slice(0, 30), date: $("cdDate").value })); cdRender();
-  });
-  $("cdEdit").addEventListener("click", () => {
-    try { const cd = JSON.parse(localStorage.getItem(CD_KEY)); $("cdName").value = cd.name; $("cdDate").value = cd.date; } catch {}
-    $("cdShow").hidden = true; $("cdForm").hidden = false; $("cdName").focus();
-  });
-  $("cdClear").addEventListener("click", () => { try { localStorage.removeItem(CD_KEY); } catch {} $("cdName").value = ""; $("cdDate").value = ""; cdRender(); });
-  cdRender();
-
   // Dad joke + tip of the day
   async function loadDaily(randomJoke){
     try {
@@ -5886,114 +5814,15 @@ const PLAYERS = {
   });
   chestUI();
 
-  // ---------------------------------------------------------- Sleep Sounds
-  const SL = window.RoboSleep;
-  const isNight = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
-  const SLEEP_LINES = [
-    "Phones down, eyes closed. I've got the sounds covered.",
-    "Big day tomorrow? It'll still be there in the morning. Rest now.",
-    "Breathe in for four… hold for four… out for six. Again.",
-    "Whatever's on your mind, we can talk about it tomorrow. Promise.",
-    "You did enough today. Seriously.",
-    "Goodnight, kiddo. Proud of you.",
-  ];
-  function sleepFmt(ms){ const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + " min" : ""}`.trim() : `${m} min`; }
-  function sleepClock(ms){ const t = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(t / 60), sec = t % 60; return `${m}:${String(sec).padStart(2, "0")}`; }
-  function sleepMixText(){ return SL.mix.filter(id => SL.isOn(id)).map(id => SL.sounds[id].name).join(" + "); }
-  function sleepUI(kind){
-    if (!SL) return;
-    const playing = SL.playing, mix = sleepMixText(), left = SL.endsAt ? SL.endsAt - Date.now() : 0;
-    const status = playing ? `Playing: ${mix}${SL.endsAt ? ` · fades out in ${sleepFmt(left)}` : " · no timer"}` : "Nothing playing yet.";
-    $("sleepNow").textContent = status;
-    $("sleepNowSide").textContent = playing ? status : "Rain, noise, waves and more, with a sleep timer.";
-    $("sleepOpenSide").textContent = playing ? "Open ▶" : "Open";
-    $("sleepStop").hidden = !playing;
-    const pill = $("sleepPill");                       // like the Study Hall pill: sounds keep playing, so say so and make Stop easy to find
-    if (pill) {
-      const show = playing && $("sleepDlg").hidden && $("lightsOut").hidden;
-      pill.hidden = !show;
-      if (show) {
-        const names = SL.mix.filter(id => SL.isOn(id)).map(id => SL.sounds[id].name);
-        const when = SL.endsAt ? sleepFmt(left) : "no timer";
-        pill.textContent = `🌙 ${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""} · ${when}`;
-        pill.setAttribute("aria-label", `Sleep sounds playing: ${names.join(", ")}, ${SL.endsAt ? sleepFmt(left) + " left" : "no timer"}. Open sleep sounds`);
-      }
-    }
-    if (kind !== "tick") {
-      $("sleepGrid").querySelectorAll("[data-sl]").forEach(b => b.setAttribute("aria-pressed", String(SL.isOn(b.dataset.sl))));
-      $("sleepTimer").querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.t === SL.timer)));
-      renderSleepVols();
-    }
-    $("loMix").textContent = mix || "";
-    $("loLeft").textContent = playing ? (SL.endsAt ? sleepClock(left) : "∞") : "Sweet dreams";
-    if (!playing && !$("lightsOut").hidden) $("loSay").textContent = "Sounds are off. Sleep tight.";
-  }
-  function renderSleepVols(){
-    const on = SL.mix.filter(id => SL.isOn(id));
-    let box = $("sleepVols");
-    if (!box) { box = document.createElement("div"); box.id = "sleepVols"; box.className = "sl-vols"; $("sleepGrid").after(box); }
-    const have = [...box.querySelectorAll("[data-v]")].map(i => i.dataset.v).join();
-    if (have === on.join()) return;
-    box.innerHTML = on.map(id => `<label class="sl-vol"><span aria-hidden="true">${SL.sounds[id].icon}</span><input type="range" min="0" max="100" value="${Math.round(SL.vol(id) * 100)}" data-v="${id}" aria-label="${esc(SL.sounds[id].name)} volume"></label>`).join("");
-  }
-  function sleepStart(){                              // starting sleep sounds pauses the music
-    try { if (window.RoboRadio && RoboRadio.playing) { RoboRadio.stop(); radioUI(); } } catch {}
-  }
-  let sleepReturn = null, loTimer = null;
-  function openSleep(from){
-    sleepReturn = from || document.activeElement;
-    $("sleepGrid").innerHTML = Object.entries(SL.sounds).map(([id, x]) =>
-      `<button class="sl-tile" type="button" data-sl="${id}" aria-pressed="${SL.isOn(id)}"><span class="sl-ic" aria-hidden="true">${x.icon}</span><span class="sl-nm">${esc(x.name)}</span></button>`).join("");
-    $("sleepDlg").hidden = false; sleepUI(); $("sleepGrid").querySelector("button").focus();
-  }
-  function closeSleep(){ $("sleepDlg").hidden = true; sleepUI("tick"); if (sleepReturn && sleepReturn.focus) sleepReturn.focus(); }
-  function lightsOut(){
-    if (!SL.playing) { sleepStart(); SL.start(); }
-    $("sleepDlg").hidden = true; $("lightsOut").hidden = false;
-    let i = 0; $("loSay").textContent = SLEEP_LINES[0];
-    clearInterval(loTimer);
-    loTimer = setInterval(() => {
-      if (!SL.playing) return;
-      const el = $("loSay"); el.style.opacity = 0;
-      setTimeout(() => { i = (i + 1) % SLEEP_LINES.length; el.textContent = SLEEP_LINES[i]; el.style.opacity = 1; }, 800);
-    }, 20000);
-    sleepUI(); $("loBack").focus();
-  }
-  function lightsOn(){ $("lightsOut").hidden = true; clearInterval(loTimer); $("sleepDlg").hidden = false; sleepUI(); $("sleepGrid").querySelector("button")?.focus(); }   // Back lands in the Sleep panel you came from
-  if (SL) {
-    SL.onchange = sleepUI;
-    $("sleepGrid").addEventListener("click", (e) => {
-      const id = e.target.closest("[data-sl]")?.dataset.sl; if (!id) return;
-      if (!SL.isOn(id)) sleepStart();
-      SL.toggle(id);
-    });
-    $("sleepDlg").addEventListener("input", (e) => { const id = e.target.dataset?.v; if (id) SL.setVol(id, e.target.value / 100); });
-    $("sleepTimer").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) SL.setTimer(+b.dataset.t); });
-    $("sleepLights").addEventListener("click", lightsOut);
-    $("sleepStop").addEventListener("click", () => SL.stopAll());
-    $("sleepClose").addEventListener("click", closeSleep);
-    $("sleepDlg").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSleep(); });
-    $("sleepDlg").addEventListener("click", (e) => { if (e.target === $("sleepDlg")) closeSleep(); });
-    $("loStop").addEventListener("click", () => SL.stopAll());
-    $("loBack").addEventListener("click", lightsOn);
-    $("lightsOut").addEventListener("keydown", (e) => { if (e.key === "Escape") lightsOn(); });
-    $("sleepCard").addEventListener("click", (e) => openSleep(e.currentTarget));
-    $("sleepPill").addEventListener("click", (e) => openSleep(e.currentTarget));
-    $("sleepOpenSide").addEventListener("click", (e) => openSleep(e.currentTarget));
-    if (window.RoboRadio) {                          // starting music stops the sleep sounds
-      const play = RoboRadio.play.bind(RoboRadio);
-      RoboRadio.play = (...a) => { if (SL.playing) SL.stopAll(); return play(...a); };
-    }
-    // at night the welcome screen offers sleep sounds in place of the Daily Dad Challenge
+  // ---------- Night Shift lives with Otto (/otto/night); at night the welcome screen offers it ----------
+  {
     const nightUI = () => {
-      const n = isNight();
+      const h = new Date().getHours(), n = h >= 21 || h < 5;
       $("sleepCard").hidden = !n;
       document.querySelectorAll(".hello .challenge").forEach(c => c.classList.toggle("night-off", n));
     };
     nightUI(); setInterval(nightUI, 60000);
-    if (isNight()) setTimeout(() => { if (!$("hello") || !$("hello").hidden) showCap("", "🌙 Late one, kiddo? I've got rain, waves and brown noise. Tap the moon."); }, 3400);
-  } else {
-    $("sleepCard").remove(); document.querySelector(".sleepw")?.remove();
+    $("sleepCard").addEventListener("click", () => { location.href = "/otto/night"; });
   }
 
   // ---------- nickname ----------
@@ -6084,7 +5913,7 @@ const PLAYERS = {
     ["shuffleSpot", "Chat", "Mix it up", "Tap the thing in the corner for a new look, a new dad and new music in one go. Change your mind in Me, under Looks."],
     ["playTab", "Play", "Play against Dad", "Chess against nine dads, Tile Talk word battles, and brain teasers where Dad gives hints instead of answers. Plus a Daily Dad Challenge."],
     ["learnBtn", "Learn", "Your study corner", "French, Spanish, Hindi, Marathi and Bengali. Maths for Grades 7 to 10. Grammar and vocabulary games, Brain Gym and Study Hall timers."],
-    ["sideBtn", "Chill", "Take a breather", "Sleep sounds with a timer, the radio, and a countdown to the thing you're waiting for."],
+    ["sideBtn", "Chill", "Take a breather", "The radio, and the way to Otto's Night Shift for sleep sounds."],
     ["meBtn", "Me", "Make it yours", "Looks, dark mode, badges and your nickname. Send feedback or replay this tour from here."],
   ];
   const tourDlg = $("tourDlg"), tourRing = $("tourRing"), tourTip = $("tourTip");

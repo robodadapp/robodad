@@ -400,7 +400,7 @@
       const left = p.hints.length - c.hints;
       nodes.push(h("div", { class:"bz-row bz-rowfit bz-tools" },
         left > 0 ? btn(`💡 Hint (${left} left)`, "ghost", () => { c.hints++; c.say = pick(SAY.hint); c.msg = ""; renderPuzzle(); window.RDClips?.play("trick"); }) : null,
-        btn("Ask Dad", "ghost", () => bridge?.coach(p.id)),
+        bridge?.coach && btn("Ask Dad", "ghost", () => bridge.coach(p.id)),
         challengeBtn(p),
         btn("Show the answer", "ghost", () => {
           c.done = true; const s = S(); s.streak = 0; if (c.mode === "daily") s.daily = today(); if (c.mode === "run" && run) run.hearts--; save();
@@ -583,10 +583,10 @@
     if (c.mode === "daily") {
       // one board a day: no "new puzzle" here, just share it or go back
       if (over) row.append(btn("Share result", "primary bz-focus", () => c.kind === "lock" ? shareSafe(c) : shareDaily(c)), btn("Menu", "ghost", home));
-      else row.append(btn("Ask Dad", "ghost", () => bridge?.coach("hands-" + c.kind)));
+      else if (bridge?.coach) row.append(btn("Ask Dad", "ghost", () => bridge.coach("hands-" + c.kind)));
     } else if (c.mode === "blitz") {
       if (c.won) row.append(btn("Go again", "primary bz-focus", () => startHands("lights", { mode:"blitz" })), btn("Share", "ghost", () => shareBlitz(c)), btn("Menu", "ghost", handsMenu));
-      else row.append(btn("Ask Dad", "ghost", () => bridge?.coach("hands-lights")));
+      else if (bridge?.coach) row.append(btn("Ask Dad", "ghost", () => bridge.coach("hands-lights")));
     } else if (c.won) {
       row.append(c.mode === "escape" ? btn("Back to the room →", "primary bz-focus", () => escapeStepDone())
         : c.mode === "run" ? btn(runNextLabel(), "primary bz-focus", runAdvance)
@@ -600,7 +600,7 @@
       if (c.mode !== "escape") row.append(btn("Menu", "ghost", () => hub()));
     } else {
       row.append(btn(c.kind === "river" ? "Start over" : "New puzzle", c.lost ? "primary bz-focus" : "ghost", () => startHands(c.kind, { mode:c.mode, room:c.room, step:c.step, level:c.level, pic:c.pic })),
-        btn("Ask Dad", "ghost", () => bridge?.coach("hands-" + c.kind)));
+        bridge?.coach ? btn("Ask Dad", "ghost", () => bridge.coach("hands-" + c.kind)) : "");
     }
     // count what people do after a hands-on win: replay after 3 stars, retry after fewer, or go to the next crossing
     if (c.won && c.mode === "hands") row.firstChild.addEventListener("click", () => ping(c.kind === "river" && c.level + 1 < CROSSINGS.length ? "hands_next" : c.stars < 3 ? "hands_retry" : "hands_again"));
